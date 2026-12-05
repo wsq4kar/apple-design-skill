@@ -63,16 +63,21 @@ export const GLASS = {
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
     ior: 1.5, tau: 1.2, gap: 0.5, power: 3, minSlope: 0.12,
-    size: { from: 44, to: 160, bezel: [13, 22], sigma: [6, 10] },
-    rimFrost: 0.3,
+    size: { from: 44, to: 160, bezel: [16, 24], sigma: [6, 10] },
+    // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
+    // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
+    rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
     lift: { band: 0.5, tau: 0.45 },
-    fresnel: { f0: 0.04, env: 1.0, sky: 1.0, glow: 0.6 },
+    // f0 = 0: a UI has no lit environment to reflect at normal incidence; with the physical 0.04 the whole
+    // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
+    fresnel: { f0: 0.0, env: 1.3, sky: 1.0, glow: 0.7 },
     dispersion: 0.05,
   },
   lab: [
     { label: 'IOR', path: ['optics', 'ior'], min: 1.0, max: 2.0, step: 0.01 },
     { label: 'thickness', path: ['optics', 'tau'], min: 0, max: 1.5, step: 0.01 },
     { label: 'rim frost', path: ['optics', 'rimFrost'], min: 0, max: 1, step: 0.01 },
+    { label: 'rim face', path: ['optics', 'rimFace'], min: 0, max: 1, step: 0.01 },
     { label: 'fresnel env', path: ['optics', 'fresnel', 'env'], min: 0, max: 1.5, step: 0.01 },
     { label: 'sky', path: ['optics', 'fresnel', 'sky'], min: 0, max: 1, step: 0.01 },
     { label: 'far glow', path: ['optics', 'fresnel', 'glow'], min: 0, max: 1, step: 0.01 },

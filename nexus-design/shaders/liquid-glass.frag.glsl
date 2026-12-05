@@ -29,7 +29,7 @@ uniform vec4  u_shape[MAX_SHAPES];  // center.xy, half size.xy (device px)
 uniform vec4  u_shapeB[MAX_SHAPES]; // corner radius (device px), variant (0 regular / 1 clear), lift 0..1, merge radius
 uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), unused
 uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap (share of bezel), profile power
-uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, unused
+uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, rim face share
 uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
 uniform vec4  u_fres;               // Schlick F0, environment weight, lit-sky weight, far-rim glow
 uniform vec4  u_shapeC[MAX_SHAPES]; // tone (0 light face .. 1 dark face), rim band (device px), frost sigma (CSS px), rest shadow sigma (device px)
@@ -258,7 +258,9 @@ void main() {
   vec2 at = f.c + (p - f.c) / magnify - f.n * D;
 
   // one image, continuously varying frost: sharper at the silhouette, sigma in the flat middle
-  float sigma = f.opt.z * mix(u_opt2.x, 1.0, smoothstep(0.0, 0.8, x));
+  // scattering grows with the local glass thickness (Beer-Lambert): the thin rim is clearer and less milky
+  float thick = 1.0 - pow(1.0 - x, pw);
+  float sigma = f.opt.z * mix(u_opt2.x, 1.0, thick);
   float lodReg = sigma <= 0.05 ? 0.0 : clamp(log2(sigma * u_texelsPerCss / 0.4), 0.0, u_frostLod.x + 0.6);
   float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift);
   vec3 seen = frostAt(at, lod);
@@ -284,7 +286,7 @@ void main() {
   seen *= 1.0 - dim;
 
   vec4 F = mix(u_faceL, u_faceD, tone);
-  seen = mix(face(seen, F), mix(seen, face(seen, F), 0.25), clearV);
+  seen = mix(seen, mix(face(seen, F), mix(seen, face(seen, F), 0.25), clearV), mix(u_opt2.w, 1.0, thick));
   seen *= mix(1.0, clamp(f.range, 0.0, 1.0), tone * (1.0 - clearV));   // dark face: keep the white label legible
   if (u_tint.a > 0.0) {
     float l = dot(seen, LUMA);
