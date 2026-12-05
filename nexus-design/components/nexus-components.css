@@ -199,7 +199,7 @@ a.nx-row:active, button.nx-row:active { background: var(--nx-system-fill); }
 .nx-menu.nx-glass { background: color-mix(in srgb, var(--nx-system-background) 92%, transparent); }
 .nx-menu__item { display: flex; align-items: center; gap: var(--nx-space-4); min-height: 44px; padding: 0 var(--nx-space-3); border-radius: calc(var(--nx-radius-md) - 6px); }
 .nx-menu__item { cursor: default; }
-.nx-menu__item:hover, .nx-menu__item:focus { background: var(--nx-accent-fill); color: #fff; outline: 0; }
+.nx-menu__item:hover, .nx-menu__item:focus { background: var(--nx-secondary-system-fill); outline: 0; }   /* iOS 26+: grey highlight, label keeps its colour */
 .nx .nx-menu__item:focus-visible { outline: 2px solid var(--nx-label); outline-offset: -2px; }
 .nx-menu__sep { height: 0.5px; margin: 5px var(--nx-space-3); background: var(--nx-separator); }
 

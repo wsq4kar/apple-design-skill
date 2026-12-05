@@ -143,7 +143,7 @@ try {
   }
 
   // ---- 2. examples pass the visual audit without critical findings
-  for (const ex of ['examples/maps-glass/index.html', 'examples/settings/index.html']) {
+  for (const ex of ['examples/maps-glass/index.html', 'examples/settings/index.html', 'examples/components/index.html']) {
     const out = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'nexus-audit-'));
     let code = 0;
     try {

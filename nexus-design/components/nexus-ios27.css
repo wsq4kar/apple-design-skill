@@ -1,0 +1,129 @@
+/* presentation surfaces: opaque in light, elevated grey in dark, always a hairline perimeter */
+:root { --_surface: var(--nx-system-background); --_rim: 0 0 0 0.5px rgba(0,0,0,0.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --_surface: #1C1C1E; --_rim: 0 0 0 0.5px rgba(255,255,255,0.16); } }
+:root[data-theme="dark"] { --_surface: #1C1C1E; --_rim: 0 0 0 0.5px rgba(255,255,255,0.16); }
+/* Nexus Design — iOS 27 components, part 2 (load after nexus-components.css).
+   Behaviour lives in nexus-components.js (openSheet, openAlert, menus, toasts, steppers, nav bar).
+   Geometry: values marked (m) are measured on Apple captures and live in tokens/nexus.tokens.json -> ios27;
+   everything else is a preset chosen to sit on the same grid. Nothing here claims to be Apple's code. */
+
+/* ------------------------------------------------------------------ modal sheet (dialog) */
+.nx-sheet-dialog { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; height: auto; max-height: calc(100% - 10px);
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; }
+.nx-sheet-dialog::backdrop { background: rgba(0, 0, 0, 0.28); }
+.nx-sheet-dialog .nx-sheet { margin: 0 8px 8px; border-radius: 34px; height: var(--_detent, 50dvh); max-height: calc(100dvh - 54px);
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--_rim), 0 10px 40px rgba(0,0,0,0.12);
+  background: var(--_surface); transition: height 0.42s cubic-bezier(0.32, 0.72, 0, 1); }
+.nx-sheet-dialog[data-detent="large"] .nx-sheet { --_detent: calc(100dvh - 54px); margin: 0; border-radius: 34px 34px 0 0; }
+.nx-sheet-dialog .nx-sheet__grabber { flex: none; cursor: grab; touch-action: none; background: rgba(127,127,135,0.4); }
+.nx-sheet__header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 44px; margin-bottom: var(--nx-space-3); }
+.nx-sheet__title { text-align: center; font: 600 var(--nx-type-headline-size)/var(--nx-type-headline-leading) var(--nx-font-text); }
+.nx-sheet__body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+
+/* ------------------------------------------------------------------ alert (dialog) */
+.nx-alert-dialog { border: 0; padding: 0; background: transparent; color: inherit; overflow: visible; }
+.nx-alert-dialog::backdrop { background: rgba(0, 0, 0, 0.22); }
+.nx-alert-dialog .nx-alert { border-radius: 30px; background: var(--_surface); box-shadow: var(--_rim), 0 10px 40px rgba(0,0,0,0.14); }
+.nx-alert__actions--stacked { grid-template-columns: 1fr; }
+.nx-alert .nx-btn { width: 100%; }
+
+/* ------------------------------------------------------------------ menu (popup) */
+.nx-menu[popover] { margin: 0; border: 0; color: inherit; position: fixed; inset: auto; }
+.nx-menu[popover] { border-radius: 22px; padding: 8px; background: var(--_surface); box-shadow: var(--_rim), 0 12px 36px rgba(0,0,0,0.16); }
+.nx-menu[popover] .nx-menu__item { padding-left: 34px; position: relative; border-radius: 12px; }
+.nx-menu[popover] .nx-menu__item:focus:not(:focus-visible):not(:hover) { background: none; }
+.nx-menu__item[aria-checked="true"]::after { content: ""; position: absolute; left: 12px; width: 14px; height: 11px; flex: none;
+  background: currentColor; -webkit-mask: var(--_check) center / contain no-repeat; mask: var(--_check) center / contain no-repeat;
+  --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'%3E%3Cpath d='M1 5.6l4 4L13 1.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.nx-menu__item--destructive { color: var(--nx-red); }
+.nx-menu__item svg { width: 20px; height: 20px; flex: none; margin-left: auto; }
+
+/* ------------------------------------------------------------------ text field (inset grouped row) */
+.nx-field { display: flex; align-items: center; gap: var(--nx-space-3); min-height: 52px; padding: 0 var(--nx-space-5); }
+.nx-field input { flex: 1; min-width: 0; border: 0; background: none; color: var(--nx-label); padding: 0;
+  font: var(--nx-type-body-size)/var(--nx-type-body-leading) var(--nx-font-text); }
+.nx-field input::placeholder { color: var(--nx-text-tertiary); }
+.nx-field input:focus-visible { outline: none; }
+.nx-field:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--nx-accent); border-radius: inherit; }
+/* 22 pt glyph, 44 pt hit area (the negative margin keeps the row height) */
+.nx-field__clear { flex: none; width: 44px; height: 44px; margin: 0 -11px; border: 0; padding: 0; background: radial-gradient(circle at center, var(--nx-text-tertiary) 0 11px, transparent 11.5px); position: relative; cursor: pointer; }
+.nx-field__clear::before, .nx-field__clear::after { content: ""; position: absolute; left: 17px; top: 21px; width: 10px; height: 2px; border-radius: 1px; background: var(--nx-system-background); transform: rotate(45deg); }
+.nx-field__clear::after { transform: rotate(-45deg); }
+.nx-field input:placeholder-shown + .nx-field__clear, .nx-field:not(:focus-within) .nx-field__clear { visibility: hidden; }
+/* error text: the accessible red (HIG increased-contrast systemRed) keeps 4.5:1 on grouped backgrounds */
+.nx-field-error { --_err: #D70015; margin: var(--nx-space-2) 32px 0; color: var(--_err); font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); }
+/* invalid: iOS keeps the row and says what is wrong in red below the group; no outlined box */
+
+/* ------------------------------------------------------------------ stepper (preset 94 x 32) */
+.nx-stepper { display: inline-grid; grid-template-columns: 1fr 1px 1fr; align-items: center; width: 94px; height: 32px; border-radius: 16px;
+  background: var(--nx-secondary-system-fill); }
+.nx-stepper button { height: 100%; border: 0; background: none; color: var(--nx-label); font: 400 22px/1 var(--nx-font-text); cursor: pointer; border-radius: 16px; }
+.nx-stepper button:disabled { color: var(--nx-text-tertiary); cursor: default; }
+.nx-stepper button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: -2px; }
+.nx-stepper i { width: 1px; height: 18px; background: var(--nx-separator); }
+
+/* ------------------------------------------------------------------ compact date / time picker */
+.nx-picker { appearance: none; border: 0; border-radius: 8px; padding: 6px 11px; color: var(--nx-label);
+  background: var(--nx-secondary-system-fill); font: var(--nx-type-body-size)/22px var(--nx-font-text); font-variant-numeric: tabular-nums;
+  letter-spacing: 0; field-sizing: content; min-width: 0; }
+.nx-picker::-webkit-datetime-edit { padding: 0; }
+.nx-picker:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 1px; }
+.nx-picker::-webkit-calendar-picker-indicator { display: none; }
+
+/* ------------------------------------------------------------------ banner / toast (top, transient) */
+.nx-toast-host { position: fixed; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 44px); display: grid; justify-items: center; gap: 8px; pointer-events: none; z-index: 50; }
+.nx-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; max-width: min(360px, calc(100% - 32px)); min-height: 48px;
+  padding: 10px 18px 10px 14px; border-radius: 24px; background: var(--_surface); box-shadow: var(--_rim), 0 6px 20px rgba(0,0,0,0.10);
+  font: 600 var(--nx-type-subhead-size)/var(--nx-type-subhead-leading) var(--nx-font-text);
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s; }
+.nx-toast[data-state="enter"], .nx-toast[data-state="exit"] { transform: translateY(-140%); opacity: 0; }
+.nx-toast svg { width: 22px; height: 22px; flex: none; color: var(--nx-green); }
+
+/* ------------------------------------------------------------------ navigation bar: large title collapses */
+.nx-navbar { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; padding: 0 var(--nx-space-5); }
+.nx-navbar__title { font: 600 var(--nx-type-headline-size)/var(--nx-type-headline-leading) var(--nx-font-text); opacity: 0; transition: opacity 0.2s; }
+.nx-navbar[data-collapsed="true"] .nx-navbar__title { opacity: 1; }
+.nx-navbar::before { content: ""; position: absolute; inset: 0 0 -24px; z-index: -1; opacity: 0; transition: opacity 0.2s;
+  background: linear-gradient(var(--nx-system-grouped-background) 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+.nx-navbar[data-collapsed="true"]::before { opacity: 1; }
+.nx-navbar { margin-top: env(safe-area-inset-top); }
+.nx-navbar__trailing { justify-self: end; display: flex; gap: var(--nx-space-3); }
+
+/* ------------------------------------------------------------------ page control, progress, activity */
+.nx-page-control { display: inline-flex; gap: 9px; padding: 8px 10px; border-radius: 13px; }
+.nx-page-control button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: var(--nx-label); opacity: 0.3; cursor: pointer; }
+.nx-page-control button[aria-current="true"] { opacity: 1; }
+.nx-page-control button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 3px; }
+.nx-progress { appearance: none; width: 100%; height: 4px; border: 0; border-radius: 2px; background: var(--nx-secondary-system-fill); overflow: hidden; }
+.nx-progress::-webkit-progress-bar { background: transparent; }
+.nx-progress::-webkit-progress-value { background: var(--nx-accent); border-radius: 2px; }
+.nx-progress::-moz-progress-bar { background: var(--nx-accent); border-radius: 2px; }
+.nx-activity { width: 20px; height: 20px; display: inline-block; color: var(--nx-text-secondary); background: currentColor;
+  --_s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M10 2v4' opacity='1'/%3E%3Cpath d='M15.66 4.34l-2.83 2.83' opacity='.3'/%3E%3Cpath d='M18 10h-4' opacity='.3'/%3E%3Cpath d='M15.66 15.66l-2.83-2.83' opacity='.3'/%3E%3Cpath d='M10 18v-4' opacity='.3'/%3E%3Cpath d='M4.34 15.66l2.83-2.83' opacity='.45'/%3E%3Cpath d='M2 10h4' opacity='.6'/%3E%3Cpath d='M4.34 4.34l2.83 2.83' opacity='.8'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask: var(--_s) center / contain no-repeat; mask: var(--_s) center / contain no-repeat;
+  animation: nx-spin 0.8s steps(8) infinite; }   /* nexus-allow: infinite-animation activity indicator (progress) */
+@keyframes nx-spin { to { transform: rotate(1turn); } }
+
+/* ------------------------------------------------------------------ empty state (ContentUnavailableView) */
+.nx-empty { display: grid; justify-items: center; gap: var(--nx-space-3); padding: var(--nx-space-9) var(--nx-space-7); text-align: center; }
+.nx-empty svg { width: 44px; height: 44px; color: var(--nx-text-tertiary); }
+.nx-empty__title { margin: 0; font: 700 var(--nx-type-title2-size, 22px)/1.25 var(--nx-font-display); }
+.nx-empty__msg { margin: 0; color: var(--nx-text-secondary); max-width: 30ch; }
+
+/* ------------------------------------------------------------------ accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+  .nx-sheet-dialog .nx-sheet, .nx-toast, .nx-navbar__title { transition: none; }
+  .nx-activity { animation-duration: 2.4s; }
+}
+@media (prefers-contrast: more) {
+  .nx-stepper, .nx-picker, .nx-page-control button { outline: 1px solid var(--nx-label); }
+  .nx-toast, .nx-alert-dialog .nx-alert, .nx-sheet-dialog .nx-sheet { box-shadow: 0 0 0 1px var(--nx-label); }
+}
+@media (forced-colors: active) {
+  .nx-stepper button, .nx-page-control button, .nx-field__clear { forced-color-adjust: auto; border: 1px solid ButtonText; }
+  .nx-activity { background: ButtonText; }
+}
+
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-field-error { --_err: #FF6961; } }
+:root[data-theme="dark"] .nx-field-error { --_err: #FF6961; }
