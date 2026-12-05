@@ -128,6 +128,37 @@ class VQSTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             vqs.compute(card, FIX)
 
+    def test_refuses_partly_missing_evidence(self):
+        card = json.load(open(os.path.join(FIX, "scorecard-pass.json")))
+        card["evidence"] = ["evidence.png", "does-not-exist.png"]
+        with self.assertRaises(SystemExit):
+            vqs.compute(card, FIX)
+
+    def test_listed_but_missing_audit_report_blocks(self):
+        card = json.load(open(os.path.join(FIX, "scorecard-pass.json")))
+        card["audit_report"] = "nexus-audit/report.json"
+        with self.assertRaises(SystemExit):
+            vqs.compute(card, FIX)
+
+    def test_audit_report_needs_full_evidence_matrix(self):
+        card = json.load(open(os.path.join(FIX, "scorecard-pass.json")))
+        with tempfile.TemporaryDirectory() as tmp:
+            open(os.path.join(tmp, "evidence.png"), "wb").close()
+            card["audit_report"] = "report.json"
+            runs = [{"name": f"{s}-{st}", "scheme": s, "state": st, "screenshot": "evidence.png"}
+                    for s in ("light", "dark") for st in ("default", "reduced-transparency", "increased-contrast")]
+            def score(r):
+                with open(os.path.join(tmp, "report.json"), "w") as fh:
+                    json.dump({"runs": r, "critical": []}, fh)
+                return vqs.compute(card, tmp)
+            self.assertEqual(score(runs)["status"], "PASS")
+            self.assertEqual(score(runs[:3])["status"], "FAIL")                      # dark missing
+            self.assertEqual(score([dict(runs[0], screenshot="gone.png")] + runs[1:])["status"], "FAIL")
+            with open(os.path.join(tmp, "report.json"), "w") as fh:
+                fh.write("{}")
+            with self.assertRaises(SystemExit):
+                vqs.compute(card, tmp)
+
     def test_critical_defect_blocks_release(self):
         card = json.load(open(os.path.join(FIX, "scorecard-pass.json")))
         card["critical_defects"] = ["emoji used as tab icons"]

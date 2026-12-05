@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "python3 -m unittest discover -s tests -p 'test_*.py' -v && node tests/test_browser.mjs && node tests/test_interaction.mjs && node tests/test_components.mjs",
+    "test": "python3 -m unittest discover -s tests -p 'test_*.py' -v && node tests/test_browser.mjs && node tests/test_interaction.mjs && node tests/test_components.mjs && node tests/test_contrast.mjs",
     "test:py": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
     "test:browser": "node tests/test_browser.mjs",
     "audit": "node scripts/visual_audit.mjs"

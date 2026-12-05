@@ -4,8 +4,8 @@
 Input: a JSON scorecard written by the reviewer AFTER looking at real screenshots:
 {
   "target": "examples/maps-glass",
-  "evidence": ["nexus-audit/mobile-light-default.png", "..."],   # REQUIRED, files must exist
-  "audit_report": "nexus-audit/report.json",                     # optional, from visual_audit.mjs
+  "evidence": ["nexus-audit/mobile-light-default.png", "..."],   # REQUIRED, every listed file must exist
+  "audit_report": "nexus-audit/report.json",                     # required for web UIs, from visual_audit.mjs
   "categories": {
     "typography":    {"score": 13, "notes": "..."},              # score within 0..max
     "iconography":   {"score": 9},
@@ -20,7 +20,10 @@ Input: a JSON scorecard written by the reviewer AFTER looking at real screenshot
 }
 
 Rules enforced here:
-  * No evidence files -> refuses to score (exit 4).
+  * No evidence, or any listed evidence file missing -> refuses to score.
+  * A listed audit report that is missing or unreadable -> refuses to score.
+  * An audit report must cover light, dark, Reduce Transparency and Increase Contrast with its
+    screenshots on disk; a gap is a critical defect.
   * N/A categories are excluded and the total is normalised to 100.
   * Any critical defect (reviewer list or audit report 'critical') -> status FAIL regardless of score.
   * Pass threshold: 90.
@@ -35,13 +38,42 @@ import sys
 MAX = {"typography": 15, "iconography": 10, "composition": 15, "geometry": 10,
        "materials": 20, "motion": 10, "accessibility": 10, "anti_slop": 10}
 THRESHOLD = 90.0
+REQUIRED = (("scheme", "light"), ("scheme", "dark"), ("state", "reduced-transparency"), ("state", "increased-contrast"))
+
+
+def load_audit(path: str) -> list:
+    """Critical defects from a visual_audit.mjs report, including gaps in the required evidence matrix."""
+    if not os.path.isfile(path):
+        raise SystemExit(f"vqs: audit report {path} is listed but does not exist; run visual_audit.mjs or remove the claim")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            audit = json.load(fh)
+        runs, found = audit["runs"], audit["critical"]
+        if not isinstance(runs, list) or not isinstance(found, list) or not runs:
+            raise ValueError("no runs")
+    except (ValueError, KeyError, TypeError) as err:
+        raise SystemExit(f"vqs: audit report {path} is not a visual_audit.mjs report ({err})")
+    critical = [f"audit:{c.get('run')}:{c.get('kind')}" for c in found]
+    folder = os.path.dirname(path)
+    shot = [r for r in runs if os.path.isfile(os.path.join(folder, os.path.basename(r.get("screenshot", ""))))]
+    for r in runs:
+        if r not in shot:
+            critical.append(f"audit:{r.get('name')}:screenshot-missing")
+    covered = {("scheme", r.get("scheme")) for r in shot} | {("state", r.get("state")) for r in shot}
+    for kind, value in REQUIRED:
+        if (kind, value) not in covered:
+            critical.append(f"audit:evidence-matrix:no {value} run")
+    return critical
 
 
 def compute(card: dict, base_dir: str = ".") -> dict:
     evidence = card.get("evidence") or []
-    existing = [e for e in evidence if os.path.exists(os.path.join(base_dir, e))]
+    existing = [e for e in evidence if os.path.isfile(os.path.join(base_dir, e))]
     if not existing:
         raise SystemExit("vqs: no existing screenshot/video evidence listed; scores without visual evidence are not allowed")
+    gone = [e for e in evidence if e not in existing]
+    if gone:
+        raise SystemExit(f"vqs: listed evidence does not exist: {gone}")
     cats = card.get("categories", {})
     unknown = set(cats) - set(MAX)
     if unknown:
@@ -70,10 +102,8 @@ def compute(card: dict, base_dir: str = ".") -> dict:
     total = round(got / possible * 100, 1)
     critical = list(card.get("critical_defects") or [])
     rep = card.get("audit_report")
-    if rep and os.path.exists(os.path.join(base_dir, rep)):
-        with open(os.path.join(base_dir, rep), encoding="utf-8") as fh:
-            audit = json.load(fh)
-        critical += [f"audit:{c.get('run')}:{c.get('kind')}" for c in audit.get("critical", [])]
+    if rep:
+        critical += load_audit(os.path.join(base_dir, rep))
     status = "PASS" if total >= THRESHOLD and not critical else "FAIL"
     return {"total": total, "status": status, "threshold": THRESHOLD, "critical": critical, "rows": rows,
             "evidence": existing, "excluded": [r[0] for r in rows if r[1] is None]}

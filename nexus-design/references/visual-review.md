@@ -108,4 +108,13 @@ Write `scorecard.json` (format in `scripts/vqs.py` docstring) and run:
 
     python3 scripts/vqs.py scorecard.json
 
+VQS refuses to score when any listed evidence file or the listed `audit_report` is missing or
+unreadable. A web audit report must contain light, dark, `reduced-transparency` and
+`increased-contrast` runs with their screenshots on disk; a gap is a critical defect (FAIL).
+
+Glass label contrast is checked on rendered pixels, every frame including tone transitions, by
+`node tests/test_contrast.mjs`. The WebGL engine picks the label colour from the final pixels and
+sets `data-glass-contrast="low"` when neither black nor white reaches 4.5:1. On moving content the
+choice can lag by about 100 ms. The DOM engine cannot read backdrop pixels, so it has no such check.
+
 PASS requires ≥ 90 and zero critical defects. Attach the table and evidence list to your final answer.

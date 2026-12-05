@@ -20,6 +20,8 @@ import { VERT, FRAG } from './shaders.generated.js';
 import { GLASS, sigmaToLod, sizeTuned, sizeTunedV3, bezelScale, faceLuma } from './glass-material.js';
 
 const MAX_SHAPES = 8;
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+const relativeLuminance = (r, g, b) => 0.2126 * LINEAR[r] + 0.7152 * LINEAR[g] + 0.0722 * LINEAR[b];
 
 // Spring integrator; parameters as SwiftUI Spring(duration:bounce:) (see scripts/nexus_spring.py)
 function springCoeffs(duration, bounce) {
@@ -78,7 +80,7 @@ export class GlassScene {
   /** Force a specific appearance regardless of the media query ('light' | 'dark' | null). */
   setAppearance(mode) { this.appearance = mode; this.invalidate(); }
   setReducedTransparency(flag) { this.forceRT = flag; this.invalidate(); }
-  setSource(source) { this.source = source; this._lastVideoTime = -1; this.invalidate(); }
+  setSource(source) { this.source = source; this._lastVideoTime = -1; this._relabel = true; this.invalidate(); }
 
   add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1, stretch = true } = {}) {
     if (this.shapes.length >= MAX_SHAPES) throw new Error(`GlassScene supports ${MAX_SHAPES} shapes (performance budget)`);
@@ -128,7 +130,7 @@ export class GlassScene {
       this._ro.unobserve(el);
       el.classList.remove('nx-glass-host');
       el.style.translate = ''; el.style.scale = '';
-      delete el.dataset.glassTone;
+      delete el.dataset.glassTone; delete el.dataset.glassContrast;
     }
     this.shapes = this.shapes.filter((s) => s.el !== el);
     this.requestFrame();
@@ -308,6 +310,42 @@ export class GlassScene {
   // range: for the dark face, a luma multiplier so the brightest frosted patch still leaves the white
   // label >= minContrast (Apple: Regular adapts its dynamic range to the content). Light face: the black
   // label always passes because the face lifts luma to >= 0.59.
+  // Label colour from the FINAL pixels under the label area (after refraction, frost, face and any
+  // half-finished tone transition): black or white, whichever keeps the better worst-case WCAG contrast.
+  // Reads five one-pixel rows per shape, only on restat / transition frames.
+  _labelShapes(list, cw, ch) {
+    const gl = this.gl;
+    for (const { s, cx, cy, hw, hh, rad } of list) {
+      if (s.variant === 'clear') {   // clear glass keeps the theme foreground (its legibility is the dimming layer)
+        const t = s.toneTarget > 0.5 ? 'dark' : 'light';
+        if (s.el.dataset.glassTone !== t) s.el.dataset.glassTone = t;
+        continue;
+      }
+      const x0 = Math.max(0, Math.floor(cx - hw + Math.max(rad * 0.6, hw * 0.12)));
+      const x1 = Math.min(cw, Math.ceil(cx + hw - Math.max(rad * 0.6, hw * 0.12)));
+      if (x1 - x0 < 1) continue;
+      const row = new Uint8Array((x1 - x0) * 4);
+      const lum = [];
+      for (const f of [-0.36, -0.18, 0, 0.18, 0.36]) {
+        const y = Math.round(ch - (cy + f * hh));
+        if (y < 0 || y >= ch) continue;
+        gl.readPixels(x0, y, x1 - x0, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+        for (let i = 0; i < row.length; i += 8) lum.push(relativeLuminance(row[i], row[i + 1], row[i + 2]));
+      }
+      if (!lum.length) continue;
+      lum.sort((a, b) => a - b);
+      const white = 1.05 / (lum[Math.floor((lum.length - 1) * 0.95)] + 0.05);   // worst case: brightest pixels
+      const black = (lum[Math.floor((lum.length - 1) * 0.05)] + 0.05) / 0.05;   // worst case: darkest pixels
+      const now = s.el.dataset.glassTone === 'dark' ? white : black;
+      const other = s.el.dataset.glassTone === 'dark' ? black : white;
+      const min = this.opts.material.adapt?.minContrast ?? 4.5;
+      if ((now < min && other > now) || other > now * 1.6) s.el.dataset.glassTone = s.el.dataset.glassTone === 'dark' ? 'light' : 'dark';
+      s.labelContrast = s.el.dataset.glassTone === 'dark' ? white : black;
+      const low = s.labelContrast < min;
+      if (low !== (s.el.dataset.glassContrast === 'low')) { if (low) s.el.dataset.glassContrast = 'low'; else delete s.el.dataset.glassContrast; }
+    }
+  }
+
   _chooseTone(shape, st, dark) {
     const A = this.opts.material.adapt;
     if (!A || !st || shape.variant === 'clear') return { tone: dark ? 1 : 0, range: 1 };
@@ -403,6 +441,7 @@ export class GlassScene {
     const shapeD = new Float32Array(MAX_SHAPES * 4);
     const shapeE = new Float32Array(MAX_SHAPES * 4);
     let count = 0;
+    const labels = [];
     for (const s of this.shapes) {
       const r = s.el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
@@ -429,8 +468,13 @@ export class GlassScene {
         if (Math.abs(s.toneTarget - s.tone) > 2e-3 || Math.abs(s.rangeTarget - s.range) > 2e-3) animating = true;
         else { s.tone = s.toneTarget; s.range = s.rangeTarget; }
       }
-      const toneName = s.toneTarget > 0.5 ? 'dark' : 'light';
-      if (s.el.dataset.glassTone !== toneName) s.el.dataset.glassTone = toneName;   // foreground follows (CSS)
+      // foreground: first guess from the target face; after the draw, final pixels decide (_labelShapes)
+      if (!s.el.dataset.glassTone) s.el.dataset.glassTone = s.toneTarget > 0.5 ? 'dark' : 'light';
+      const moving = s.tone !== s.toneTarget || s.range !== s.rangeTarget;
+      if (restat || moving || this._relabel || s.wasMoving) {
+        labels.push({ s, cx, cy, hw: (r.width / 2) * dpr, hh: (r.height / 2) * dpr, rad: rad * dpr });
+      }
+      s.wasMoving = moving;
       const tuned = sizeTuned(M, Math.min(r.width, r.height));
       const t3 = sizeTunedV3(M, Math.min(r.width, r.height));
       shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
@@ -495,6 +539,8 @@ export class GlassScene {
     gl.uniform1f(U.u_dark, dark ? 1 : 0);
     gl.uniform1f(U.u_contrast, this._mq.contrast.matches ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this._relabel = false;
+    this._labelShapes(labels, cw, ch);
 
     if (animating || (video && !video.paused && !video.ended)) this.requestFrame();
   }
