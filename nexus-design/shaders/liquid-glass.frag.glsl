@@ -112,7 +112,9 @@ float shapeDistance(vec2 rel, vec2 h, float rIn, out vec2 normal) {
   // width grows from 0 at the silhouette (exact there) to the bezel width deeper inside.
   float u = r - q.x, v = r - q.y;                       // distance to the two nearest edges (>= r - 0)
   float m = min(u, v);
-  float k = max(u_bezel, 1.0) * smoothstep(0.0, max(u_bezel, 1.0), m);
+  // width -> 0 at the silhouette AND at the inner-rectangle boundary, where this branch meets the flat
+  // and corner branches: the distance stays continuous across every join
+  float k = max(u_bezel, 1.0) * smoothstep(0.0, max(u_bezel, 1.0), min(m, -max(q.x, q.y)));
   float hk = k > 1e-3 ? max(k - abs(u - v), 0.0) / k : 0.0;
   float within = m - hk * hk * k * 0.25;
   float wx = k > 1e-3 ? clamp(0.5 + 0.5 * (v - u) / k, 0.0, 1.0) : (u < v ? 1.0 : 0.0);
@@ -246,7 +248,7 @@ void main() {
   float within = max(-f.d, 0.0);
   float radius = max(min(f.r, minHalf), 1.0);
   float clearV = clamp(f.variant, 0.0, 1.0);
-  // pressed: the bezel widens into a dome over the whole control (lens), the glass gets thinner
+  // pressed: the bezel widens into a dome over the whole control (lens) with a gentler slope
   float B = mix(clamp(f.opt.y, 1.0, radius), max(u_opt2.y * S, 1.0), lift);
   float tau = mix(u_opt.y, u_opt2.z, lift);
   float pw = u_opt.w;
@@ -264,8 +266,8 @@ void main() {
   float lodReg = sigma <= 0.05 ? 0.0 : clamp(log2(sigma * u_texelsPerCss / 0.4), 0.0, u_frostLod.x + 0.6);
   float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift);
   vec3 seen = frostAt(at, lod);
-  // dispersion only where light really splits: clear glass and the pressed lens, <= 0.5 CSS px
-  float split = min(u_dispersion * D * max(clearV, lift), 0.5 * u_dpr);
+  // dispersion only on clear glass, <= 0.5 CSS px (on the pressed dome it fringed every line: rejected)
+  float split = min(u_dispersion * D * clearV, 0.5 * u_dpr);
   if (split > 0.05 * u_dpr) {
     vec2 sp = f.n * split;
     seen = vec3(frostAt(at - sp, lod).r, seen.g, frostAt(at + sp, lod).b);
@@ -304,9 +306,12 @@ void main() {
   // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
-  float reflK = clamp(fresnel * u_fres.y, 0.0, 1.0);
-  if (reflK > 0.002) {                                  // only the grazing rim pays for the lookup
-    vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (0.6 * B + 3.0 * u_dpr)), 2.5).rgb;
+  // the reflection stays on the outer 3 px (measured: Apple's rim light is 1-2 pt wide)
+  float reflK = clamp(fresnel * u_fres.y, 0.0, 1.0) * (1.0 - smoothstep(0.0, 3.0 * u_dpr, within));
+  if (within < 3.0 * u_dpr) {
+    // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
+    float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
+    vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;
     float sky = pow(max(facing, 0.0), 1.5) + u_fres.w * pow(max(-facing, 0.0), 1.5);
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);

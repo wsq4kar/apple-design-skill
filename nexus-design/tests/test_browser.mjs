@@ -43,7 +43,7 @@ const { GLASS, bezelShift, bezelScale } = await import('../components/liquid-gla
 function expectedSampleV3(x, edge, dir, radius = 30) {
   const O = GLASS.optics, B = Math.min(15, radius);
   const within = dir > 0 ? (x + 0.5) - edge : edge - (x + 0.5);
-  const D = B * bezelShift(Math.min(within / B, 1), O.tau, O.ior, O.gap, O.power) * bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power);
+  const D = B * bezelShift(Math.min(within / B, 1), O.tau, O.ior, O.gap, O.power) * bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau);
   return x + dir * D;
 }
 function expectedSample(x, edge, dir, radius = 30) {

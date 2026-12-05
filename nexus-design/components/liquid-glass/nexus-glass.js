@@ -385,7 +385,7 @@ export class GlassScene {
     gl.uniform1f(U.u_bezel, M.rim.bezel * dpr);
     gl.uniform1f(U.u_pull, M.rim.pull);
     gl.uniform1f(U.u_falloff, M.rim.falloff);
-    gl.uniform1f(U.u_dispersion, M.optics.dispersion);
+    gl.uniform1f(U.u_dispersion, (M.optics || GLASS.optics).dispersion);
     gl.uniform2f(U.u_frostLod, sigmaToLod(M.frost.regularSigmaMax, texelsPerCssPx), sigmaToLod(M.frost.clearSigma, texelsPerCssPx));
     gl.uniform1f(U.u_texelsPerCss, texelsPerCssPx);
     gl.uniform2f(U.u_sharp, M.frost.sharpMiddle, M.frost.sharpRim);
@@ -400,13 +400,14 @@ export class GlassScene {
     gl.uniform4f(U.u_lightingD, LD.gleam, LD.sheen, LD.shade, LD.hairline);
     gl.uniform2f(U.u_sheen, M.lighting.sheenBand ?? 6, M.lighting.sheenExit ?? 0.5);
     gl.uniform2f(U.u_reflect, M.reflect, M.reflectDark ?? M.reflect);
-    const O = M.optics;
+    const O = M.optics || GLASS.optics;          // v2-style custom materials fall back to the default optics
     const key = `${O.tau}|${O.ior}|${O.gap}|${O.power}|${O.minSlope}|${O.lift.tau}`;
     if (this._scaleKey !== key) {
       this._scaleKey = key;
-      this._scale = [bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power), bezelScale(O.lift.tau, O.ior, O.minSlope, O.gap, O.power)];
+      const sc = bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau);   // valid for every lift
+      this._scale = [sc, sc];
     }
-    gl.uniform4f(U.u_opt, O.ior, O.tau, O.gap, O.power);
+    gl.uniform4f(U.u_opt, O.ior, O.tau, O.gap, Math.max(O.power, 2));
     gl.uniform4f(U.u_opt2, O.rimFrost, O.lift.band, O.lift.tau, O.rimFace ?? 1);
     gl.uniform2f(U.u_scale, this._scale[0], this._scale[1]);
     gl.uniform4f(U.u_fres, O.fresnel.f0, O.fresnel.env, O.fresnel.sky, O.fresnel.glow);

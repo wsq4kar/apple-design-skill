@@ -67,10 +67,10 @@ export const GLASS = {
     // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
     // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
     rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
-    lift: { band: 0.5, tau: 0.45 },
+    lift: { band: 0.5, tau: 0.9 },    // pressed: a wider dome (0.5 S) with a gentler slope
     // f0 = 0: a UI has no lit environment to reflect at normal incidence; with the physical 0.04 the whole
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
-    fresnel: { f0: 0.0, env: 1.3, sky: 1.0, glow: 0.7 },
+    fresnel: { f0: 0.0, env: 1.45, sky: 1.0, glow: 0.7 },
     dispersion: 0.03,
   },
   lab: [
@@ -82,7 +82,7 @@ export const GLASS = {
     { label: 'sky', path: ['optics', 'fresnel', 'sky'], min: 0, max: 1, step: 0.01 },
     { label: 'far glow', path: ['optics', 'fresnel', 'glow'], min: 0, max: 1, step: 0.01 },
     { label: 'air gap', path: ['optics', 'gap'], min: 0, max: 1.5, step: 0.01 },
-    { label: 'profile pow', path: ['optics', 'power'], min: 1.5, max: 5, step: 0.1 },
+    { label: 'profile pow', path: ['optics', 'power'], min: 2, max: 5, step: 0.1 },
   ],
   solid: { light: [0.965, 0.965, 0.972], dark: [0.118, 0.118, 0.125] },
 };
@@ -132,16 +132,25 @@ export function bezelShift(x, tau, ior, gap = 0, power = 3) {
   return (gap + tau * (1 - Math.pow(1 - x, power))) * (-rxy / Math.max(-rz, 1e-3));
 }
 
-/** Amplitude scale that keeps the content map monotonic: d(within + shift)/d within >= minSlope. */
-export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3) {
+/** Amplitude scale that keeps the content map monotonic for every thickness between the rest and the
+ *  lifted value: d(within / magnify + shift)/d within >= minSlope (magnify = 1.03 when lifted). */
+export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3, tauLift = tau) {
+  const pw = Math.max(power, 2);                     // power < 2 has an infinite slope at the plateau
   let worst = 0; const N = 400;
-  for (let i = 1; i < N; i++) { const x0 = (i - 1) / N, x1 = i / N; worst = Math.max(worst, -(bezelShift(x1, tau, ior, gap, power) - bezelShift(x0, tau, ior, gap, power)) * N); }
-  return worst > 1 - minSlope ? (1 - minSlope) / worst : 1;
+  for (let j = 0; j <= 8; j++) {
+    const t = tau + (tauLift - tau) * (j / 8);
+    for (let i = 1; i <= N; i++) {
+      const x0 = (i - 1) / N, x1 = i / N;
+      worst = Math.max(worst, -(bezelShift(x1, t, ior, gap, pw) - bezelShift(x0, t, ior, gap, pw)) * N);
+    }
+  }
+  const room = 1 / 1.03 - minSlope;
+  return worst > room ? room / worst : 1;
 }
 
 /** Size response for optics v3 (CSS px): bezel width and middle frost sigma. */
 export function sizeTunedV3(M, S) {
-  const z = M.optics.size;
+  const z = (M.optics || GLASS.optics).size;
   const k = ss(z.from, z.to, S);
   return { bezel: z.bezel[0] + (z.bezel[1] - z.bezel[0]) * k, sigma: z.sigma[0] + (z.sigma[1] - z.sigma[0]) * k };
 }
