@@ -234,7 +234,8 @@ void main() {
     dark = alpha * (1.0 - gaussianEdge(castD / max(sigma, 1.0)));
     float flank = 1.0 - abs(dot(f.n, vec2(0.0, -1.0)));
     float band = (1.0 - cover) * (1.0 - smoothstep(0.5 * u_dpr, 1.6 * u_dpr, f.d));
-    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.55, 1.0, flank) * band);
+    // outline strongest on the side arcs (native light capsule: flank -47, top -16)
+    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.4, 1.0, flank) * band);
   }
   vec3 outside = under * (1.0 - dark);
   if (cover <= 0.0) { outColor = vec4(outside, 1.0); return; }
@@ -319,7 +320,8 @@ void main() {
     // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
     float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
     vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;
-    float sky = pow(max(facing, 0.0), 1.5) + mix(u_fres.w, u_fresClear.y, clearV) * pow(max(-facing, 0.0), 1.5);
+    // narrow lobes: the native glint fades around the rounded ends (blind test, pair 2)
+    float sky = pow(max(facing, 0.0), 3.0) + mix(u_fres.w, u_fresClear.y, clearV) * pow(max(-facing, 0.0), 3.0);
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);
   }
