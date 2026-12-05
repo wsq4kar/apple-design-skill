@@ -46,6 +46,9 @@ left in screens built with this skill.
 - Brand color in content/artwork, not in chrome.
 - Animated SF Symbol effects tied to a state change.
 
+How much is on the screen is governed by `minimalism.md` (subtraction rule and per-screen budgets);
+this file governs what each remaining element looks like.
+
 ## Removal procedure
 
 1. Run both detectors; list findings.

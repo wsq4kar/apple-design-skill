@@ -140,7 +140,7 @@ function measure(flagFullPage) {
     }
     return (cache[key] = 'unresolved');
   }
-  const out = { texts: [], targets: [], fonts: {}, sizes: {}, weights: {}, spacing: [], radii: [], radiusNesting: [], glass: [], fakeGlass: [], slop: [], overflowX: false };
+  const out = { texts: [], targets: [], fonts: {}, sizes: {}, weights: {}, prominent: [], spacing: [], radii: [], radiusNesting: [], glass: [], fakeGlass: [], slop: [], overflowX: false };
   const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
   const parseColor = (s) => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const desc = (el) => (el.id ? `#${el.id}` : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''));
@@ -211,6 +211,14 @@ function measure(flagFullPage) {
         p = p.parentElement;
       }
       void parent;
+    }
+    // minimalism: count filled, saturated actions (prominent buttons) — Apple keeps one per screen
+    if (el.matches('button, a[href], [role=button], input[type=submit]') && r.width >= 32 && r.height >= 24) {
+      const bgc = parseColor(cs.backgroundColor);
+      if (bgc && bgc[3] > 0.8) {
+        const mx = Math.max(bgc[0], bgc[1], bgc[2]), mn = Math.min(bgc[0], bgc[1], bgc[2]);
+        if (mx && (mx - mn) / mx > 0.45) out.prominent.push(desc(el));
+      }
     }
     if (cs.backdropFilter && cs.backdropFilter !== 'none') out.glass.push({ el: desc(el), filter: cs.backdropFilter, bg: cs.backgroundColor });
     else if (/glass/i.test(el.className?.toString?.() || '') && !el.classList.contains('nx-glass-host')) {
@@ -319,6 +327,11 @@ for (const [vname, vw, vh] of viewports) {
       const fam = Object.keys(m.fonts);
       if (fam.length > 2) findings.push({ severity: 'major', kind: 'too-many-font-families', families: fam });
       if (Object.keys(m.sizes).length > 9) findings.push({ severity: 'minor', kind: 'too-many-font-sizes', sizes: Object.keys(m.sizes) });
+      // minimalism budgets (references/minimalism.md): sizes/weights counted on text with >= 2 uses, so one-off glyphs don't count
+      const used = (o) => Object.keys(o).filter((k) => o[k] >= 2);
+      if (used(m.sizes).length > 4 && Object.keys(m.sizes).length <= 9) findings.push({ severity: 'minor', kind: 'too-many-font-sizes-minimal', sizes: used(m.sizes), budget: 4 });
+      if (used(m.weights).length > 3) findings.push({ severity: 'minor', kind: 'too-many-font-weights', weights: used(m.weights), budget: 3 });
+      if (m.prominent.length > 1) findings.push({ severity: 'minor', kind: 'multiple-prominent-actions', count: m.prominent.length, els: m.prominent.slice(0, 6), budget: 1 });
       const onGrid = m.spacing.filter((v) => Math.abs(v / 2 - Math.round(v / 2)) < 0.01).length / Math.max(1, m.spacing.length);
       if (onGrid < 0.85) findings.push({ severity: 'minor', kind: 'spacing-off-grid', onTwoPxGrid: +onGrid.toFixed(2) });
       const radiusCounts = m.radii.reduce((a, r) => ((a[r] = (a[r] || 0) + 1), a), {});

@@ -36,6 +36,9 @@ prove them with screenshots.
    `references/sf-symbols.md`, `references/emoji.md`.
 7. **Accessibility is part of the look.** Reduce Transparency, Increase Contrast, Reduce Motion,
    Dynamic Type/large text and keyboard focus must each be screenshotted and correct.
+8. **Minimalism: subtract until it breaks.** Every element must survive delete → merge → defer →
+   quiet (`references/minimalism.md`). One prominent action, one accent, ≤ 4 type sizes and
+   ≤ 3 weights per screen, zero decoration. Empty space separates; nothing fills it "so it isn't empty".
 
 ## Workflow (do these in order; do not skip steps)
 
@@ -55,6 +58,8 @@ prove them with screenshots.
    Others: map the same tokens (`tokens/nexus.tokens.json`, `tokens/apple-hig.json`). Icons:
    `python3 scripts/icon_lookup.py <meaning> --platform <p>`.
 7. **Implement.** Follow the platform guide. Keep glass surfaces ≤ 6 per view.
+   **7b. Subtraction pass.** Run the procedure in `references/minimalism.md` before the first
+   screenshot review; record element count before → after.
 8. **Run the app and capture real screenshots.** Web: `node scripts/visual_audit.mjs <page>`.
    Native/Unity/Quest: simulator/device/editor captures for each state in the matrix
    (`references/visual-review.md`).
@@ -65,13 +70,14 @@ prove them with screenshots.
 11. **Repeat** steps 8–10 until the gate passes.
 12. **Done only when:** no critical defects, Visual Quality Score ≥ 90 computed by
     `python3 scripts/vqs.py scorecard.json` with screenshot evidence, slop scan clean or
-    each remaining hit justified with `nexus-allow`.
+    each remaining hit justified with `nexus-allow`, and minimalism budgets met (or each excess
+    justified).
 
 ## Router — what to load
 
 | Task | Load |
 |---|---|
-| Any Apple-style UI | `references/apple-hig.md`, `references/anti-slop.md` |
+| Any Apple-style UI | `references/apple-hig.md`, `references/anti-slop.md`, `references/minimalism.md` |
 | Liquid Glass / glassmorphism / translucency | `references/liquid-glass.md` (+ `shaders/` for custom renderers) |
 | Fonts, text sizes, tracking | `references/typography.md` (+ `tokens/apple-hig.json`) |
 | Icons | `references/sf-symbols.md`, `tokens/icon-map.json` |
