@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="window.pwned=1"><script>window.pwned=2</script><a href="javascript:window.pwned=3"><path fill="#123456" d="M0 0H10V10H0Z"/></a></svg>

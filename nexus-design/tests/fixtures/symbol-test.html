@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0;font:100px/1 sans-serif;color:#000;background:#fff}#line{position:absolute;left:0;top:0;white-space:nowrap}</style>
+<div id="line"><span id="ref">H</span><span id="bl" style="display:inline-block;width:1px;height:0"></span><nx-symbol id="reg" name="test.square"></nx-symbol><nx-symbol id="semi" name="test.square" weight="semibold"></nx-symbol><nx-symbol id="blk" name="test.square" weight="black"></nx-symbol><nx-symbol id="lg" name="test.square" scale="large"></nx-symbol><nx-symbol id="mc" name="test.square" mode="multicolor"></nx-symbol><nx-symbol id="fb" name="magnifyingglass"></nx-symbol><nx-symbol id="mix" name="test.mixed" weight="heavy"></nx-symbol><nx-symbol id="plain" name="test.plain"></nx-symbol><nx-symbol id="lab" name="test.square"></nx-symbol></div>
+<div id="hidden" style="display:none"><nx-symbol id="hid" name="test.square"></nx-symbol></div>
+<script type="module">
+import { defineSymbols, parseSymbolTemplate } from '../../components/sf-symbol.js';
+await defineSymbols({ svgDir: './symbols/' });
+const svgText = await (await fetch('./symbols/test.square.svg')).text();
+window.parsed = parseSymbolTemplate(svgText, { weight: 650 });
+window.parsedMixed = parseSymbolTemplate(await (await fetch('./symbols/test.mixed.svg')).text(), { weight: 800 });
+await new Promise((r) => setTimeout(r, 500));
+document.documentElement.dataset.ready = 'true';
+</script>

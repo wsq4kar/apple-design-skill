@@ -1,0 +1,88 @@
+// Nexus Design — Liquid Glass material presets (optics v2). Single source of truth for every
+// renderer: WebGL (nexus-glass.js), DOM/SVG (dom-glass.js), and the values mirrored into
+// tokens/nexus.tokens.json -> glassOptics for Unity/HLSL, Android/AGSL, Qt.
+//
+// Provenance: numbers come from open-source renderers read at source level
+// (research/OPTICAL-RESEARCH.md); none of them is an Apple parameter.
+//   rim: Glass HQ material.ts RIM = { bezel: 15, pull: 1/3, falloff: 2.5, dispersion: 0.22 }
+//   face: Glass HQ material.ts light { lift 151/255, gain .4, curve 0, sat .9 } dark { 40/255, .85, .34, 1.2 }
+//   frost sigma 10 css px (regular), clear 0 at rest
+//   lens on press: 0.10 S band, 0.155 S pull, magnify 1.05, fringes 0.03 S (Glass HQ lens)
+//   reflection gate: liquid-dom (18 px outward lookup)
+//   lighting: 1.2 px bevel gleam, 6 px sheen, 0.85 px outer hairline (Glass HQ)
+
+export const GLASS = {
+  rim: { bezel: 15, pull: 1 / 3, falloff: 2.5, dispersion: 0.06 },
+  // regular frost: sigma 8..10 CSS px (Glass HQ default 10); text under Apple's resting Search capsule is
+  // not legible in the iOS 27 guide screenshot. The rim keeps a sharp share so the bend still reads.
+  // sharpRim: clear glass keeps sharpRim * rimness of the unblurred backdrop at the rim. Regular keeps
+  // less and only near the silhouette (regularRim), so the frosted face is not cut by a sharp duplicate
+  // (Codex audit round 3: "edge reads as a cutout with a sharp duplicate").
+  frost: { regularSigmaPerSize: 0.12, regularSigmaMin: 8.0, regularSigmaMax: 10, clearSigma: 0.6, sharpMiddle: 0.0, sharpRim: 0.6,
+    regularRim: { amount: 0.35, from: 0.15, to: 0.8 } },
+  // size response (preset, from the Codex round-3 audit; Apple: larger surfaces respond differently,
+  // values are ours): k = smoothstep(from, to, shorter side in CSS px)
+  // sigma floor stays 8: text under Apple's resting 52 px Search capsule is not legible (measured)
+  size: { from: 44, to: 160, bezel: [10, 18], sigma: [8, 12], shadowSigma: [2, 5] },
+  // content adaptation of Regular (Apple: tint, dynamic range and light/dark appearance adapt to what is
+  // behind). Thresholds on backdrop luma with hysteresis; tau = smoothing time constant (s). Preset values.
+  adapt: { dark: 0.40, light: 0.60, tau: 0.1, minContrast: 4.5 },
+  face: {
+    // light (Glass HQ material): content under a regular capsule is fully frosted and lifted. Measured on
+    // Apple's iOS 27 guide screenshot: background #E8E4DF -> capsule interior #F4F2EF (+0.05 luma),
+    // which this face reproduces (0.90 -> 0.95)
+    light: { lift: 151 / 255, gain: 0.4, curve: 0.0, saturation: 0.9 },
+    // dark: measured on a native iOS 27 capture (SwiftUI reference column of
+    // sdegenaar/liquid_glass_widgets docs/assets/ios27_parity_dark.webp): glass over #000 -> luma 0.12-0.17,
+    // over #1C1C1E (0.11) -> #363538 (0.21)  =>  lift 0.157, gain 0.55, curve 0. Saturation 0.6 is a preset:
+    // native dark glass reads neutral grey; Glass HQ's 1.2 turned dark water into a bright blue slab.
+    dark: { lift: 40 / 255, gain: 0.55, curve: 0.0, saturation: 0.6 },
+  },
+  lighting: {
+    // shade 0.045: measured ~5% darker band just inside the lit (top) edge of Apple's capsule
+    // hairline: outer 1 px outline, full on the flanks, 0.35 at top/bottom. Measured on the same native
+    // captures: flank -18 % (light, over white), -32 % (dark, over #1C1C1E)
+    light: { gleam: 0.55, sheen: 0.22, shade: 0.045, hairline: 0.18 },
+    dark: { gleam: 0.32, sheen: 0.12, shade: 0.03, hairline: 0.30 },
+    // sheen carried 4 CSS px inside the edge; the edge facing away from the light gets 0.25 of it
+    sheenBand: 4, sheenExit: 0.25,
+  },
+  reflect: 0.55,
+  reflectDark: 0.25,
+  clearDim: 0.35,               // HIG Materials: dark dimming layer 35% under clear glass over bright media
+  shadowRest: { y: 1, sigma: 3, alpha: 0.10 }, // contact shadow at rest (CSS px); grows with lift
+  lightAxis: [0, -1],           // light from straight above (screen y down); specular follows pointer when interactive
+  press: { duration: 0.35, bounce: 0.12 },
+  solid: { light: [0.965, 0.965, 0.972], dark: [0.118, 0.118, 0.125] },
+};
+
+const ss = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+
+/** Size-dependent rim band, frost sigma and rest shadow sigma (all CSS px) for a shape whose shorter side is S. */
+export function sizeTuned(M, S) {
+  const z = M.size;
+  if (!z) return { bezel: M.rim.bezel, sigma: Math.min(M.frost.regularSigmaMax, Math.max(M.frost.regularSigmaMin, M.frost.regularSigmaPerSize * S)), shadowSigma: M.shadowRest.sigma };
+  const k = ss(z.from, z.to, S);
+  const mix = ([a, b]) => a + (b - a) * k;
+  return { bezel: mix(z.bezel), sigma: mix(z.sigma), shadowSigma: mix(z.shadowSigma) };
+}
+
+/** Sharp (unblurred) share of the backdrop at a given rimness for a variant, before lift. */
+export function sharpShare(M, rimness, clear) {
+  if (clear) return Math.min(Math.max(M.frost.sharpMiddle + M.frost.sharpRim * rimness, 0), 1);
+  const r = M.frost.regularRim;
+  if (!r) return Math.min(Math.max(M.frost.sharpMiddle + M.frost.sharpRim * rimness, 0), 1);
+  return Math.min(Math.max(M.frost.sharpMiddle + r.amount * ss(r.from, r.to, rimness), 0), 1);
+}
+
+/** Luma after the face tone (same formula as the shaders), for contrast prediction. */
+export function faceLuma(y, F) {
+  return Math.min(Math.max(F.lift + y * (F.gain - F.curve * y), 0), 1);
+}
+
+/** Gaussian sigma (CSS px) -> mip LOD for a source sampled at `texelsPerCssPx`. */
+export function sigmaToLod(sigmaCss, texelsPerCssPx) {
+  if (sigmaCss <= 0.05) return 0;
+  // a box-filtered mip level L averages 2^L texels, which matches a Gaussian of sigma ~ 0.4 * 2^L
+  return Math.max(0, Math.log2((sigmaCss * texelsPerCssPx) / 0.4));
+}

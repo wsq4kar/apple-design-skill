@@ -1,0 +1,640 @@
+{
+ "$description": "Nexus Design tokens (W3C Design Tokens Community Group format). Every group carries $extensions.nexus.provenance: 'apple-hig' = value published in Apple HIG (see tokens/apple-hig.json), 'apple-api' = value from Apple API documentation, 'uikit-runtime' = value of a UIKit dynamic color not printed in the HIG but consistent across independent community dumps (verify on device), 'nexus-preset' = an engineering choice of this skill, NOT an Apple rule. Build CSS with scripts/build_tokens.py.",
+ "color": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "uikit-runtime",
+    "note": "UIKit dynamic semantic colors (iOS 13+). The HIG names these roles but prints no RGB values. On Apple platforms use the real APIs (UIColor.label, Color.primary, NSColor.labelColor) instead of these numbers.",
+    "separatorNote": "Separators are drawn 0.5 CSS px: alpha scaled from UIKit (0.29 at 1/3 pt) by 1/3 / 0.5 -> 0.20 (light). Dark scaled likewise."
+   }
+  },
+  "label": {
+   "$type": "color",
+   "light": "#000000",
+   "dark": "#FFFFFF"
+  },
+  "secondaryLabel": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.60)",
+   "dark": "rgba(235,235,245,0.60)"
+  },
+  "tertiaryLabel": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.30)",
+   "dark": "rgba(235,235,245,0.30)"
+  },
+  "quaternaryLabel": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.18)",
+   "dark": "rgba(235,235,245,0.18)"
+  },
+  "placeholderText": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.30)",
+   "dark": "rgba(235,235,245,0.30)"
+  },
+  "separator": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.20)",
+   "dark": "rgba(84,84,88,0.45)"
+  },
+  "opaqueSeparator": {
+   "$type": "color",
+   "light": "#C6C6C8",
+   "dark": "#38383A"
+  },
+  "systemBackground": {
+   "$type": "color",
+   "light": "#FFFFFF",
+   "dark": "#000000"
+  },
+  "secondarySystemBackground": {
+   "$type": "color",
+   "light": "#F2F2F7",
+   "dark": "#1C1C1E"
+  },
+  "tertiarySystemBackground": {
+   "$type": "color",
+   "light": "#FFFFFF",
+   "dark": "#2C2C2E"
+  },
+  "systemGroupedBackground": {
+   "$type": "color",
+   "light": "#F2F2F7",
+   "dark": "#000000"
+  },
+  "secondarySystemGroupedBackground": {
+   "$type": "color",
+   "light": "#FFFFFF",
+   "dark": "#1C1C1E"
+  },
+  "systemFill": {
+   "$type": "color",
+   "light": "rgba(120,120,128,0.20)",
+   "dark": "rgba(120,120,128,0.36)"
+  },
+  "secondarySystemFill": {
+   "$type": "color",
+   "light": "rgba(120,120,128,0.16)",
+   "dark": "rgba(120,120,128,0.32)"
+  },
+  "tertiarySystemFill": {
+   "$type": "color",
+   "light": "rgba(118,118,128,0.12)",
+   "dark": "rgba(118,118,128,0.24)"
+  },
+  "quaternarySystemFill": {
+   "$type": "color",
+   "light": "rgba(116,116,128,0.08)",
+   "dark": "rgba(118,118,128,0.18)"
+  }
+ },
+ "accent": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "apple-hig",
+    "note": "Default accent = system Blue from tokens/apple-hig.json. Pick ONE accent per product; system colors other than the accent are for status/meaning, not decoration."
+   }
+  },
+  "source": {
+   "$type": "string",
+   "$value": "color.system.Blue"
+  }
+ },
+ "font": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "SF Pro is listed first by its LOCAL family names: it renders only where the user installed it under Apple's font license (registered Apple Developer, mock-ups of Apple-platform UI) or on Apple devices via -apple-system. Never bundle, @font-face or url() SF files. components/sf-detect.js sets html[data-sf] so the HIG SF tracking table is applied only when SF actually renders. Inter Variable (OFL) is the fallback."
+   }
+  },
+  "text": {
+   "$type": "fontFamily",
+   "$value": [
+    "SF Pro Text",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "SF Pro",
+    "Inter Variable",
+    "Inter",
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    "Roboto",
+    "system-ui",
+    "sans-serif"
+   ]
+  },
+  "rounded": {
+   "$type": "fontFamily",
+   "$value": [
+    "SF Pro Rounded",
+    "ui-rounded",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "Inter Variable",
+    "sans-serif"
+   ],
+   "$description": "Apple uses SF Pro Rounded for specific contexts (numerals in widgets, Fitness/Activity, watchOS complications, playful brand moments), not for standard iOS Settings text."
+  },
+  "serif": {
+   "$type": "fontFamily",
+   "$value": [
+    "ui-serif",
+    "New York",
+    "Iowan Old Style",
+    "Charter",
+    "Georgia",
+    "serif"
+   ]
+  },
+  "mono": {
+   "$type": "fontFamily",
+   "$value": [
+    "ui-monospace",
+    "SF Mono",
+    "SFMono-Regular",
+    "JetBrains Mono",
+    "Menlo",
+    "Consolas",
+    "monospace"
+   ]
+  },
+  "display": {
+   "$type": "fontFamily",
+   "$value": [
+    "SF Pro Display",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "SF Pro",
+    "Inter Variable",
+    "Inter",
+    "Segoe UI Variable Display",
+    "Segoe UI",
+    "Roboto",
+    "system-ui",
+    "sans-serif"
+   ],
+   "$description": "Sizes >= 20 pt. Static SF Pro Text/Display mirror Apple's optical sizes; outside Apple OSes the variable 'SF Pro' does not get opsz applied reliably (verified in Chromium/Linux: it renders the Display cut at 17 px)."
+  }
+ },
+ "type": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "apple-hig",
+    "note": "Text styles are generated from tokens/apple-hig.json (iOS Large default and macOS built-in styles). Tracking per size comes from the HIG SF Pro tracking table."
+   }
+  },
+  "iosSizeCategory": {
+   "$type": "string",
+   "$value": "Large (default)"
+  }
+ },
+ "space": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "4-pt grid. HIG-backed anchors: ~12 pt padding around bezeled controls, ~24 pt around unbezeled ones (Accessibility > Mobility); 44x44 pt default iOS control size."
+   }
+  },
+  "0": {
+   "$type": "dimension",
+   "$value": "0px"
+  },
+  "1": {
+   "$type": "dimension",
+   "$value": "2px"
+  },
+  "2": {
+   "$type": "dimension",
+   "$value": "4px"
+  },
+  "3": {
+   "$type": "dimension",
+   "$value": "8px"
+  },
+  "4": {
+   "$type": "dimension",
+   "$value": "12px"
+  },
+  "5": {
+   "$type": "dimension",
+   "$value": "16px"
+  },
+  "6": {
+   "$type": "dimension",
+   "$value": "20px"
+  },
+  "7": {
+   "$type": "dimension",
+   "$value": "24px"
+  },
+  "8": {
+   "$type": "dimension",
+   "$value": "32px"
+  },
+  "9": {
+   "$type": "dimension",
+   "$value": "44px"
+  },
+  "10": {
+   "$type": "dimension",
+   "$value": "64px"
+  }
+ },
+ "size": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "apple-hig"
+   }
+  },
+  "hitTarget": {
+   "$type": "dimension",
+   "$value": "44px",
+   "$description": "iOS/iPadOS default control size 44x44 pt"
+  },
+  "hitTargetMin": {
+   "$type": "dimension",
+   "$value": "28px",
+   "$description": "iOS/iPadOS minimum control size 28x28 pt"
+  },
+  "hitTargetMac": {
+   "$type": "dimension",
+   "$value": "28px",
+   "$description": "macOS default control size"
+  },
+  "hitTargetVision": {
+   "$type": "dimension",
+   "$value": "60px",
+   "$description": "visionOS default control size 60x60 pt; button centers at least 60 pt apart"
+  }
+ },
+ "radius": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "Radii are chosen by component size and nesting, never one value for everything. Nested shapes must be concentric: r_inner = max(r_outer - inset, r_min). Capsule = height/2. SwiftUI: ConcentricRectangle / containerShape(_:) (iOS 26+) and RoundedRectangle(style: .continuous)."
+   }
+  },
+  "xs": {
+   "$type": "dimension",
+   "$value": "6px",
+   "$description": "checkbox, small tag, keycap"
+  },
+  "sm": {
+   "$type": "dimension",
+   "$value": "10px",
+   "$description": "text field, small button, menu item highlight"
+  },
+  "md": {
+   "$type": "dimension",
+   "$value": "14px",
+   "$description": "list cell group, popover content"
+  },
+  "lg": {
+   "$type": "dimension",
+   "$value": "22px",
+   "$description": "card, inset grouped section, small panel"
+  },
+  "xl": {
+   "$type": "dimension",
+   "$value": "30px",
+   "$description": "floating toolbar / sidebar panel, sheet"
+  },
+  "capsule": {
+   "$type": "dimension",
+   "$value": "9999px",
+   "$description": "buttons, tab bar, segmented control, search field"
+  },
+  "minInner": {
+   "$type": "dimension",
+   "$value": "4px",
+   "$description": "floor for concentric inner radii"
+  }
+ },
+ "motion": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "apple-api",
+    "note": "Springs are specified like SwiftUI Spring(duration:bounce:). Mapping verified against Apple's own example (duration 0.5, bounce 0.3 -> mass 1, stiffness 157.9, damping 17.6): stiffness = (2*pi/duration)^2, damping = 4*pi*(1-bounce)/duration. Preset NAMES and numbers are nexus presets, not Apple's internal values. scripts/build_tokens.py also emits CSS linear() easings."
+   }
+  },
+  "spring": {
+   "settle": {
+    "$type": "spring",
+    "duration": 0.5,
+    "bounce": 0.0,
+    "$description": "default for layout and position changes (no overshoot)"
+   },
+   "responsive": {
+    "$type": "spring",
+    "duration": 0.35,
+    "bounce": 0.12,
+    "$description": "press/release, toggles, selection moves"
+   },
+   "expressive": {
+    "$type": "spring",
+    "duration": 0.55,
+    "bounce": 0.28,
+    "$description": "morph of a glass control into a panel, sheet detent snap"
+   },
+   "micro": {
+    "$type": "spring",
+    "duration": 0.22,
+    "bounce": 0.0,
+    "$description": "hover, highlight, small opacity changes"
+   }
+  },
+  "reduced": {
+   "$type": "duration",
+   "$value": "180ms",
+   "$description": "Reduce Motion: replace movement/scale with a cross-fade of this length"
+  }
+ },
+ "material": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "Web approximations of Liquid Glass variants. Apple does not publish its renderer parameters. 'clearDim' 35% follows HIG Materials guidance (dark dimming layer of 35% opacity behind clear glass over bright content)."
+   }
+  },
+  "regular": {
+   "blurPx": 24,
+   "saturate": 1.8,
+   "tintLight": "rgba(255,255,255,0.58)",
+   "tintDark": "rgba(40,40,44,0.55)",
+   "rimLight": "rgba(255,255,255,0.75)",
+   "rimDark": "rgba(255,255,255,0.22)",
+   "refractionPx": 18
+  },
+  "clear": {
+   "blurPx": 4,
+   "saturate": 1.5,
+   "tintLight": "rgba(255,255,255,0.12)",
+   "tintDark": "rgba(255,255,255,0.06)",
+   "rimLight": "rgba(255,255,255,0.65)",
+   "rimDark": "rgba(255,255,255,0.30)",
+   "refractionPx": 26,
+   "clearDim": "rgba(0,0,0,0.35)"
+  },
+  "reducedTransparency": {
+   "tintLight": "rgb(246,246,248)",
+   "tintDark": "rgb(30,30,32)"
+  },
+  "maxSurfacesPerView": {
+   "$type": "number",
+   "$value": 6,
+   "$description": "nexus budget; Apple: 'Limit the use of Liquid Glass effects onscreen at the same time'"
+  }
+ },
+ "shadow": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "Neutral, low-opacity, offset-down shadows that read as physical separation. Never colored glows."
+   }
+  },
+  "glass": {
+   "$type": "shadow",
+   "$value": "0 8px 24px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08)"
+  },
+  "glassDark": {
+   "$type": "shadow",
+   "$value": "0 8px 28px rgba(0,0,0,0.45), 0 1px 3px rgba(0,0,0,0.35)"
+  },
+  "menu": {
+   "$type": "shadow",
+   "$value": "0 12px 40px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.10)"
+  }
+ },
+ "textAA": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "nexus-preset",
+    "note": "Measured: UIKit secondaryLabel (60,60,67 @ 60%) on white is ~3.7:1, below WCAG AA 4.5:1 for body-size text. Web/cross-platform components use these AA-compliant roles; Apple-native code keeps the system colors and relies on Increase Contrast."
+   }
+  },
+  "textSecondary": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.74)",
+   "dark": "rgba(235,235,245,0.64)",
+   "$description": "light: 0.74 (measured darkest ink #737379 in iOS 27 User Guide screenshots ~0.72; raised to keep >= 4.5:1 on #F2F2F7)"
+  },
+  "textTertiary": {
+   "$type": "color",
+   "light": "rgba(60,60,67,0.56)",
+   "dark": "rgba(235,235,245,0.42)"
+  },
+  "accentText": {
+   "$type": "color",
+   "light": "color.system.Blue.increasedContrastLight",
+   "dark": "color.system.Blue.dark"
+  },
+  "accentFill": {
+   "$type": "color",
+   "light": "color.system.Blue.increasedContrastLight",
+   "dark": "color.system.Blue.increasedContrastLight",
+   "$description": "fill behind white text (4.5:1+)"
+  },
+  "destructiveFill": {
+   "$type": "color",
+   "light": "color.system.Red.increasedContrastLight",
+   "dark": "color.system.Red.increasedContrastLight",
+   "$description": "fill behind white text (4.5:1+)"
+  },
+  "destructiveText": {
+   "$type": "color",
+   "light": "color.system.Red.increasedContrastLight",
+   "dark": "color.system.Red.dark",
+   "$description": "red text on light surfaces (4.5:1+)"
+  }
+ },
+ "ios27": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "measured",
+    "note": "Measured in points from Apple iPhone User Guide screenshots labelled iOS 27 (Appearance and Settings search pages, support.apple.com, viewed 2026-12-04; 402 pt wide screen). Not published specifications: accuracy about 1-2 pt."
+   }
+  },
+  "groupRadius": {
+   "$type": "dimension",
+   "$value": "26px"
+  },
+  "rowHeight": {
+   "$type": "dimension",
+   "$value": "52px"
+  },
+  "rowHeightSubtitle": {
+   "$type": "dimension",
+   "$value": "74px"
+  },
+  "sideMargin": {
+   "$type": "dimension",
+   "$value": "16px"
+  },
+  "rowInset": {
+   "$type": "dimension",
+   "$value": "16px"
+  },
+  "switchWidth": {
+   "$type": "dimension",
+   "$value": "64px"
+  },
+  "switchHeight": {
+   "$type": "dimension",
+   "$value": "28px"
+  },
+  "switchThumbWidth": {
+   "$type": "dimension",
+   "$value": "38px"
+  },
+  "switchThumbHeight": {
+   "$type": "dimension",
+   "$value": "24px"
+  },
+  "navButton": {
+   "$type": "dimension",
+   "$value": "44px"
+  },
+  "bottomSearchHeight": {
+   "$type": "dimension",
+   "$value": "50px"
+  },
+  "badge": {
+   "$type": "dimension",
+   "$value": "29px"
+  },
+  "switchOffTrackLight": {
+   "$type": "color",
+   "$value": "#C5C5C8",
+   "$description": "measured"
+  },
+  "chevronHeight": {
+   "$type": "dimension",
+   "$value": "11px",
+   "$description": "measured chevron glyph height next to 17 pt text"
+  }
+ },
+ "glassOptics": {
+  "$extensions": {
+   "nexus": {
+    "provenance": "source+measured+preset",
+    "note": "Liquid Glass optics v2, platform-independent. Same numbers drive WebGL (components/liquid-glass/glass-material.js), DOM/SVG, Unity HLSL (shaders/unity), Android AGSL. See research/OPTICAL-RESEARCH.md for provenance of every value."
+   }
+  },
+  "rim": {
+   "bezelPt": 15,
+   "pullShareOfRadius": 0.3333,
+   "falloff": 2.5,
+   "monotonicCap": "A <= 0.85 * band / falloff",
+   "dispersion": 0.06,
+   "dispersionMaxPt": 1.5
+  },
+  "lens": {
+   "bandShareOfSize": 0.18,
+   "pullShareOfSize": 0.155,
+   "profile": "(1 - t)^2",
+   "magnify": 1.05,
+   "fringeShareOfSize": 0.0015,
+   "fringeMaxPt": 0.2
+  },
+  "frost": {
+   "regularSigmaShareOfSize": 0.12,
+   "regularSigmaMinPt": 8,
+   "regularSigmaMaxPt": 10,
+   "clearSigmaPt": 0.6,
+   "sharpShareAtRim": 0.6,
+   "sharpShareAtRimAppliesTo": "clear",
+   "regularRimShare": {
+    "amount": 0.35,
+    "from": 0.15,
+    "to": 0.8,
+    "formula": "amount * smoothstep(from, to, rimness)"
+   }
+  },
+  "face": {
+   "light": {
+    "lift": 0.592,
+    "gain": 0.4,
+    "curve": 0,
+    "saturation": 0.9
+   },
+   "dark": {
+    "lift": 0.1569,
+    "gain": 0.55,
+    "curve": 0.0,
+    "saturation": 0.6,
+    "provenance": "lift/gain/curve measured on a native iOS 27 capture (sdegenaar/liquid_glass_widgets ios27_parity_dark, SwiftUI column); saturation preset"
+   }
+  },
+  "lighting": {
+   "light": {
+    "gleam": 0.55,
+    "sheen": 0.22,
+    "shade": 0.045,
+    "hairline": 0.18
+   },
+   "dark": {
+    "gleam": 0.32,
+    "sheen": 0.12,
+    "shade": 0.03,
+    "hairline": 0.3
+   },
+   "bevelPt": 1.2,
+   "sheenPt": 4,
+   "hairlinePt": 0.85,
+   "lightAxis": [
+    0,
+    -1
+   ],
+   "sheenFarSide": 0.25
+  },
+  "shadow": {
+   "rest": {
+    "yPt": 1,
+    "sigmaPt": 3,
+    "alpha": 0.1
+   },
+   "lifted": {
+    "yShareOf84pt": 6,
+    "sigmaShareOf84pt": 14.4,
+    "alpha": 0.14
+   }
+  },
+  "reflection": {
+   "lookupPt": 18,
+   "light": 0.55,
+   "dark": 0.25
+  },
+  "clearDimMax": 0.35,
+  "corners": {
+   "model": "continuous",
+   "squircleSmoothing": 0.8125
+  },
+  "size": {
+   "fromPt": 44,
+   "toPt": 160,
+   "bezelPt": [
+    10,
+    18
+   ],
+   "regularSigmaPt": [
+    8,
+    12
+   ],
+   "shadowSigmaPt": [
+    2,
+    5
+   ],
+   "formula": "mix(a, b, smoothstep(from, to, shorter side))",
+   "provenance": "preset (Codex audit round 3); sigma floor 8 measured"
+  },
+  "adapt": {
+   "darkBelowLuma": 0.4,
+   "lightAboveLuma": 0.6,
+   "smoothingS": 0.1,
+   "minLabelContrast": 4.5,
+   "darkRange": "luma multiplier so white label on the brightest frosted patch stays >= minLabelContrast",
+   "provenance": "behaviour: Apple WWDC25 Meet Liquid Glass (regular adapts light/dark and dynamic range); values: preset"
+  }
+ }
+}

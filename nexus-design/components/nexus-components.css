@@ -1,0 +1,316 @@
+/* Nexus Design — reference web components (framework-agnostic CSS).
+   Requires tokens/nexus.css. Status: reference implementation, verified by screenshots in
+   examples/ (tests/test_examples_browser.mjs). Sizes marked "preset" are engineering choices,
+   not Apple specifications; HIG-backed values are noted inline.
+
+   Contents: base · .nx-glass material · buttons · switch · segmented · slider · search field ·
+   list (inset grouped) · toolbar / tab bar · sheet · menu · alert · focus · a11y fallbacks */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter/inter-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter/inter-cyrillic-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* ------------------------------------------------------------------ base */
+.nx {
+  font-family: var(--nx-font-text);
+  font-size: var(--nx-type-body-size);
+  line-height: var(--nx-type-body-leading);
+  letter-spacing: var(--nx-type-body-tracking);
+  color: var(--nx-label);
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11" 0; /* keep default glyphs; never mix stylistic sets randomly */
+  text-rendering: optimizeLegibility;
+}
+.nx *, .nx *::before, .nx *::after { box-sizing: border-box; }
+.nx-large-title { font-family: var(--nx-font-display); font-size: var(--nx-type-large-title-size); line-height: var(--nx-type-large-title-leading); font-weight: var(--nx-type-large-title-weight-emph); letter-spacing: var(--nx-type-large-title-tracking); margin: 0; }
+.nx-title2 { font-family: var(--nx-font-display); font-size: var(--nx-type-title2-size); line-height: var(--nx-type-title2-leading); font-weight: var(--nx-type-title2-weight-emph); letter-spacing: var(--nx-type-title2-tracking); margin: 0; }
+.nx-title3 { font-family: var(--nx-font-display); font-size: var(--nx-type-title3-size); line-height: var(--nx-type-title3-leading); font-weight: var(--nx-type-title3-weight-emph); letter-spacing: var(--nx-type-title3-tracking); margin: 0; }
+.nx-headline { font-size: var(--nx-type-headline-size); line-height: var(--nx-type-headline-leading); font-weight: var(--nx-type-headline-weight); letter-spacing: var(--nx-type-headline-tracking); }
+.nx-subhead { font-size: var(--nx-type-subhead-size); line-height: var(--nx-type-subhead-leading); letter-spacing: var(--nx-type-subhead-tracking); }
+.nx-footnote { font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); letter-spacing: var(--nx-type-footnote-tracking); color: var(--nx-text-secondary); }
+.nx-caption { font-size: var(--nx-type-caption1-size); line-height: var(--nx-type-caption1-leading); letter-spacing: var(--nx-type-caption1-tracking); color: var(--nx-text-secondary); }
+.nx-secondary { color: var(--nx-text-secondary); }
+.nx-num { font-variant-numeric: tabular-nums; }
+
+.nx-icon { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -0.22em; stroke-width: 1.85; overflow: visible; }
+span.nx-icon > svg { width: 100%; height: 100%; stroke-width: inherit; }
+
+/* ------------------------------------------------------------------ buttons */
+.nx-btn {
+  --_h: var(--nx-size-hit-target);
+  appearance: none; border: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--_h); min-width: var(--_h);
+  padding: 0 var(--nx-space-5);
+  border-radius: var(--nx-radius-capsule);
+  font: inherit; font-weight: 600; letter-spacing: var(--nx-type-body-tracking);
+  color: var(--nx-label);
+  background: var(--nx-tertiary-system-fill);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--nx-spring-responsive-ms) var(--nx-spring-responsive), background-color 160ms ease, opacity 160ms ease;
+}
+.nx-btn:active { transform: scale(0.96); }
+.nx-btn--icon { padding: 0; width: var(--_h); }
+.nx-btn--small { --_h: 32px; padding: 0 var(--nx-space-4); font-size: var(--nx-type-subhead-size); }
+.nx-btn--prominent { background: var(--nx-accent-fill); color: #fff; }
+.nx-btn--plain { background: transparent; color: var(--nx-accent-text); font-weight: 400; }
+.nx-btn--destructive { color: var(--nx-destructive-text); }
+.nx-destructive { color: var(--nx-destructive-text); }
+.nx-btn--prominent.nx-btn--destructive { background: var(--nx-destructive-fill); color: #fff; }
+.nx-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+/* ------------------------------------------------------------------ switch (iOS 27, measured: 64x28, pill thumb 39x24) */
+.nx-switch {
+  appearance: none; margin: 0; flex: none; cursor: pointer;
+  position: relative; width: var(--nx-ios27-switch-width); height: var(--nx-ios27-switch-height); border-radius: 14px;
+  background: var(--nx-switch-off, var(--nx-ios27-switch-off-track-light));
+  transition: background-color 200ms ease;
+}
+.nx-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: var(--nx-ios27-switch-thumb-width); height: var(--nx-ios27-switch-thumb-height); border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.10); /* measured thin ring around the thumb */
+  transition: transform var(--nx-spring-responsive-ms) var(--nx-spring-responsive), width 180ms ease;
+}
+.nx-switch:checked { background: var(--nx-green); }
+.nx-switch:checked::after { transform: translateX(22px); }
+.nx-switch:active::after { width: 44px; }
+.nx-switch:checked:active::after { transform: translateX(16px); }
+:root[data-theme="dark"] .nx-switch { --nx-switch-off: #48484A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-switch { --nx-switch-off: #48484A; } }
+@media (prefers-contrast: more) { .nx-switch:not(:checked) { box-shadow: inset 0 0 0 1px var(--nx-text-secondary); } }
+
+/* ------------------------------------------------------------------ segmented control */
+.nx-segmented {
+  position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 2px; border-radius: 9px; background: var(--nx-tertiary-system-fill);
+  font-size: var(--nx-type-subhead-size); letter-spacing: var(--nx-type-subhead-tracking);
+}
+.nx-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.nx-segmented label {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  min-height: 28px; padding: 0 var(--nx-space-4); border-radius: 7px; cursor: pointer; font-weight: 500;
+  white-space: nowrap;
+}
+.nx-segmented input:checked + label { font-weight: 600; }
+.nx-segmented input:focus-visible + label { outline: 2px solid var(--nx-accent); outline-offset: 1px; }
+.nx-segmented__thumb {
+  position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px; border-radius: 7px;
+  background: var(--nx-system-background);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04);
+  transition: transform var(--nx-spring-responsive-ms) var(--nx-spring-responsive), width var(--nx-spring-responsive-ms) var(--nx-spring-responsive);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-segmented__thumb { background: #636366; } }
+:root[data-theme="dark"] .nx-segmented__thumb { background: #636366; }
+
+/* ------------------------------------------------------------------ slider */
+.nx-slider { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer;
+  --_p: 50%; }
+.nx-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--nx-accent) var(--_p), var(--nx-system-fill) var(--_p)); }
+.nx-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--nx-system-fill); }
+.nx-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--nx-accent); }
+.nx-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 0 0 0.5px rgba(0,0,0,0.06); transition: transform var(--nx-spring-responsive-ms) var(--nx-spring-responsive); }
+.nx-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+.nx-slider:active::-webkit-slider-thumb { transform: scale(1.15); }
+
+/* ------------------------------------------------------------------ search field */
+.nx-search {
+  display: flex; align-items: center; gap: var(--nx-space-3);
+  min-height: var(--nx-size-hit-target); padding: 0 var(--nx-space-2) 0 var(--nx-space-4);
+  border-radius: var(--nx-radius-capsule);
+  color: var(--nx-text-secondary);
+}
+.nx-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--nx-label); letter-spacing: inherit; }
+.nx-search input::placeholder { color: var(--nx-text-secondary); }
+.nx-search:focus-within { outline: 2px solid var(--nx-accent-text); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ list (inset grouped, iOS 27 measured geometry) */
+.nx-section-header { margin: 28px var(--nx-ios27-row-inset) 8px; font-size: var(--nx-type-headline-size); line-height: var(--nx-type-headline-leading); letter-spacing: var(--nx-type-headline-tracking); color: var(--nx-text-secondary); font-weight: 500; }
+.nx-section-footer { margin: 12px var(--nx-ios27-row-inset) 0; font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); color: var(--nx-text-secondary); }
+.nx-list { list-style: none; margin: 0; padding: 0; border-radius: var(--nx-ios27-group-radius); background: var(--nx-secondary-system-grouped-background); overflow: hidden; }
+.nx-list + .nx-list { margin-top: 28px; }
+.nx-section-footer + .nx-list { margin-top: 26px; }
+.nx-row {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: var(--nx-ios27-row-height); padding: 10px var(--nx-ios27-row-inset);
+}
+.nx-row--with-icon { padding-left: 15px; }
+.nx-list > li { position: relative; }
+.nx-list > li:has(.nx-row--with-icon), .nx-list > li.nx-row--with-icon { --_sep: 57px; }
+/* separators: hairline, inset to the text on the left and by the row inset on the right */
+.nx-list > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; right: var(--nx-ios27-row-inset); left: var(--_sep, var(--nx-ios27-row-inset)); height: 1px; transform: scaleY(0.5); transform-origin: top; background: var(--nx-separator); } /* exactly one device pixel at 2x */
+label.nx-row { cursor: pointer; }
+.nx-row__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-row__value { color: var(--nx-text-secondary); }
+.nx-row__chevron { width: 7px; height: 12px; margin-left: 2px; color: var(--nx-tertiary-label); flex: none; } /* measured ~6x12 pt */
+a.nx-row, button.nx-row { color: inherit; text-decoration: none; width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; letter-spacing: inherit; }
+a.nx-row:active, button.nx-row:active { background: var(--nx-system-fill); }
+/* icon badge: flat system color (measured: no gradient in iOS 27), filled white glyph */
+.nx-badge-icon { --_c: var(--nx-gray); width: var(--nx-ios27-badge); height: var(--nx-ios27-badge); border-radius: 7.5px; display: grid; place-items: center; color: #fff; flex: none; background: var(--_c); }
+.nx-badge-icon .nx-icon { width: 19px; height: 19px; vertical-align: 0; }
+
+/* ------------------------------------------------------------------ toolbar / tab bar */
+.nx-toolbar { display: flex; align-items: center; gap: var(--nx-space-3); }
+.nx-tabbar { display: flex; align-items: stretch; padding: 4px; gap: 0; border-radius: var(--nx-radius-capsule); }
+.nx-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 64px; min-height: 54px; padding: 0 var(--nx-space-3); border-radius: var(--nx-radius-capsule);
+  border: 0; background: transparent; color: var(--nx-label); font: inherit; font-size: 11px; line-height: 13px; font-weight: 600; letter-spacing: 0.006em; cursor: pointer;
+}
+.nx-tab .nx-icon { width: 24px; height: 24px; }
+.nx-tab[aria-selected="true"] .nx-icon { color: var(--nx-accent); }
+.nx-tab[aria-selected="true"] { color: var(--nx-label); background: var(--nx-tertiary-system-fill); }
+
+/* scroll edge effect: content fades and blurs under floating bars (functional legibility scrim,
+   the web analogue of iOS 26 scroll edge effects; allowed by anti-slop rules) */
+.nx-scroll-edge-bottom { position: fixed; left: 0; right: 0; bottom: 0; height: min(84px, 11vh); pointer-events: none; z-index: 1;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent);
+  mask-image: linear-gradient(to top, #000 40%, transparent);
+  background: linear-gradient(to top, var(--nx-system-grouped-background) 22%, transparent); }
+@media (prefers-reduced-transparency: reduce) { .nx-scroll-edge-bottom { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* top scroll edge: keeps a sticky title readable over scrolled content */
+.nx-scroll-edge-top { position: relative; isolation: isolate; }
+.nx-scroll-edge-top::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(-1 * var(--nx-ios27-side-margin)); right: calc(-1 * var(--nx-ios27-side-margin)); top: -24px; bottom: -14px;
+  background: linear-gradient(to bottom, var(--nx-system-grouped-background) 62%, transparent); }
+
+/* ------------------------------------------------------------------ sheet */
+.nx-sheet { position: relative; border-radius: var(--nx-radius-xl) var(--nx-radius-xl) 0 0; padding: var(--nx-space-2) var(--nx-space-5) var(--nx-space-5); }
+.nx-sheet__grabber { width: 36px; height: 5px; border-radius: 3px; margin: 3px auto var(--nx-space-3); background: var(--nx-text-tertiary); }
+
+/* ------------------------------------------------------------------ menu */
+.nx-menu { min-width: 220px; padding: 6px; border-radius: var(--nx-radius-md); box-shadow: var(--nx-shadow-menu); }
+/* menus are text-heavy: denser regular material (HIG: regular variant for text-heavy components) */
+.nx-menu.nx-glass { background: color-mix(in srgb, var(--nx-system-background) 92%, transparent); }
+.nx-menu__item { display: flex; align-items: center; gap: var(--nx-space-4); min-height: 44px; padding: 0 var(--nx-space-3); border-radius: calc(var(--nx-radius-md) - 6px); }
+.nx-menu__item { cursor: default; }
+.nx-menu__item:hover, .nx-menu__item:focus { background: var(--nx-accent-fill); color: #fff; outline: 0; }
+.nx .nx-menu__item:focus-visible { outline: 2px solid var(--nx-label); outline-offset: -2px; }
+.nx-menu__sep { height: 0.5px; margin: 5px var(--nx-space-3); background: var(--nx-separator); }
+
+/* ------------------------------------------------------------------ alert */
+.nx-alert { width: 270px; border-radius: var(--nx-radius-lg); padding: var(--nx-space-5) var(--nx-space-5) var(--nx-space-4); text-align: center; }
+.nx-alert__title { font-weight: 600; margin: 0 0 var(--nx-space-1); }
+.nx-alert__msg { margin: 0 0 var(--nx-space-5); font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); }
+.nx-alert__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nx-space-3); }
+
+/* ------------------------------------------------------------------ glass material (CSS)
+   Placed after the components on purpose: on equal specificity the material owns the fill. */
+/* Use for glass over arbitrary DOM. It blurs and saturates; it cannot refract (see
+   components/liquid-glass for refraction over a drawable source). */
+.nx-glass, .nx-no-webgl-glass .nx-glass-host {
+  position: relative;
+  isolation: isolate;
+  background: var(--nx-glass-regular-tint);
+  -webkit-backdrop-filter: blur(var(--nx-glass-regular-blur)) saturate(var(--nx-glass-regular-saturate));
+  backdrop-filter: blur(var(--nx-glass-regular-blur)) saturate(var(--nx-glass-regular-saturate));
+  box-shadow: var(--nx-shadow-glass), inset 0 0 0 0.5px var(--nx-glass-regular-rim), inset 0 1px 0 0 var(--nx-glass-regular-rim);
+}
+.nx-glass--clear {
+  background: var(--nx-glass-clear-tint);
+  -webkit-backdrop-filter: blur(var(--nx-glass-clear-blur)) saturate(var(--nx-glass-clear-saturate));
+  backdrop-filter: blur(var(--nx-glass-clear-blur)) saturate(var(--nx-glass-clear-saturate));
+  box-shadow: var(--nx-shadow-glass), inset 0 0 0 0.5px var(--nx-glass-clear-rim), inset 0 1px 0 0 var(--nx-glass-clear-rim);
+}
+/* HIG: clear glass over bright media -> dark dimming layer at 35% */
+.nx-dim-behind::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--nx-glass-clear-dim); z-index: -1; }
+
+/* hosts placed over the WebGL glass canvas: the canvas paints the material */
+.nx-glass-host { background: transparent; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .nx-glass, .nx-glass--clear, .nx-no-webgl-glass .nx-glass-host {
+    background: var(--nx-glass-solid);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+:root[data-reduce-transparency="true"] .nx-glass,
+:root[data-reduce-transparency="true"] .nx-glass--clear { background: var(--nx-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+@media (prefers-contrast: more) {
+  .nx-glass, .nx-glass--clear { box-shadow: var(--nx-shadow-glass), inset 0 0 0 1px var(--nx-label); }
+}
+
+/* ------------------------------------------------------------------ focus + motion + contrast */
+.nx :focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
+.nx .nx-search input:focus-visible { outline: 0; } /* the capsule draws the single focus ring */
+.nx .nx-list .nx-row:focus-visible { outline-offset: -4px; border-radius: calc(var(--nx-ios27-group-radius) - 2px); }
+@media (prefers-reduced-motion: reduce) {
+  .nx *, .nx *::before, .nx *::after { transition-duration: var(--nx-motion-reduced-ms) !important; transition-timing-function: ease !important; animation: none !important; }
+  .nx-btn:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .nx-glass, .nx-glass-host, .nx-btn, .nx-list { border: 1px solid CanvasText; }
+  .nx-glass .nx-btn, .nx-glass-host .nx-btn { border: 0; } /* container already draws the boundary */
+  .nx-switch { appearance: auto; width: auto; height: auto; background: none; }
+  .nx-switch::after { display: none; }
+  .nx-menu__item:focus, .nx-menu__item:hover { outline: 2px solid Highlight; }
+}
+
+/* opaque material whenever transparency is reduced, whatever a page tinted it with */
+@media (prefers-reduced-transparency: reduce) {
+  .nx .nx-glass { background: var(--nx-glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .nx-scroll-edge-bottom { display: none; }
+}
+:root[data-reduce-transparency="true"] .nx .nx-glass, :root[data-reduce-transparency="true"] .nx-glass { background: var(--nx-glass-solid) !important; backdrop-filter: none !important; }
+:root[data-reduce-transparency="true"] .nx-scroll-edge-bottom { display: none; }
+@media (forced-colors: active) {
+  .nx .nx-glass { background: Canvas !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .nx-scroll-edge-bottom { display: none; }
+  .nx-search:focus-within { outline: 3px solid Highlight; }
+  .nx-row__chevron { color: CanvasText; }
+}
+
+/* ------------------------------------------------------------------ optical DOM glass (dom-glass.js, optics v2)
+   The material is entirely the SVG filter (refraction, frost, rim sharpness, face tone, light maps).
+   CSS only adds what lies OUTSIDE the material: a contact shadow and a 0.5 px hairline. */
+.nx-dom-glass {
+  position: relative; isolation: isolate;
+  background: transparent;
+  -webkit-backdrop-filter: var(--nx-dg-filter, none);
+  backdrop-filter: var(--nx-dg-filter, none);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.10);
+}
+:root[data-theme="dark"] .nx-dom-glass { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.10), 0 1px 3px rgb(0 0 0 / 0.40); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-dom-glass { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.10), 0 1px 3px rgb(0 0 0 / 0.40); } }
+/* engines without SVG backdrop filters, Reduce Transparency, forced colors: honest opaque material */
+.nx-dom-glass--fallback { background: var(--nx-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-contrast: more) { .nx-dom-glass { box-shadow: 0 0 0 1px var(--nx-label); } }
+@media (forced-colors: active) { .nx-dom-glass { background: Canvas; border: 1px solid CanvasText; } }
+
+/* vibrant text roles on glass (HIG Materials: use vibrant colors on top of materials). The frosted,
+   lifted material sits between the text and the page, so secondary text needs more weight than on an
+   opaque background to keep 4.5:1 (measured with visual_audit.mjs on both engines). */
+.nx-glass, .nx-glass-host, .nx-dom-glass { --nx-text-secondary: rgba(60, 60, 67, 0.86); --nx-text-tertiary: rgba(60, 60, 67, 0.62); }
+:root[data-theme="dark"] :is(.nx-glass, .nx-glass-host, .nx-dom-glass) { --nx-text-secondary: rgba(235, 235, 245, 0.80); --nx-text-tertiary: rgba(235, 235, 245, 0.56); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.nx-glass, .nx-glass-host, .nx-dom-glass) { --nx-text-secondary: rgba(235, 235, 245, 0.80); --nx-text-tertiary: rgba(235, 235, 245, 0.56); } }
+.nx-glass-host input::placeholder, .nx-dom-glass input::placeholder, .nx-glass input::placeholder { color: var(--nx-text-secondary); }
+
+/* Content-adaptive foreground on Liquid Glass: the engines set data-glass-tone from the measured backdrop
+   (WebGL) or from the theme / caller (DOM). Labels and icons follow the face, not the page theme. */
+html:root :is(.nx-glass-host, .nx-dom-glass)[data-glass-tone="light"] {   /* (0,3,1): beats the theme rules (0,3,0) */
+  --nx-label: #000000; --nx-text-primary: #000000;
+  --nx-text-secondary: rgba(60, 60, 67, 0.86); --nx-text-tertiary: rgba(60, 60, 67, 0.62);
+  color: var(--nx-label);
+}
+html:root :is(.nx-glass-host, .nx-dom-glass)[data-glass-tone="dark"] {
+  --nx-label: #FFFFFF; --nx-text-primary: #FFFFFF;
+  --nx-text-secondary: rgba(235, 235, 245, 0.80); --nx-text-tertiary: rgba(235, 235, 245, 0.56);
+  color: var(--nx-label);
+}
+@media (prefers-reduced-motion: no-preference) { :is(.nx-glass-host, .nx-dom-glass) { transition: color 0.1s linear; } }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus Glass Bench</title>
+<link rel="stylesheet" href="../../tokens/nexus.css">
+<link rel="stylesheet" href="../../components/nexus-components.css">
+<style>
+  /* Test bench for the Liquid Glass engine: every glass shape sits across content that makes optics
+     measurable — a checkerboard (bend), text (legibility + lensing), a map (real-world detail),
+     colour bars (dispersion, tint) and moving objects (temporal stability). */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #888; }
+  #glass { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; inset: 0; pointer-events: none; }
+  .ui > * { pointer-events: auto; position: absolute; }
+  .g { display: flex; align-items: center; gap: 8px; color: var(--nx-label); font: 500 17px/22px var(--nx-font-text); }
+  #capsule { left: 10%; top: calc(50% - 26px); width: 46%; height: 52px; border-radius: 26px; padding: 0 18px; }
+  #circle { left: calc(50% - 30px); top: 14%; width: 60px; height: 60px; border-radius: 30px; justify-content: center; }
+  #panel { right: 6%; top: 58%; width: 38%; height: 26%; border-radius: 30px; padding: 20px; align-items: flex-start; flex-direction: column; }
+  #pill { left: 8%; bottom: 10%; width: 120px; height: 44px; border-radius: 22px; justify-content: center; }
+  #search2 { left: 54%; top: 151px; width: 40%; height: 50px; border-radius: 25px; padding: 0 16px; }
+  #lens { left: 60%; top: 6%; width: 120px; height: 72px; border-radius: 36px; justify-content: center; }
+  .g svg { width: 20px; height: 20px; }
+  .legend { position: fixed; left: 12px; top: 10px; font: 600 12px/16px var(--nx-font-text); color: #fff; mix-blend-mode: difference; pointer-events: none; }
+</style>
+</head>
+<body class="nx">
+<canvas id="glass" aria-hidden="true"></canvas>
+<div class="ui">
+  <div class="g" id="capsule"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-search"/></svg>Search</div>
+  <div class="g" id="circle"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-mic_fill"/></svg></div>
+  <div class="g" id="panel"><b>Regular</b><span style="opacity:.75">Panel over map and bars</span></div>
+  <div class="g" id="pill">Clear</div>
+  <div class="g" id="lens">Pressed</div>
+  <div class="g" id="search2"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-search"/></svg>Search</div>
+</div>
+<div class="legend" id="legend"></div>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script type="module">
+  import { GlassScene } from '../../components/liquid-glass/nexus-glass.js';
+  import { glass } from '../../components/liquid-glass/dom-glass.js';
+  import { drawMap } from '../maps-glass/map.js';
+  import { loadIcons } from '../shared/load-icons.js';
+  import { detectSF } from '../../components/sf-detect.js';
+  const q = new URLSearchParams(location.search);
+  if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+  await loadIcons(document.getElementById('sprite'), ['search', 'mic_fill'], { set: 'f7', prefix: 'g-' });
+  detectSF();
+  await document.fonts.ready;
+  const dark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  const src = document.createElement('canvas');
+  const map = document.createElement('canvas');
+  const frozen = q.get('t') !== null;            // deterministic frame for screenshots/tests
+  let t0 = frozen ? Number(q.get('t')) : 0;
+
+  function paint(time) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = innerWidth, H = innerHeight;
+    if (src.width !== Math.round(W * dpr)) { src.width = Math.round(W * dpr); src.height = Math.round(H * dpr); map.width = src.width; map.height = src.height; drawMap(map.getContext('2d'), map.width, map.height, { dark: dark(), dpr }); }
+    const c = src.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const hw = W / 2, hh = H / 2;
+    // TL: checkerboard 16 px
+    for (let y = 0; y < hh; y += 16) for (let x = 0; x < hw; x += 16) { c.fillStyle = ((x + y) / 16) % 2 ? (dark() ? '#2a2a2e' : '#ffffff') : (dark() ? '#0e0e10' : '#1b1b1f'); c.fillRect(x, y, 16, 16); }
+    // TR: text
+    c.fillStyle = dark() ? '#000' : '#fff'; c.fillRect(hw, 0, hw, hh);
+    c.fillStyle = dark() ? '#f2f2f7' : '#111'; c.font = `600 28px ${getComputedStyle(document.documentElement).getPropertyValue('--nx-font-display')}`;
+    const words = 'Liquid Glass bends the content beneath it. Text near the rim is pulled inward and compressed, while the middle stays readable. The quick brown fox jumps over the lazy dog 0123456789'.split(' ');
+    let line = '', y = 40;
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > hw - 40) { c.fillText(line, hw + 20, y); line = w; y += 36; } else line = t; }
+    c.fillText(line, hw + 20, y);
+    // BL: map
+    c.drawImage(map, 0, hh * dpr, hw * dpr, hh * dpr, 0, hh, hw, hh);
+    // BR: colour bars + moving objects
+    const bars = ['#FF383C', '#FF8D28', '#FFCC00', '#34C759', '#00C3D0', '#0088FF', '#6155F5', '#CB30E0'];
+    bars.forEach((col, i) => { c.fillStyle = col; c.fillRect(hw + (i * hw) / bars.length, hh, hw / bars.length + 1, hh); });
+    for (let i = 0; i < 6; i++) {
+      const a = time * 0.0006 + i;
+      const x = hw + hw * (0.5 + 0.38 * Math.sin(a * (1 + i * 0.13)));
+      const yy = hh + hh * (0.5 + 0.34 * Math.cos(a * 1.3 + i));
+      c.fillStyle = i % 2 ? '#fff' : '#000'; c.beginPath(); c.arc(x, yy, 18, 0, Math.PI * 2); c.fill();
+    }
+  }
+  paint(t0);
+  const engine = q.get('engine') === 'dom' ? 'dom' : 'webgl';
+  const canvas = document.getElementById('glass');
+  const ids = ['capsule', 'circle', 'panel', 'pill', 'search2', 'lens'];
+  const variantOf = { circle: 'clear', pill: 'clear' };
+  let tick;
+  if (engine === 'webgl') {
+    const scene = new GlassScene(canvas, { source: src, merge: 0 });
+    for (const id of ids) {
+      const sh = scene.add(document.getElementById(id), { interactive: true, variant: variantOf[id] || 'regular' });
+      if (id === 'lens' && q.get('press') !== '0') { sh.press = 1; sh.target = 1; }   // lifted lens state
+    }
+    window.__scene = scene;
+    tick = () => scene.invalidate();
+  } else {
+    // DOM engine: the same content is shown in a plain canvas; dom-glass refracts it via backdrop-filter
+    const show = () => { canvas.width = src.width; canvas.height = src.height; canvas.getContext('2d').drawImage(src, 0, 0); };
+    show();
+    const gl = ids.filter((id) => id !== 'lens').map((id) => glass(document.getElementById(id), { variant: variantOf[id] || 'regular' }));
+    document.getElementById('lens').style.display = 'none';   // the lifted lens needs the WebGL renderer
+    tick = () => show();
+    window.__glasses = gl;
+  }
+  if (!frozen) {
+    const loop = (t) => { paint(t); tick(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } else tick();
+  document.getElementById('legend').textContent = 'checkerboard · text · map · colour bars + motion';
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
+</script>
+</body>
+</html>

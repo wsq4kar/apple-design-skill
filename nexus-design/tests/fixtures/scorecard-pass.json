@@ -1,0 +1,4 @@
+{ "target": "fixture", "evidence": ["evidence.png"],
+  "categories": { "typography": {"score": 14}, "iconography": {"score": 10}, "composition": {"score": 14},
+    "geometry": {"score": 9}, "materials": {"score": 18}, "motion": {"na": true, "reason": "static capture"},
+    "accessibility": {"score": 9}, "anti_slop": {"score": 10} }, "critical_defects": [] }

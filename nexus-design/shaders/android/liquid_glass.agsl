@@ -1,0 +1,97 @@
+// Nexus Design — Liquid Glass optics v2 for Android RuntimeShader (AGSL, API 33+).
+// Same model as shaders/liquid-glass.frag.glsl: rim pull r * pull * (1 - t)^falloff, lifted lens,
+// rim kept sharper than the frosted middle, luma face tone, thin specular bevel, sheen, flank shade.
+// Corners: circular rounded box here (AGSL has no atan2 overloads issue, but the Glass HQ continuous
+// corner adds ~40 ALU ops; port shapeDistance from the GLSL file if you need squircles).
+// Frost: pass a pre-blurred copy as `frosted` (RenderEffect.createBlurEffect, sigma 8-10 dp) and the
+// sharp layer as `content`, e.g. RenderEffect.createRuntimeShaderEffect with two inputs is not
+// available, so draw the blurred layer into a separate GraphicsLayer and bind both as shaders.
+// Prefer Kyant0/AndroidLiquidGlass (Apache-2.0), which ships a maintained lens effect.
+// Status: syntax-checked through a GLSL shim (tests/test_shaders_compile.py); not run on a device.
+
+uniform shader content;      // sharp backdrop
+uniform shader frosted;      // blurred backdrop (same size)
+uniform float2 origin;       // glass rect top-left (px)
+uniform float2 rectSize;     // glass rect size (px)
+uniform float radius;        // px
+uniform float bezel;         // rim band px (15 dp)
+uniform float pull;          // 1/3
+uniform float falloff;       // 2.5
+uniform float sharpRim;      // clear glass: 0.6 * rimness
+uniform float3 sharpRegular; // regular: amount * smoothstep(from, to, rimness) = (0.35, 0.15, 0.8)
+uniform float clearVariant;  // 0 regular, 1 clear
+uniform float range;         // dark-face luma multiplier from host backdrop statistics (1 = none)
+uniform float lift;          // 0 rest .. 1 pressed
+uniform float4 face;         // lift, gain, curve, saturation
+uniform float4 lighting;     // gleam, sheen, shade, hairline
+uniform float2 lightAxis;    // (0, -1)
+
+float sdRoundBox(float2 p, float2 b, float r) {
+  r = min(r, min(b.x, b.y));
+  float2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float2 gradRoundBox(float2 p, float2 b, float r) {
+  r = min(r, min(b.x, b.y));
+  float2 s = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  float2 q = abs(p) - b + r;
+  if (q.x > 0.0 && q.y > 0.0) return s * normalize(q);
+  if (max(q.x, q.y) > 0.0) return q.x > q.y ? float2(s.x, 0.0) : float2(0.0, s.y);
+  // inside: lean towards every nearly-as-close edge so the inner bend turns smoothly (no seam)
+  float2 w = exp((q - max(q.x, q.y)) / max(bezel * 0.35, 1.0));
+  return normalize(w * s);
+}
+
+half3 faceTone(half3 c) {
+  half l = dot(c, half3(0.2126, 0.7152, 0.0722));
+  half3 toned = c + half(face.x) + l * (half(face.y) - half(face.z) * l) - l;
+  half tl = dot(toned, half3(0.2126, 0.7152, 0.0722));
+  return clamp(half3(tl) + (toned - half3(tl)) * half(face.w), 0.0, 1.0);
+}
+
+half4 main(float2 coord) {
+  float2 h = rectSize * 0.5;
+  float2 c = origin + h;
+  float2 p = coord - c;
+  float d = sdRoundBox(p, h, radius);
+  if (d > 0.5) return content.eval(coord);
+  float cov = clamp(0.5 - d, 0.0, 1.0);
+  float2 n = gradRoundBox(p, h, radius);
+
+  float within = max(-d, 0.0);
+  float S = 2.0 * min(h.x, h.y);
+  float rad = max(min(radius, min(h.x, h.y)), 1.0);
+  float tb = clamp(within / clamp(bezel, 1.0, rad), 0.0, 1.0);
+  float amp = min(rad * pull, 0.85 * clamp(bezel, 1.0, rad) / falloff);   // monotonic cap
+  float pullBody = amp * pow(1.0 - tb, falloff);
+  float lensBand = max(0.18 * S, 1.0);
+  float tl = clamp(within / lensBand, 0.0, 1.0);
+  float lensCurve = (1.0 - tl) * (1.0 - tl);
+  float lensAmp = min(0.155 * S, 0.45 * lensBand);
+  float pl = min(mix(pullBody, lensAmp * lensCurve, lift), 0.45 * S);
+  float2 at = c + p / (1.0 + 0.05 * lift) - n * pl;
+  float rimness = clamp(pl / max(mix(amp, lensAmp, lift), 0.001), 0.0, 1.0);
+  float shareClear = clamp(sharpRim * rimness, 0.0, 1.0);
+  float shareReg = clamp(sharpRegular.x * smoothstep(sharpRegular.y, sharpRegular.z, rimness), 0.0, 1.0);
+  float share = mix(mix(shareReg, shareClear, clearVariant), 1.0, lift);
+
+  half3 col = mix(frosted.eval(at).rgb, content.eval(at).rgb, half(share));
+  col = faceTone(col) * half(range);
+
+  float facing = dot(n, lightAxis);
+  float flank = 1.0 - abs(facing);
+  float bump = smoothstep(0.0, 7.0, within) * (1.0 - smoothstep(7.0, 18.0, within));
+  float flankBand = 1.0 - smoothstep(5.0, 17.0, within);
+  col *= half(1.0 - clamp(lighting.z * (max(facing, 0.0) * bump + flank * flankBand), 0.0, 1.0));
+  float tilt = (1.0 - clamp(within / 1.2, 0.0, 1.0)) * 1.5707963;
+  float3 surface = float3(n * sin(tilt), cos(tilt));
+  float gleam = lighting.x * (pow(max(dot(surface, float3(lightAxis, 0.0)), 0.0), 3.0)
+                            + 0.6 * pow(max(dot(surface, float3(-lightAxis, 0.0)), 0.0), 3.0));
+  float sheen = lighting.y * (pow(max(facing, 0.0), 3.0) + 0.25 * pow(max(-facing, 0.0), 3.0)) * (1.0 - clamp(within / 4.0, 0.0, 1.0));
+  half lightAdd = half(clamp(gleam + sheen, 0.0, 1.0));
+  col = col + (1.0 - col) * lightAdd;
+
+  half4 base = content.eval(coord);
+  return mix(base, half4(col, 1.0), half(cov));
+}
