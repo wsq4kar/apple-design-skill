@@ -27,7 +27,8 @@ uniform float u_dpr;
 uniform int   u_count;
 uniform vec4  u_shape[MAX_SHAPES];  // center.xy, half size.xy (device px)
 uniform vec4  u_shapeB[MAX_SHAPES]; // corner radius (device px), variant (0 regular / 1 clear), lift 0..1, merge radius
-uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), elevation (shadow scale), unused
+uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), elevation (shadow scale), own light axis xy (0,0 = u_light)
+uniform vec4  u_shapeE[MAX_SHAPES]; // touch point xy (device px), touch glow 0..1, unused
 uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap (share of bezel), profile power
 uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, rim face share
 uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
@@ -52,7 +53,6 @@ uniform vec2  u_sheen;              // sheen band (CSS px), weight of the edge f
 uniform vec2  u_reflect;            // rim reflection strength (light face, dark face)
 uniform float u_dim;                // dimming under clear glass (HIG: 35% over bright media)
 uniform vec4  u_shadowRest;         // y, sigma, alpha, unused (device px)
-uniform vec2  u_pointer;            // device px
 uniform float u_reduceTransparency;
 uniform vec3  u_solid;
 uniform float u_dark;
@@ -123,16 +123,19 @@ float shapeDistance(vec2 rel, vec2 h, float rIn, out vec2 normal) {
   return -within;
 }
 
-struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; float elev; };
+struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; float elev; vec2 light; vec3 touch; };
+
+// light axis of the shape being shaded: each control keeps its own, so hovering one never relights the others
+vec2 g_light;
 
 Field field(vec2 p) {
-  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0; a.elev = 1.0;
+  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0; a.elev = 1.0; a.light = vec2(0.0); a.touch = vec3(-1e4, -1e4, 0.0);
   for (int i = 0; i < MAX_SHAPES; i++) {
     if (i >= u_count) break;
-    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x; float ev = u_shapeD[i].y;
+    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x; float ev = u_shapeD[i].y; vec2 la = u_shapeD[i].zw; vec3 tc = u_shapeE[i].xyz;
     vec2 n;
     float d = shapeDistance(p - s.xy, s.zw, b.x, n);
-    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; a.elev = ev; continue; }
+    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; a.elev = ev; a.light = la; a.touch = tc; continue; }
     float k = b.w;
     float sh = k > 1e-3 ? clamp(0.5 + 0.5 * (d - a.d) / k, 0.0, 1.0) : (a.d <= d ? 1.0 : 0.0);
     // a lifted shape (selection lens) is a separate glass layer on top: inside it, it wins outright
@@ -140,7 +143,9 @@ Field field(vec2 p) {
     a.d = mix(d, a.d, sh) - k * sh * (1.0 - sh);
     a.n = mix(n, a.n, sh); a.c = mix(s.xy, a.c, sh); a.h = mix(s.zw, a.h, sh);
     a.r = mix(b.x, a.r, sh); a.variant = mix(b.y, a.variant, sh); a.lift = mix(b.z, a.lift, sh); a.opt = mix(o, a.opt, sh); a.range = mix(rg, a.range, sh); a.elev = mix(ev, a.elev, sh);
+    a.light = mix(la, a.light, sh); if (sh < 0.5) a.touch = tc;
   }
+  a.light = dot(a.light, a.light) > 0.25 ? normalize(a.light) : u_light;
   float l2 = dot(a.n, a.n);
   a.n = l2 > 1e-8 ? a.n * inversesqrt(l2) : vec2(0.0, -1.0);
   return a;
@@ -193,7 +198,7 @@ float bezelShift(float x, float tau, float gap, float pw, float ior) {
 // thin specular rims on a 1.2 px bevel, sheen inside the lit and opposite edges, faint flank shade
 vec3 finish(vec3 seen, vec2 n, float within, vec4 L) {
   float px = u_dpr;
-  float facing = dot(n, u_light);
+  float facing = dot(n, g_light);
   float entry = pow(max(facing, 0.0), 3.0);
   float exit = pow(max(-facing, 0.0), 3.0);
   float flank = 1.0 - abs(facing);
@@ -202,8 +207,8 @@ vec3 finish(vec3 seen, vec2 n, float within, vec4 L) {
   seen *= 1.0 - clamp(L.z * (max(facing, 0.0) * bump + flank * flankBand), 0.0, 1.0);
   float tilt = (1.0 - clamp(within / (1.2 * px), 0.0, 1.0)) * HALF_PI;
   vec3 surface = vec3(n * sin(tilt), cos(tilt));
-  float gleam = L.x * (pow(max(dot(surface, vec3(u_light, 0.0)), 0.0), 3.0)
-                              + 0.6 * pow(max(dot(surface, vec3(-u_light, 0.0)), 0.0), 3.0));
+  float gleam = L.x * (pow(max(dot(surface, vec3(g_light, 0.0)), 0.0), 3.0)
+                              + 0.6 * pow(max(dot(surface, vec3(-g_light, 0.0)), 0.0), 3.0));
   float carried = 1.0 - clamp(within / (u_sheen.x * px), 0.0, 1.0);
   float sheen = L.y * (entry + u_sheen.y * exit) * carried;
   seen += (1.0 - seen) * clamp(sheen + gleam, 0.0, 1.0);
@@ -216,6 +221,7 @@ void main() {
   if (u_count == 0) { outColor = vec4(under, 1.0); return; }
 
   Field f = field(p);
+  g_light = f.light;
   float cover = clamp(0.5 - f.d / max(u_dpr, 1.0), 0.0, 1.0);
   float minHalf = max(min(f.h.x, f.h.y), 1.0);
   float S = 2.0 * minHalf;
@@ -306,7 +312,9 @@ void main() {
   // fades towards the middle, and the upper-middle of the body is darker (dark: rim 54 / middle 41 / below
   // the middle 51; light: 251 / 234 / 254). The darker band is observed, not explained.
   if (clearV > 0.0) {
-    float v = dot(p - f.c, u_light) / max(f.h.y, 1.0);                         // +1 top rim .. -1 bottom rim
+    // the body band is fixed to the scene light (top), never to the pointer: along a capsule's length it
+    // turned the whole body into a white-to-dark ramp; only the rim specular follows the finger
+    float v = dot(p - f.c, u_light) / max(abs(dot(f.h, u_light)), 1.0);          // +1 top rim .. -1 bottom rim
     seen *= 1.0 - clearV * thick * mix(0.075, 0.10, tone) * exp(-pow((v - mix(0.55, 0.3, tone)) / mix(0.5, 0.28, tone), 2.0));
     float sheen = mix(0.25, 1.0, tone) * exp(-(1.0 - v) * 0.5 / 0.13) + mix(0.0, 1.6, tone) * exp(-(1.0 + v) * 0.5 / 0.3);
     seen += (1.0 - seen) * clearV * 0.06 * sheen;
@@ -318,7 +326,7 @@ void main() {
   }
 
   // ---- light (optics v3) ------------------------------------------------------------------------
-  float facing = dot(f.n, u_light);
+  float facing = dot(f.n, g_light);
   // the outline sits ON the silhouette: it darkens whatever lies under the outermost pixel (native thumb:
   // track -35 %, body -18 % in dark), strongest on the side arcs, before the rim light is added
   float inBand = 1.0 - smoothstep(0.0, 0.8 * u_dpr, within);
@@ -327,7 +335,7 @@ void main() {
   // inner shade along the side arcs only (native thumb: blue track -13 % over ~5 pt in dark)
   float flankBand = 1.0 - smoothstep(2.0 * u_dpr, 8.0 * u_dpr, within);
   seen *= 1.0 - clamp(L.z * (1.0 - abs(facing)) * flankBand, 0.0, 1.0);
-  // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
+  // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from g_light;
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
   // the reflection stays on the outer 2 px (measured: Apple's rim light is 1-2 pt wide)
@@ -343,9 +351,9 @@ void main() {
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);
   }
-  // interactive: light gathers under a pressed finger
-  float pd = length(p - u_pointer) / (60.0 * u_dpr);
-  seen += (1.0 - seen) * lift * 0.10 * exp(-pd * pd);
+  // interactive: light gathers under the finger of the control being touched (only that control)
+  float pd = length(p - f.touch.xy) / (0.6 * S + 24.0 * u_dpr);
+  seen += (1.0 - seen) * f.touch.z * 0.16 * exp(-pd * pd);
 
   if (u_contrast > 0.5) {
     float e = 1.0 - smoothstep(0.75 * u_dpr, 1.5 * u_dpr, within);

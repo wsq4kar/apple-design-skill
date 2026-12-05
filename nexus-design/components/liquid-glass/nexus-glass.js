@@ -32,6 +32,7 @@ const DEFAULTS = {
   material: GLASS,       // optics v2 presets (glass-material.js)
   tint: [1, 1, 1, 0],    // optional prominence tint (straight rgba)
   followPointer: true,   // specular light axis follows the pointer over interactive glass
+  morph: true,           // interactive glass grows under a press and stretches towards a dragging finger
   // legacy knobs kept for callers of v1 (ignored by optics v2)
   tintLight: null, tintDark: null,
 };
@@ -42,7 +43,6 @@ export class GlassScene {
     this.opts = { ...DEFAULTS, ...options };
     this.shapes = [];
     this.source = options.source || null;
-    this.pointer = [-1e4, -1e4];
     this._raf = 0;
     this._dirtySource = true;
     this._mq = {
@@ -80,16 +80,39 @@ export class GlassScene {
   setReducedTransparency(flag) { this.forceRT = flag; this.invalidate(); }
   setSource(source) { this.source = source; this._lastVideoTime = -1; this.invalidate(); }
 
-  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1 } = {}) {
+  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1, stretch = true } = {}) {
     if (this.shapes.length >= MAX_SHAPES) throw new Error(`GlassScene supports ${MAX_SHAPES} shapes (performance budget)`);
     const base = Math.max(0, Math.min(1, lift));
-    const shape = { el, variant, interactive, radius, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1, elevation };
+    const shape = {
+      el, variant, interactive, radius, stretch, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1, elevation,
+      // interaction state is per shape: its own light axis, touch point and glow; nothing here is shared
+      light: null, touch: [-1e4, -1e4], glow: 0, glowV: 0, glowT: 0, down: null,
+      // morph springs: grow, offset x/y, stretch x/y (CSS individual transforms, so host transforms survive)
+      m: { g: [0, 0, 0], ox: [0, 0, 0], oy: [0, 0, 0], sx: [0, 0, 0], sy: [0, 0, 0] },
+    };
     if (interactive) {
       const on = (type, fn) => { el.addEventListener(type, fn); shape.listeners.push([type, fn]); };
-      on('pointerdown', (e) => { shape.target = 1; this._setPointer(e, shape); this.requestFrame(); });
-      on('pointermove', (e) => { this._setPointer(e, shape); this.requestFrame(); });
-      const up = () => { shape.target = shape.lift; this._lightAxis = null; this.requestFrame(); };
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => on(t, up));
+      on('pointerenter', (e) => { if (e.pointerType === 'mouse') { shape.glowT = Math.max(shape.glowT, 0.35); this._setPointer(e, shape); this.requestFrame(); } });
+      on('pointerdown', (e) => {
+        if (e.button > 0) return;
+        shape.target = 1; shape.glowT = 1;
+        shape.down = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        try { el.setPointerCapture(e.pointerId); } catch {}
+        this._setPointer(e, shape); this._drag(shape, e); this.requestFrame();
+      });
+      on('pointermove', (e) => { this._setPointer(e, shape); if (shape.down) this._drag(shape, e); this.requestFrame(); });
+      const up = (e) => {
+        if (shape.down && e.pointerId === shape.down.id) {
+          shape.down = null; shape.target = shape.lift;
+          shape.m.g[2] = 0; shape.m.ox[2] = 0; shape.m.oy[2] = 0; shape.m.sx[2] = 0; shape.m.sy[2] = 0;
+        }
+        const over = e.type !== 'pointercancel' && e.pointerType === 'mouse' && el.matches(':hover');
+        shape.glowT = over ? 0.35 : 0;
+        if (!over && !shape.down) shape.light = null;
+        this.requestFrame();
+      };
+      ['pointerup', 'pointercancel'].forEach((t) => on(t, up));
+      on('pointerleave', (e) => { if (!shape.down) { shape.glowT = 0; shape.light = null; this.requestFrame(); } });
     }
     el.classList.add('nx-glass-host');
     this._statsAt = 0;
@@ -104,6 +127,7 @@ export class GlassScene {
       s.listeners.forEach(([t, fn]) => el.removeEventListener(t, fn));
       this._ro.unobserve(el);
       el.classList.remove('nx-glass-host');
+      el.style.translate = ''; el.style.scale = '';
       delete el.dataset.glassTone;
     }
     this.shapes = this.shapes.filter((s) => s.el !== el);
@@ -143,14 +167,35 @@ export class GlassScene {
   _setPointer(e, shape) {
     const r = this.canvas.getBoundingClientRect();
     const dpr = this.dpr || 1;
-    this.pointer = [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr];
-    if (this.opts.followPointer && shape && !this._mq.rm.matches) {
-      // light axis = from the shape centre towards the pointer (specular slides around the rim)
+    shape.touch = [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr];
+    if (this.opts.followPointer && !this._mq.rm.matches) {
+      // light axis = from this shape's centre towards the pointer (specular slides around its rim only)
       const b = shape.el.getBoundingClientRect();
       const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
       const l = Math.hypot(dx, dy);
-      if (l > 4) this._lightAxis = [dx / l, dy / l];
+      if (l > 4) shape.light = [dx / l, dy / l];
     }
+  }
+
+  // Drag morph (iOS 26 interactive glass): the control follows the finger with rubber-band resistance and
+  // stretches along the drag while thinning across it, then springs back with a little overshoot on release.
+  _drag(shape, e) {
+    if (!this.opts.morph || this._mq.rm.matches) return;
+    const r = shape.el.getBoundingClientRect();
+    const w = r.width / (1 + shape.m.sx[0] + shape.m.g[0]), h = r.height / (1 + shape.m.sy[0] + shape.m.g[0]);
+    const size = Math.max(24, Math.min(w, h));
+    const band = (d, lim) => (lim * d) / (Math.abs(d) + lim * 2.2);          // rubber band, |out| < lim / 2.2 * ...
+    const r0 = shape.m.g;
+    if (!shape.stretch) { r0[2] = Math.min(0.16, 14 / Math.max(r.width, r.height) + 0.02); return; }   // thumbs, lenses: grow only
+    const dx = e.clientX - shape.down.x, dy = e.clientY - shape.down.y;
+    const lim = Math.min(26, 0.35 * size + 8);
+    shape.m.ox[2] = band(dx, lim);
+    shape.m.oy[2] = band(dy, lim);
+    const st = (d, extent) => Math.min(0.22, Math.abs(d) / (extent * 3 + 160));
+    const ax = st(dx, w), ay = st(dy, h);
+    shape.m.sx[2] = ax - 0.5 * ay;   // volume-ish preserving: thinner across the drag
+    shape.m.sy[2] = ay - 0.5 * ax;
+    shape.m.g[2] = Math.min(0.16, 14 / Math.max(w, h) + 0.02);   // grow: big on small buttons, subtle on panels
   }
 
   _init() {
@@ -307,6 +352,33 @@ export class GlassScene {
       if (Math.abs(s.press - s.target) > 1e-3 || Math.abs(s.vel) > 1e-3) animating = true;
       else { s.press = s.target; s.vel = 0; }
     }
+    // touch glow (critically damped) and morph springs (bouncier: the glass jiggles back into shape)
+    const mo = springCoeffs(0.42, 0.32);
+    const gl0 = springCoeffs(0.25, 0);
+    const step = (v, kc) => {
+      const n = Math.max(1, Math.ceil(dt / (1 / 240)));
+      for (let i = 0; i < n; i++) { const hh = dt / n; const a = -kc.k * (v[0] - v[2]) - kc.c * v[1]; v[1] += a * hh; v[0] += v[1] * hh; }
+      if (Math.abs(v[0] - v[2]) < 1e-4 && Math.abs(v[1]) < 1e-3) { v[0] = v[2]; v[1] = 0; return false; }
+      return true;
+    };
+    for (const s of this.shapes) {
+      if (!s.interactive) continue;
+      const gv = [s.glow, s.glowV, s.glowT];
+      if (reduceMotion) { gv[0] = gv[2]; gv[1] = 0; } else if (step(gv, gl0)) animating = true;
+      s.glow = gv[0]; s.glowV = gv[1];
+      const m = s.m;
+      let moving = false;
+      for (const key of ['g', 'ox', 'oy', 'sx', 'sy']) {
+        if (reduceMotion || !o.morph) { m[key][0] = 0; m[key][1] = 0; continue; }
+        if (step(m[key], mo)) moving = true;
+      }
+      if (moving) animating = true;
+      const tx = m.ox[0], ty = m.oy[0], sx = 1 + m.g[0] + m.sx[0], sy = 1 + m.g[0] + m.sy[0];
+      const tr = Math.abs(tx) + Math.abs(ty) < 0.01 ? '' : `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
+      const sc = Math.abs(sx - 1) + Math.abs(sy - 1) < 1e-4 ? '' : `${sx.toFixed(4)} ${sy.toFixed(4)}`;
+      if (s.el.style.translate !== tr) s.el.style.translate = tr;
+      if (s.el.style.scale !== sc) s.el.style.scale = sc;
+    }
 
     // cover-fit the source
     let bx = 0, by = 0, bw = cw, bh = ch;
@@ -329,6 +401,7 @@ export class GlassScene {
     const shapeB = new Float32Array(MAX_SHAPES * 4);
     const shapeC = new Float32Array(MAX_SHAPES * 4);
     const shapeD = new Float32Array(MAX_SHAPES * 4);
+    const shapeE = new Float32Array(MAX_SHAPES * 4);
     let count = 0;
     for (const s of this.shapes) {
       const r = s.el.getBoundingClientRect();
@@ -361,7 +434,9 @@ export class GlassScene {
       const tuned = sizeTuned(M, Math.min(r.width, r.height));
       const t3 = sizeTunedV3(M, Math.min(r.width, r.height));
       shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
-      shapeD.set([s.range ?? 1, s.elevation ?? 1, 0, 0], count * 4);
+      const la = s.light || M.lightAxis;
+      shapeD.set([s.range ?? 1, s.elevation ?? 1, la[0], la[1]], count * 4);
+      shapeE.set([s.touch[0], s.touch[1], Math.max(0, Math.min(1, s.glow)), 0], count * 4);
       count++;
     }
 
@@ -382,6 +457,7 @@ export class GlassScene {
     gl.uniform4fv(U.u_shapeB, shapeB);
     gl.uniform4fv(U.u_shapeC, shapeC);
     gl.uniform4fv(U.u_shapeD, shapeD);
+    gl.uniform4fv(U.u_shapeE, shapeE);
     gl.uniform1f(U.u_bezel, M.rim.bezel * dpr);
     gl.uniform1f(U.u_pull, M.rim.pull);
     gl.uniform1f(U.u_falloff, M.rim.falloff);
@@ -395,7 +471,7 @@ export class GlassScene {
     gl.uniform4f(U.u_faceL, FL.lift, FL.gain, FL.curve, FL.saturation);
     gl.uniform4f(U.u_faceD, FD.lift, FD.gain, FD.curve, FD.saturation);
     gl.uniform4fv(U.u_tint, o.tint);
-    gl.uniform2fv(U.u_light, this._lightAxis || M.lightAxis);
+    gl.uniform2fv(U.u_light, M.lightAxis);
     gl.uniform4f(U.u_lightingL, LL.gleam, LL.sheen, LL.shade, LL.hairline);
     gl.uniform4f(U.u_lightingD, LD.gleam, LD.sheen, LD.shade, LD.hairline);
     gl.uniform2f(U.u_sheen, M.lighting.sheenBand ?? 6, M.lighting.sheenExit ?? 0.5);
@@ -414,7 +490,6 @@ export class GlassScene {
     gl.uniform2f(U.u_fresClear, O.fresnel.envClear ?? O.fresnel.env, O.fresnel.glowClear ?? O.fresnel.glow);
     gl.uniform1f(U.u_dim, M.clearDim);
     gl.uniform4f(U.u_shadowRest, M.shadowRest.y * dpr, M.shadowRest.sigma * dpr, M.shadowRest.alpha, 0);
-    gl.uniform2fv(U.u_pointer, this.pointer);
     gl.uniform1f(U.u_reduceTransparency, rt ? 1 : 0);
     gl.uniform3fv(U.u_solid, dark ? M.solid.dark : M.solid.light);
     gl.uniform1f(U.u_dark, dark ? 1 : 0);
