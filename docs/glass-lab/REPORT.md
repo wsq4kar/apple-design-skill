@@ -120,6 +120,34 @@ sides; the key stayed with the experimenter.
 The native crops are not committed (Apple screenshots stay out of this repo); `native_side_by_side.py`
 rebuilds the comparison from the public capture.
 
+
+## Round 3: fair blind test and column fitting
+
+The first blind rounds were not fair (the native button read "Regular Glass", ours "Search" with an icon).
+From here the twin uses the same label, every round has 8 pairs (two independent shuffles of the four
+comparisons), the answer keys never sit in the reviewer's folder, and Codex sees only the images.
+
+Changes in this round, all checked against rim column profiles at the capture's own scale
+(`column_fit.py`, 1.425 px/pt): a sharp 1.3 px rim peak plus a soft 7 px tail (native 99 -> 70 -> 63 -> 62);
+clear glass lit through both rims with a darker upper-middle band (observed on the native thumbs, not
+explained); light-mode outline kept outside the silhouette; a thin mirrored sliver allowed at the very rim
+(Apple's private filter folds at high amounts, Kyant0 capture); an elevation-scaled contact shadow for floating
+controls (slider thumbs). Column RMS over the four controls: 8.2 -> 5.5.
+
+| Fair round | Native identified | Confidence | Reviewer's similarity |
+|---|---|---|---|
+| 1 | 8 / 8 | 75-90 % | 8 / 10 |
+| 2 | 0 / 8 (consistently inverted) | 60-75 % | 8 / 10 |
+| 3 | 8 / 8 | 55-65 % | 8 / 10 |
+| 4 | 8 / 8 | 55-75 % (capsules 55-60 %) | 9 / 10 |
+| 5 | 8 / 8 | 60-78 % | 8 / 10 |
+
+**Verdict: close, not identical.** In side-by-side stills an attentive reviewer still finds small, consistent
+differences and attributes them correctly, although it reports low confidence and says it cannot reliably tell
+which side is Apple's. The capsules are the closest (55-60 % confidence); the slider thumbs remain the tell:
+the native track bends a little more sharply at the rim and the native shadow below the thumb spreads further.
+Same limits as before: one capture, small controls at rest, parameters fitted to that capture, no motion.
+
 ## Still open
 
 - The light thumb's asymmetric body tint (see round 2); the thumbs' own contact shadow (a control property).
