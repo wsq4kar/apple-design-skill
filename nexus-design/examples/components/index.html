@@ -133,6 +133,8 @@
 <script type="module">
   import { enhanceAll, enhanceIOS27, openSheet, openAlert, toast } from '../../components/nexus-components.js';
   import { loadIcons } from '../shared/load-icons.js';
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
   await loadIcons(document.getElementById('sprite'), ['search', 'checkmark_alt'], { set: 'f7', prefix: 'g-' });
   // ellipsis: three dots on the same 56-unit grid as the F7 glyphs
   document.getElementById('sprite').insertAdjacentHTML('beforeend', '<symbol id="g-ellipsis" viewBox="0 0 56 56"><circle cx="14" cy="28" r="4"/><circle cx="28" cy="28" r="4"/><circle cx="42" cy="28" r="4"/></symbol>');
