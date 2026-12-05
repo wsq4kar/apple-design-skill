@@ -56,8 +56,8 @@ Apple publishes the behaviour of Liquid Glass, not its renderer, and this repo d
 
 | Backend | File | Status |
 |---|---|---|
-| WebGL2 (canvas, image, video, map sources) | `components/liquid-glass/nexus-glass.js` | rendered and pixel-tested in Chromium; checked on iPhone Safari |
-| DOM (refracts the real page) | `components/liquid-glass/dom-glass.js` | Chromium only (SVG filters in `backdrop-filter`); other engines get a solid material |
+| WebGL2 (canvas, image, video, map sources) | `components/liquid-glass/nexus-glass.js` | optics v3; rendered and pixel-tested in Chromium; v2 checked on iPhone Safari |
+| DOM (refracts the real page) | `components/liquid-glass/dom-glass.js` | optics v2; Chromium only (SVG filters in `backdrop-filter`); other engines get a solid material |
 | Unity URP / HLSL | `shaders/unity/` | compiles to SPIR-V; not yet run inside Unity |
 | Android AGSL | `shaders/android/liquid_glass.agsl` | syntax-checked; not run on a device |
 | SwiftUI / UIKit | — | use the system `glassEffect` / `UIGlassEffect`; never a shader |
@@ -124,16 +124,21 @@ bundled into a project.
 
 ## Roadmap
 
-An independent review of the hero render scored it **8.5 / 10** against Apple's material
-(geometry 9, transparency 9, refraction 8, blur 8, highlights 7.5). What still gives it away:
+An independent review of the v2 hero scored it **8.5 / 10** against Apple's material and listed what gave
+it away: a Search capsule like frosted plastic, a uniform top highlight, an over-blurred middle, weak
+refraction at the edge. **Optics v3** (WebGL2) answers those with Snell refraction through a convex
+floating bezel, frost tied to glass thickness and a content-driven Fresnel rim. On a native iOS 27 capture
+20 profile numbers on a native iOS 27 twin scene went from an error of 9.1 to 3.7 luma levels. The
+presets were fitted to that same capture, and the render can still be told apart from native: a blind image
+review rated the material match about 7.3 / 10. Measurements, rejected ideas and BEFORE / AFTER
+renders: [`docs/glass-lab/REPORT.md`](docs/glass-lab/REPORT.md).
 
-- the Search capsule reads slightly like frosted plastic;
-- the top highlight of the tab bar is too uniform along its length;
-- the middle is a little over-blurred;
-- the optical effect right at the edge could be stronger.
+<p align="center">
+  <img src="docs/glass-lab/after/compare-mix-dark.png" width="960" alt="BEFORE (optics v2) and AFTER (optics v3) of the same frozen frame in the glass lab, dark mode.">
+</p>
 
-Also open: DOM refraction outside Chromium, running the Unity and Android shaders on devices, and the
-remaining items of the latest Codex audit in [`research/CODEX-COLLABORATION.md`](nexus-design/research/CODEX-COLLABORATION.md).
+Open: v3 in the DOM, Unity and Android backends, GPU and Quest 3 measurements, DOM refraction outside
+Chromium, and the items in [`research/CODEX-COLLABORATION.md`](nexus-design/research/CODEX-COLLABORATION.md).
 Issues and pull requests with measured evidence are welcome.
 
 ## License

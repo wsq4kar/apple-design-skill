@@ -1,0 +1,166 @@
+{
+ "v2": {
+  "native": {
+   "card": 28.1,
+   "interior": 61.6,
+   "top": 105.1,
+   "bottom": 76.1,
+   "flank_out": 27.1
+  },
+  "native_err": 6.7,
+  "tab_top_cv": 0.167,
+  "tab_top_range": [
+   57,
+   100
+  ],
+  "lines_search_rim_vs_mid": [
+   5.8,
+   0.7
+  ],
+  "lines_panel_rim_vs_mid": [
+   6.9,
+   0.3
+  ],
+  "text_search_rim_vs_mid": [
+   6.8,
+   0.8
+  ],
+  "text_panel_rim_vs_mid": [
+   4.3,
+   0.4
+  ],
+  "native:search": {
+   "outer_top": 27,
+   "top": 85,
+   "body": 53,
+   "bottom": 67,
+   "outer_bottom": 26
+  },
+  "native:pill": {
+   "outer_top": 27,
+   "top": 68,
+   "body": 34,
+   "bottom": 47,
+   "outer_bottom": 26
+  },
+  "native-light:search": {
+   "outer_top": 250,
+   "top": 253,
+   "body": 242,
+   "bottom": 253,
+   "outer_bottom": 240
+  },
+  "native-light:pill": {
+   "outer_top": 250,
+   "top": 247,
+   "body": 234,
+   "bottom": 245,
+   "outer_bottom": 240
+  },
+  "profile_err": 9.1
+ },
+ "v3": {
+  "native": {
+   "card": 28.1,
+   "interior": 65.6,
+   "top": 120.1,
+   "bottom": 95.1,
+   "flank_out": 20.1
+  },
+  "native_err": 9.9,
+  "tab_top_cv": 0.313,
+  "tab_top_range": [
+   32,
+   119
+  ],
+  "lines_search_rim_vs_mid": [
+   7.3,
+   6.9
+  ],
+  "lines_panel_rim_vs_mid": [
+   3.3,
+   3.0
+  ],
+  "text_search_rim_vs_mid": [
+   11.6,
+   12.6
+  ],
+  "text_panel_rim_vs_mid": [
+   2.7,
+   1.8
+  ],
+  "native:search": {
+   "outer_top": 26,
+   "top": 98,
+   "body": 59,
+   "bottom": 85,
+   "outer_bottom": 25
+  },
+  "native:pill": {
+   "outer_top": 26,
+   "top": 75,
+   "body": 46,
+   "bottom": 75,
+   "outer_bottom": 25
+  },
+  "native-light:search": {
+   "outer_top": 240,
+   "top": 253,
+   "body": 253,
+   "bottom": 253,
+   "outer_bottom": 232
+  },
+  "native-light:pill": {
+   "outer_top": 240,
+   "top": 255,
+   "body": 255,
+   "bottom": 255,
+   "outer_bottom": 232
+  },
+  "profile_err": 3.7
+ },
+ "apple_reference": {
+  "capsule": {
+   "card": 28,
+   "interior": 58,
+   "top": 99,
+   "bottom": 85,
+   "flank_out": 19,
+   "tab_cv": 0.15
+  },
+  "profiles": {
+   "native": {
+    "search": {
+     "outer_top": 26,
+     "top": 99,
+     "body": 58,
+     "bottom": 84,
+     "outer_bottom": 25
+    },
+    "pill": {
+     "outer_top": 21,
+     "top": 75,
+     "body": 46,
+     "bottom": 76,
+     "outer_bottom": 17
+    }
+   },
+   "native-light": {
+    "search": {
+     "outer_top": 238,
+     "top": 254,
+     "body": 254,
+     "bottom": 254,
+     "outer_bottom": 240
+    },
+    "pill": {
+     "outer_top": 231,
+     "top": 251,
+     "body": 238,
+     "bottom": 254,
+     "outer_bottom": 220
+    }
+   }
+  }
+ }
+}

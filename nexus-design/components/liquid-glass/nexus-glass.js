@@ -17,7 +17,7 @@
 //   scene.destroy();
 
 import { VERT, FRAG } from './shaders.generated.js';
-import { GLASS, sigmaToLod, sizeTuned, faceLuma } from './glass-material.js';
+import { GLASS, sigmaToLod, sizeTuned, sizeTunedV3, bezelScale, faceLuma } from './glass-material.js';
 
 const MAX_SHAPES = 8;
 
@@ -359,7 +359,8 @@ export class GlassScene {
       const toneName = s.toneTarget > 0.5 ? 'dark' : 'light';
       if (s.el.dataset.glassTone !== toneName) s.el.dataset.glassTone = toneName;   // foreground follows (CSS)
       const tuned = sizeTuned(M, Math.min(r.width, r.height));
-      shapeC.set([s.tone, tuned.bezel * dpr, tuned.sigma, tuned.shadowSigma * dpr], count * 4);
+      const t3 = sizeTunedV3(M, Math.min(r.width, r.height));
+      shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
       shapeD.set([s.range ?? 1, 0, 0, 0], count * 4);
       count++;
     }
@@ -384,7 +385,7 @@ export class GlassScene {
     gl.uniform1f(U.u_bezel, M.rim.bezel * dpr);
     gl.uniform1f(U.u_pull, M.rim.pull);
     gl.uniform1f(U.u_falloff, M.rim.falloff);
-    gl.uniform1f(U.u_dispersion, M.rim.dispersion);
+    gl.uniform1f(U.u_dispersion, (M.optics || GLASS.optics).dispersion);
     gl.uniform2f(U.u_frostLod, sigmaToLod(M.frost.regularSigmaMax, texelsPerCssPx), sigmaToLod(M.frost.clearSigma, texelsPerCssPx));
     gl.uniform1f(U.u_texelsPerCss, texelsPerCssPx);
     gl.uniform2f(U.u_sharp, M.frost.sharpMiddle, M.frost.sharpRim);
@@ -399,6 +400,18 @@ export class GlassScene {
     gl.uniform4f(U.u_lightingD, LD.gleam, LD.sheen, LD.shade, LD.hairline);
     gl.uniform2f(U.u_sheen, M.lighting.sheenBand ?? 6, M.lighting.sheenExit ?? 0.5);
     gl.uniform2f(U.u_reflect, M.reflect, M.reflectDark ?? M.reflect);
+    const O = M.optics || GLASS.optics;          // v2-style custom materials fall back to the default optics
+    const key = `${O.tau}|${O.ior}|${O.gap}|${O.power}|${O.minSlope}|${O.lift.tau}`;
+    if (this._scaleKey !== key) {
+      this._scaleKey = key;
+      const sc = bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau);   // valid for every lift
+      this._scale = [sc, sc];
+    }
+    gl.uniform4f(U.u_opt, O.ior, O.tau, O.gap, Math.max(O.power, 2));
+    gl.uniform4f(U.u_opt2, O.rimFrost, O.lift.band, O.lift.tau, O.rimFace ?? 1);
+    gl.uniform2f(U.u_scale, this._scale[0], this._scale[1]);
+    gl.uniform4f(U.u_fres, O.fresnel.f0, O.fresnel.env, O.fresnel.sky, O.fresnel.glow);
+    gl.uniform2f(U.u_fresClear, O.fresnel.envClear ?? O.fresnel.env, O.fresnel.glowClear ?? O.fresnel.glow);
     gl.uniform1f(U.u_dim, M.clearDim);
     gl.uniform4f(U.u_shadowRest, M.shadowRest.y * dpr, M.shadowRest.sigma * dpr, M.shadowRest.alpha, 0);
     gl.uniform2fv(U.u_pointer, this.pointer);

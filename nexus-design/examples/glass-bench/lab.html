@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Lab</title>
+<link rel="stylesheet" href="../../tokens/nexus.css">
+<link rel="stylesheet" href="../../components/nexus-components.css">
+<style>
+  /* Glass lab: the same shapes over content that makes optics measurable, rendered by the frozen v2
+     engine (baseline-v2/) or the current engine. Query: ?engine=v2|v3 &scene=mix|lines|text|map|native|photo
+     &bg=light|dark &t=<ms frozen> &photo=<url> &panel=0. Drop an image on the page for the photo scene. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #888; }
+  #glass { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; inset: 0; pointer-events: none; }
+  .ui > * { pointer-events: auto; position: absolute; }
+  .g { display: flex; align-items: center; gap: 8px; font: 500 17px/22px var(--nx-font-text); }
+  .g svg { width: 20px; height: 20px; flex: none; }
+  #search { left: 6%; top: 7%; width: 40%; height: 52px; border-radius: 26px; padding: 0 18px; }
+  #round { left: 50%; top: 7%; width: 52px; height: 52px; border-radius: 26px; justify-content: center; }
+  #panel { right: 5%; top: 30%; width: 36%; height: 30%; border-radius: 34px; padding: 20px 22px; flex-direction: column; align-items: flex-start; }
+  #tabs { left: 6%; bottom: 7%; width: 52%; height: 64px; border-radius: 32px; justify-content: space-around; }
+  #tabs svg { width: 24px; height: 24px; }
+  #lens { left: 30%; top: 40%; width: 110px; height: 62px; border-radius: 31px; }   /* lifted lens, on its own */
+  #pill { left: 6%; top: 40%; width: 130px; height: 44px; border-radius: 22px; justify-content: center; }
+  /* native scene: geometry of the iOS 27 SwiftUI column of the reference capture, in pt
+     (capsule button 121x34, slider thumbs 55x36 on a 7 pt track, tab bar 361x62 with a 101x56 selection) */
+  .native #search { left: 24px; top: 40px; width: 121px; height: 34px; border-radius: 17px; padding: 0 12px; font-size: 15px; }
+  .native #round { left: 156px; top: 40px; width: 42px; height: 34px; border-radius: 17px; }
+  .native #pill { left: 155px; top: 150px; width: 55px; height: 36px; border-radius: 18px; }
+  .native #panel { left: 234px; top: 226px; width: 55px; height: 36px; border-radius: 18px; padding: 0; }
+  .native #panel > * { display: none; }
+  .native #tabs { left: 16px; top: 300px; bottom: auto; width: 361px; height: 62px; border-radius: 31px; }
+  .native #lens { left: 22px; top: 303px; bottom: auto; width: 101px; height: 56px; border-radius: 28px; }
+  .native #pill { font-size: 0; }
+  #ctl { position: fixed; right: 10px; bottom: 10px; width: 250px; padding: 10px 12px; border-radius: 14px; background: rgba(28,28,30,.86); color: #fff; font: 12px/1.3 var(--nx-font-text); pointer-events: auto; }
+  #ctl label { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 6px; margin: 3px 0; }
+  #ctl input[type=range] { width: 100%; }
+  #ctl select, #ctl button { font: inherit; }
+  #ctl .row { display: flex; gap: 6px; margin-bottom: 6px; }
+</style>
+</head>
+<body class="nx">
+<canvas id="glass" aria-hidden="true"></canvas>
+<div class="ui" id="ui">
+  <div class="g" id="search"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-search"/></svg><span>Search</span></div>
+  <div class="g" id="round"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-mic_fill"/></svg></div>
+  <div class="g" id="panel"><b>Regular</b><span style="opacity:.75">Panel over content</span></div>
+  <div class="g" id="pill">Clear</div>
+  <div class="g" id="lens"></div>
+  <div class="g" id="tabs">
+    <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-airplane"/></svg>
+    <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-bell_fill"/></svg>
+    <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-camera_fill"/></svg>
+    <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-gear_alt_fill"/></svg>
+  </div>
+</div>
+<form id="ctl" hidden>
+  <div class="row"><select id="eng"><option value="v3">current</option><option value="v2">v2 baseline</option></select>
+  <select id="scn"><option>mix</option><option>lines</option><option>text</option><option>map</option><option>native</option><option>photo</option></select>
+  <select id="bgs"><option>light</option><option>dark</option></select></div>
+  <div id="sliders"></div>
+</form>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script type="module">
+  import { drawMap } from '../maps-glass/map.js';
+  import { loadIcons } from '../shared/load-icons.js';
+  const q = new URLSearchParams(location.search);
+  const engine = q.get('engine') === 'v2' ? 'v2' : 'v3';
+  const scene = q.get('scene') || 'mix';
+  const bg = q.get('bg') || (scene === 'native' ? 'dark' : 'light');
+  const dark = bg === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (scene === 'native') document.body.classList.add('native');
+  const base = engine === 'v2' ? './baseline-v2/' : '../../components/liquid-glass/';
+  const { GlassScene } = await import(base + 'nexus-glass.js');
+  const { GLASS } = await import(base + 'glass-material.js');
+  await loadIcons(document.getElementById('sprite'), ['search', 'mic_fill', 'airplane', 'bell_fill', 'camera_fill', 'gear_alt_fill'], { set: 'f7', prefix: 'g-' });
+  await document.fonts.ready;
+
+  const css = getComputedStyle(document.documentElement);
+  const FT = css.getPropertyValue('--nx-font-text'), FD = css.getPropertyValue('--nx-font-display');
+  const src = document.createElement('canvas');
+  const map = document.createElement('canvas');
+  let photo = null;
+  if (q.get('photo')) { photo = new Image(); photo.src = q.get('photo'); await photo.decode().catch(() => { photo = null; }); }
+  const frozen = q.get('t') !== null;
+  const t0 = frozen ? Number(q.get('t')) : 0;
+  const ink = dark ? '#F2F2F7' : '#111114', paper = dark ? '#000000' : '#FFFFFF';
+  const words = 'Liquid Glass bends the content beneath it. Text near the rim is pulled inward and compressed while the middle stays calm. The quick brown fox jumps over the lazy dog 0123456789.';
+
+  function textBlock(c, x, y, w, h, size, weight = 600) {
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.fillStyle = ink; c.font = `${weight} ${size}px ${size >= 24 ? FD : FT}`;
+    let line = '', yy = y + size * 1.2; const lh = size * 1.3; let i = 0;
+    const all = (words + ' ').repeat(12).split(' ');
+    while (yy < y + h + lh && i < all.length) {
+      const wd = all[i++]; const tt = line ? line + ' ' + wd : wd;
+      if (c.measureText(tt).width > w - 24) { c.fillText(line, x + 12, yy); line = wd; yy += lh; } else line = tt;
+    }
+    c.restore();
+  }
+  function checker(c, x, y, w, h, s) {
+    for (let yy = 0; yy < h; yy += s) for (let xx = 0; xx < w; xx += s) {
+      c.fillStyle = ((xx + yy) / s) % 2 ? (dark ? '#2C2C30' : '#FFFFFF') : (dark ? '#0B0B0D' : '#1C1C20'); c.fillRect(x + xx, y + yy, s, s);
+    }
+  }
+  function lines(c, x, y, w, h) {
+    c.fillStyle = paper; c.fillRect(x, y, w, h); c.fillStyle = ink;
+    for (let xx = 0; xx < w; xx += 6) c.fillRect(x + xx, y, 1, h * 0.5);
+    for (let yy = h * 0.5; yy < h; yy += 6) c.fillRect(x, y + yy, w, 1);
+  }
+  function bars(c, x, y, w, h) {
+    const cols = ['#FF383C', '#FF8D28', '#FFCC00', '#34C759', '#00C3D0', '#0088FF', '#6155F5', '#CB30E0'];
+    cols.forEach((col, i) => { c.fillStyle = col; c.fillRect(x + (i * w) / cols.length, y, w / cols.length + 1, h); });
+  }
+  function dots(c, x, y, w, h, time) {
+    for (let i = 0; i < 6; i++) {
+      const a = time * 0.0006 + i;
+      c.fillStyle = i % 2 ? '#fff' : '#000'; c.beginPath();
+      c.arc(x + w * (0.5 + 0.4 * Math.sin(a * (1 + i * 0.13))), y + h * (0.5 + 0.38 * Math.cos(a * 1.3 + i)), 16, 0, 7); c.fill();
+    }
+  }
+  function paint(time) {
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    if (src.width !== Math.round(W * dpr) || src.height !== Math.round(H * dpr)) {
+      src.width = map.width = Math.round(W * dpr); src.height = map.height = Math.round(H * dpr);
+      drawMap(map.getContext('2d'), map.width, map.height, { dark, dpr, font: FT });
+    }
+    const c = src.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = paper; c.fillRect(0, 0, W, H);
+    if (scene === 'mix') {
+      const hw = W / 2, hh = H / 2;
+      checker(c, 0, 0, hw * 0.5, hh, 14); lines(c, hw * 0.5, 0, hw * 0.5, hh);
+      textBlock(c, hw, 0, hw, hh * 0.55, 30); textBlock(c, hw, hh * 0.55, hw, hh * 0.45, 13, 400);
+      c.drawImage(map, 0, hh * dpr, hw * dpr, hh * dpr, 0, hh, hw, hh);
+      bars(c, hw, hh, hw, hh); dots(c, hw, hh, hw, hh, time);
+    } else if (scene === 'lines') { lines(c, 0, 0, W, H); }
+    else if (scene === 'text') { textBlock(c, 0, 0, W, H * 0.5, 34); textBlock(c, 0, H * 0.5, W, H * 0.5, 13, 400); }
+    else if (scene === 'map') { c.drawImage(map, 0, 0, W, H); }
+    else if (scene === 'photo') {
+      if (photo) { const s = Math.max(W / photo.naturalWidth, H / photo.naturalHeight); c.drawImage(photo, (W - photo.naturalWidth * s) / 2, (H - photo.naturalHeight * s) / 2, photo.naturalWidth * s, photo.naturalHeight * s); }
+      else { bars(c, 0, 0, W, H); dots(c, 0, 0, W, H, time); }
+    } else if (scene === 'native') {
+      // iOS 27 reference column: page, cards, slider tracks, list text under the tab bar
+      const page = dark ? '#000000' : '#F2F1F6', card = dark ? '#1C1C1E' : '#FFFFFF';
+      const sec = dark ? '#8E8E93' : '#8A8A8E', lab = dark ? '#FFFFFF' : '#000000', trk = dark ? '#3A3A3C' : '#E5E5EA';
+      c.fillStyle = page; c.fillRect(0, 0, W, H);
+      c.fillStyle = card; c.beginPath(); c.roundRect(8, 20, W - 16, 74, 26); c.fill();
+      c.beginPath(); c.roundRect(8, 108, W - 16, 170, 26); c.fill();
+      c.font = `400 17px ${FT}`; c.fillStyle = lab; c.fillText('Continuous', 24, 140); c.fillText('Stepped (25%)', 24, 216);
+      c.fillStyle = sec; c.textAlign = 'right'; c.fillText('50%', W - 24, 140); c.fillText('75%', W - 24, 216); c.textAlign = 'left';
+      for (const [y, f] of [[164.5, 0.5], [240.5, 0.75]]) {
+        c.fillStyle = trk; c.beginPath(); c.roundRect(24, y, W - 48, 7, 3.5); c.fill();
+        c.fillStyle = '#0A84FF'; c.beginPath(); c.roundRect(24, y, (W - 48) * f * 0.92, 7, 3.5); c.fill();
+      }
+      c.fillStyle = sec; c.font = `600 17px ${FT}`;
+      ['TOGGLE BUTTONS', 'MENUS (UIMENU & .CONTEXTMENU)'].forEach((t, i) => c.fillText(t, 24, 322 + i * 30));
+      c.fillStyle = card; c.beginPath(); c.roundRect(8, 360, W - 16, 60, 26); c.fill();
+    }
+  }
+  paint(t0);
+
+  const M = structuredClone(GLASS);
+  const canvas = document.getElementById('glass');
+  const gs = new GlassScene(canvas, { source: src, merge: scene === 'native' ? 12 : 0, material: M });
+  const add = (id, o = {}) => gs.add(document.getElementById(id), { interactive: true, ...o });
+  const nat = scene === 'native';
+  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular' }); add('pill', { variant: 'clear' });
+  add('tabs'); const lens = add('lens', { lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1) });
+  window.__scene = gs; window.__material = M;
+
+  // drop an image -> photo scene
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', async (e) => {
+    e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return;
+    photo = new Image(); photo.src = URL.createObjectURL(f); await photo.decode(); paint(t0); gs.invalidate();
+  });
+
+  // controls: live edits of the material object (current engine exposes the keys it reads)
+  if (q.get('panel') !== '0' && !frozen) {
+    const ctl = document.getElementById('ctl'); ctl.hidden = false;
+    const sel = (id, v, key) => { const s = document.getElementById(id); s.value = v; s.onchange = () => { q.set(key, s.value); location.search = q; }; };
+    sel('eng', engine, 'engine'); sel('scn', scene, 'scene'); sel('bgs', bg, 'bg');
+    const knobs = (window.__labKnobs = M.lab || []);
+    const box = document.getElementById('sliders');
+    for (const k of knobs) {
+      const get = () => k.path.reduce((o, p) => o[p], M);
+      const set = (v) => { const o = k.path.slice(0, -1).reduce((o, p) => o[p], M); o[k.path[k.path.length - 1]] = v; };
+      const l = document.createElement('label');
+      l.innerHTML = `<span>${k.label}</span><input type="range" min="${k.min}" max="${k.max}" step="${k.step}"><output></output>`;
+      const r = l.querySelector('input'), out = l.querySelector('output');
+      r.value = get(); out.textContent = (+get()).toFixed(2);
+      r.oninput = () => { set(+r.value); out.textContent = (+r.value).toFixed(2); gs.invalidate(); };
+      box.append(l);
+    }
+  }
+  if (!frozen) { const loop = (t) => { paint(t); gs.invalidate(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  else gs.invalidate();
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
+</script>
+</body>
+</html>

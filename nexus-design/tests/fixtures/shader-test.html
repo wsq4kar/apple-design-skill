@@ -25,6 +25,8 @@
   neutral.face = { light: { lift: 0, gain: 1, curve: 0, saturation: 1 }, dark: { lift: 0, gain: 1, curve: 0, saturation: 1 } };
   neutral.lighting = { light: { gleam: 0, sheen: 0, shade: 0, hairline: 0 }, dark: { gleam: 0, sheen: 0, shade: 0, hairline: 0 } };
   neutral.size = null; neutral.adapt = null;   // fixed rim band 15 (model in test_browser.mjs)
+  // optics v3 (WebGL): fixed 15 px bezel, no frost, no Fresnel light
+  neutral.optics = { ...neutral.optics, size: { ...neutral.optics.size, bezel: [15, 15], sigma: [0, 0] }, fresnel: { f0: 0, env: 0, sky: 0, glow: 0 } };
   neutral.reflect = 0; neutral.clearDim = 0; neutral.shadowRest = { y: 0, sigma: 1, alpha: 0 };
   const engine = params.get('engine') || 'webgl';
   if (engine === 'dom') {

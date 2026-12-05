@@ -38,6 +38,14 @@ let failures = 0;
 // optics model prediction (glass-material.js rim: bezel 15, pull 1/3, falloff 2.5; fixture radius 30 CSS px):
 // pixel x samples the backdrop at x + pull(within), within measured from the left edge at x = 100
 const RIM = { bezel: 15, pull: 1 / 3, falloff: 2.5 };
+// optics v3 (WebGL2): Snell through the convex bezel, same functions as the shader mirror in glass-material.js
+const { GLASS, bezelShift, bezelScale } = await import('../components/liquid-glass/glass-material.js');
+function expectedSampleV3(x, edge, dir, radius = 30) {
+  const O = GLASS.optics, B = Math.min(15, radius);
+  const within = dir > 0 ? (x + 0.5) - edge : edge - (x + 0.5);
+  const D = B * bezelShift(Math.min(within / B, 1), O.tau, O.ior, O.gap, O.power) * bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau);
+  return x + dir * D;
+}
 function expectedSample(x, edge, dir, radius = 30) {
   const within = dir > 0 ? (x + 0.5) - edge : edge - (x + 0.5);
   const band = Math.min(Math.max(RIM.bezel, 1), radius);
@@ -68,7 +76,7 @@ try {
     check(`[dpr ${dpr}] flat top not displaced`, Math.abs(center[0] - ramp(200)) <= 4, `r=${center[0]} expected≈${ramp(200)}`);
     const leftRim = await px(101, 100);
     const rightRim = await px(298, 100);
-    const eL = ramp(expectedSample(101, 100, +1)), eR = ramp(expectedSample(298, 300, -1));
+    const eL = ramp(expectedSampleV3(101, 100, +1)), eR = ramp(expectedSampleV3(298, 300, -1));
     check(`[dpr ${dpr}] left rim pulls inward as the optics model predicts`, leftRim[0] > ramp(101) && Math.abs(leftRim[0] - eL) <= 1, `r=${leftRim[0]} model=${eL} unrefracted=${ramp(101)}`);
     check(`[dpr ${dpr}] right rim pulls inward as the optics model predicts`, rightRim[0] < ramp(298) && Math.abs(rightRim[0] - eR) <= 1, `r=${rightRim[0]} model=${eR} unrefracted=${ramp(298)}`);
     await page.close();
