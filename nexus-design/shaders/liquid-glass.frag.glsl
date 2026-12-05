@@ -235,7 +235,7 @@ void main() {
     float flank = 1.0 - abs(dot(f.n, vec2(0.0, -1.0)));
     float band = (1.0 - cover) * (1.0 - smoothstep(0.5 * u_dpr, 1.6 * u_dpr, f.d));
     // outline strongest on the side arcs (native light capsule: flank -47, top -16)
-    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.4, 1.0, flank) * band);
+    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.25, 1.0, flank) * band);
   }
   vec3 outside = under * (1.0 - dark);
   if (cover <= 0.0) { outColor = vec4(outside, 1.0); return; }
@@ -314,9 +314,9 @@ void main() {
   // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
-  // the reflection stays on the outer 3 px (measured: Apple's rim light is 1-2 pt wide)
-  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 3.0 * u_dpr, within));
-  if (within < 3.0 * u_dpr) {
+  // the reflection stays on the outer 2 px (measured: Apple's rim light is 1-2 pt wide)
+  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 2.0 * u_dpr, within));
+  if (within < 2.0 * u_dpr) {
     // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
     float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
     vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;

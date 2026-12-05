@@ -65,7 +65,7 @@ export const GLASS = {
   // tried and rejected: its highlight lands mid-bezel as a thin line inside the glass, not on the rim.)
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
-    ior: 1.5, tau: 1.2, gap: 1.5, power: 3, minSlope: 0.05,
+    ior: 1.5, tau: 1.2, gap: 1.5, power: 4, minSlope: 0.05,
     // frost: native iOS 27 tab bar shows the list text behind it with ~1.4 pt of blur (stroke contrast
     // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
     // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is
@@ -79,7 +79,7 @@ export const GLASS = {
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
     // rim light weight: regular capsule +41 over its body, clear slider thumb +29 (native captures)
     // clear glass lights both rims almost equally (thumb top 75, bottom 76)
-    fresnel: { f0: 0.0, env: 2.15, envClear: 1.85, sky: 1.0, glow: 0.7, glowClear: 1.0 },
+    fresnel: { f0: 0.0, env: 1.9, envClear: 1.6, sky: 1.0, glow: 0.7, glowClear: 1.0 },
     dispersion: 0.03,
   },
   lab: [
