@@ -80,10 +80,10 @@ export class GlassScene {
   setReducedTransparency(flag) { this.forceRT = flag; this.invalidate(); }
   setSource(source) { this.source = source; this._lastVideoTime = -1; this.invalidate(); }
 
-  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0 } = {}) {
+  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1 } = {}) {
     if (this.shapes.length >= MAX_SHAPES) throw new Error(`GlassScene supports ${MAX_SHAPES} shapes (performance budget)`);
     const base = Math.max(0, Math.min(1, lift));
-    const shape = { el, variant, interactive, radius, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1 };
+    const shape = { el, variant, interactive, radius, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1, elevation };
     if (interactive) {
       const on = (type, fn) => { el.addEventListener(type, fn); shape.listeners.push([type, fn]); };
       on('pointerdown', (e) => { shape.target = 1; this._setPointer(e, shape); this.requestFrame(); });
@@ -361,7 +361,7 @@ export class GlassScene {
       const tuned = sizeTuned(M, Math.min(r.width, r.height));
       const t3 = sizeTunedV3(M, Math.min(r.width, r.height));
       shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
-      shapeD.set([s.range ?? 1, 0, 0, 0], count * 4);
+      shapeD.set([s.range ?? 1, s.elevation ?? 1, 0, 0], count * 4);
       count++;
     }
 

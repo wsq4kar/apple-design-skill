@@ -27,7 +27,7 @@ uniform float u_dpr;
 uniform int   u_count;
 uniform vec4  u_shape[MAX_SHAPES];  // center.xy, half size.xy (device px)
 uniform vec4  u_shapeB[MAX_SHAPES]; // corner radius (device px), variant (0 regular / 1 clear), lift 0..1, merge radius
-uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), unused
+uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), elevation (shadow scale), unused
 uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap (share of bezel), profile power
 uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, rim face share
 uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
@@ -123,23 +123,23 @@ float shapeDistance(vec2 rel, vec2 h, float rIn, out vec2 normal) {
   return -within;
 }
 
-struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; };
+struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; float elev; };
 
 Field field(vec2 p) {
-  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0;
+  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0; a.elev = 1.0;
   for (int i = 0; i < MAX_SHAPES; i++) {
     if (i >= u_count) break;
-    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x;
+    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x; float ev = u_shapeD[i].y;
     vec2 n;
     float d = shapeDistance(p - s.xy, s.zw, b.x, n);
-    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; continue; }
+    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; a.elev = ev; continue; }
     float k = b.w;
     float sh = k > 1e-3 ? clamp(0.5 + 0.5 * (d - a.d) / k, 0.0, 1.0) : (a.d <= d ? 1.0 : 0.0);
     // a lifted shape (selection lens) is a separate glass layer on top: inside it, it wins outright
     if (b.z > 0.01 && d < 0.0) sh = 0.0;
     a.d = mix(d, a.d, sh) - k * sh * (1.0 - sh);
     a.n = mix(n, a.n, sh); a.c = mix(s.xy, a.c, sh); a.h = mix(s.zw, a.h, sh);
-    a.r = mix(b.x, a.r, sh); a.variant = mix(b.y, a.variant, sh); a.lift = mix(b.z, a.lift, sh); a.opt = mix(o, a.opt, sh); a.range = mix(rg, a.range, sh);
+    a.r = mix(b.x, a.r, sh); a.variant = mix(b.y, a.variant, sh); a.lift = mix(b.z, a.lift, sh); a.opt = mix(o, a.opt, sh); a.range = mix(rg, a.range, sh); a.elev = mix(ev, a.elev, sh);
   }
   float l2 = dot(a.n, a.n);
   a.n = l2 > 1e-8 ? a.n * inversesqrt(l2) : vec2(0.0, -1.0);
@@ -227,9 +227,10 @@ void main() {
   float dark = 0.0;
   if (cover < 1.0) {
     float fit = clamp(S / (84.0 * u_dpr), 0.25, 1.5);
-    float sigma = mix(f.opt.w, 9.0 * fit * u_dpr * 1.6, lift);
-    float yoff = mix(u_shadowRest.x, 6.0 * fit * u_dpr, lift);
-    float alpha = mix(u_shadowRest.z, 0.14, lift);
+    float sigma = mix(f.opt.w * (0.5 + 0.5 * f.elev), 9.0 * fit * u_dpr * 1.6, lift);
+    float yoff = mix(u_shadowRest.x * f.elev, 6.0 * fit * u_dpr, lift);
+    // elevation: a control that floats above its track (slider thumb) casts a deeper contact shadow
+    float alpha = mix(u_shadowRest.z * f.elev, 0.14, lift);
     float castD = fieldDistance(p - vec2(0.0, yoff));
     dark = alpha * (1.0 - gaussianEdge(castD / max(sigma, 1.0)));
     float flank = 1.0 - abs(dot(f.n, vec2(0.0, -1.0)));
@@ -301,6 +302,13 @@ void main() {
   // the blue track inside stays (14, 152, 251)); it builds up with thickness, the thin rim stays untinted
   vec3 clearFace = seen + (1.0 - seen) * (0.08 * thick);
   seen = mix(seen, mix(face(seen, F), clearFace, clearV), mix(u_opt2.w, 1.0, thick));
+  // OBSERVED, NOT EXPLAINED (fitted to the native slider thumbs): clear glass is darker in a band just
+  // above its middle (light: broad, -8 %; dark: narrow, -22 % at 0.3 of the half height)
+  if (clearV > 0.0) {
+    float v = dot(p - f.c, u_light) / max(f.h.y, 1.0);
+    float bw = mix(0.35, 0.18, tone);
+    seen *= 1.0 - clearV * thick * mix(0.08, 0.22, tone) * exp(-pow((v - 0.3) / bw, 2.0));
+  }
   seen *= mix(1.0, clamp(f.range, 0.0, 1.0), tone * (1.0 - clearV));   // dark face: keep the white label legible
   if (u_tint.a > 0.0) {
     float l = dot(seen, LUMA);

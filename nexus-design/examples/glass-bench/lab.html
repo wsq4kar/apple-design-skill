@@ -25,7 +25,7 @@
   #pill { left: 6%; top: 40%; width: 130px; height: 44px; border-radius: 22px; justify-content: center; }
   /* native scene: geometry of the iOS 27 SwiftUI column of the reference capture, in pt
      (capsule button 121x34, slider thumbs 55x36 on a 7 pt track, tab bar 361x62 with a 101x56 selection) */
-  .native #search { left: 24px; top: 40px; width: 121px; height: 34px; border-radius: 17px; padding: 0 12px; font-size: 15px; }
+  .native #search { left: 24px; top: 40px; width: 121px; height: 34px; border-radius: 17px; padding: 0; justify-content: center; font: 400 17px/22px var(--nx-font-text); }
   .native #round { left: 156px; top: 40px; width: 42px; height: 34px; border-radius: 17px; }
   .native #pill { left: 155px; top: 150px; width: 55px; height: 36px; border-radius: 18px; }
   .native #panel { left: 234px; top: 226px; width: 55px; height: 36px; border-radius: 18px; padding: 0; }
@@ -166,7 +166,8 @@
   const gs = new GlassScene(canvas, { source: src, merge: scene === 'native' ? 12 : 0, material: M });
   const add = (id, o = {}) => gs.add(document.getElementById(id), { interactive: true, ...o });
   const nat = scene === 'native';
-  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular' }); add('pill', { variant: 'clear' });
+  if (nat) document.getElementById('search').innerHTML = '<span>Regular Glass</span>';   // same label as the native capture
+  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular', elevation: nat ? 1.7 : 1 }); add('pill', { variant: 'clear', elevation: nat ? 1.7 : 1 });
   add('tabs'); const lens = add('lens', { lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1) });
   window.__scene = gs; window.__material = M;
 
