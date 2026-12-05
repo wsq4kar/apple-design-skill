@@ -28,6 +28,15 @@ Detection: `python3 scripts/slop_scan.py <src>` (static) and `node scripts/visua
 | 16 | Glass everywhere (content cards, list rows) | audit `glass-overuse` (>6) | major | Glass only on the control layer |
 | 17 | "New ✨", "Powered by AI 🚀" copy decoration | `sparkle-copy` | minor | Plain, specific copy |
 | 18 | Bundled SF fonts in non-Apple products | `sf-font-file` | **critical** | Inter (OFL) fallback; `-apple-system` resolves to SF only on Apple OS |
+| 19 | One pastel tint on every icon tile (all mint / all lavender) | review | major | iOS Settings: system-colour rounded squares with white glyphs, colour by meaning; or plain glyphs in the tint colour without tiles |
+| 20 | Initials avatar as the default profile image | review | minor | A real photo placeholder (`person.crop.circle.fill`) or the user's photo; initials only when there is no photo by design |
+| 21 | The dashboard template stack: hero ring + bar chart + list, equal weight | review | major | One primary number with the largest type; charts only for data the user acts on; vary the rhythm |
+| 22 | Paywall without a visible close / "Not now" | review | **critical** (App Review) | Close button top-trailing or a plain "Not now" link; restore purchases visible |
+| 23 | Paywall template cues: sparkles, savings badge, generic illustration | `sparkle-copy`, review | major | Show the product working (before/after of the real feature); state the price per period plainly |
+| 24 | Duplicate affordances (an icon and a value that say the same thing, e.g. two clocks) | review | minor | One affordance per meaning |
+
+Rows 19-24 come from the blind A/B review in `docs/skill-eval/RESULTS.md` (repository root), where these were the tells
+left in screens built with this skill.
 
 ## Allowed (not slop)
 

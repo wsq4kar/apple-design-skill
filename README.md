@@ -62,6 +62,15 @@ Apple publishes the behaviour of Liquid Glass, not its renderer, and this repo d
 | Android AGSL | `shaders/android/liquid_glass.agsl` | syntax-checked; not run on a device |
 | SwiftUI / UIKit | — | use the system `glassEffect` / `UIGlassEffect`; never a shader |
 
+## Does it help? A blind A/B
+
+Same agent, same prompt, three screens built with and without the skill; a separate reviewer saw only
+anonymised pairs. It picked the with-skill version to ship in **3 of 3**, scored it 7.7 vs 6.0 for "looks native
+iOS" and 3.3 vs 6.3 for "looks AI-generated"; the slop scanner found 0 vs 8 issues. One run per screen, so a
+first signal, not a benchmark: [`docs/skill-eval/RESULTS.md`](docs/skill-eval/RESULTS.md).
+
+<p align="center"><img src="docs/images/skill-ab.png" width="720" alt="Three iPhone screens built with the skill (top row) and without it (bottom row): settings, paywall, fitness home."></p>
+
 ## A gate against AI slop
 
 <p align="center">
