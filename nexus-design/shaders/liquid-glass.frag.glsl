@@ -274,16 +274,18 @@ void main() {
   // adaptive dim for clear glass over bright content (HIG: dark dimming layer up to 35%)
   float lodFoot = max(0.0, log2(S * (u_texelsPerCss / u_dpr) * 0.5));   // footprint of the shape
   // dim only bright AND busy content under clear glass (photos, video); uniform areas stay clear
-  float bright = dot(textureLod(u_backdrop, uvOf(f.c), lodFoot).rgb, LUMA);
-  float lodLocal = max(0.0, lodFoot - 2.0);
-  vec2 hh = f.h * 0.5;
-  float l1 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(-hh.x, -hh.y)), lodLocal).rgb, LUMA);
-  float l2 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(hh.x, -hh.y)), lodLocal).rgb, LUMA);
-  float l3 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(-hh.x, hh.y)), lodLocal).rgb, LUMA);
-  float l4 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(hh.x, hh.y)), lodLocal).rgb, LUMA);
-  float busy = max(max(abs(l1 - bright), abs(l2 - bright)), max(abs(l3 - bright), abs(l4 - bright)));
-  float dim = clearV * u_dim * smoothstep(0.65, 0.9, bright) * smoothstep(0.06, 0.2, busy);
-  seen *= 1.0 - dim;
+  if (clearV > 0.0 && u_dim > 0.0) {                    // regular glass never dims: skip 5 lookups
+    float bright = dot(textureLod(u_backdrop, uvOf(f.c), lodFoot).rgb, LUMA);
+    float lodLocal = max(0.0, lodFoot - 2.0);
+    vec2 hh = f.h * 0.5;
+    float l1 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(-hh.x, -hh.y)), lodLocal).rgb, LUMA);
+    float l2 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(hh.x, -hh.y)), lodLocal).rgb, LUMA);
+    float l3 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(-hh.x, hh.y)), lodLocal).rgb, LUMA);
+    float l4 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(hh.x, hh.y)), lodLocal).rgb, LUMA);
+    float busy = max(max(abs(l1 - bright), abs(l2 - bright)), max(abs(l3 - bright), abs(l4 - bright)));
+    float dim = clearV * u_dim * smoothstep(0.65, 0.9, bright) * smoothstep(0.06, 0.2, busy);
+    seen *= 1.0 - dim;
+  }
 
   vec4 F = mix(u_faceL, u_faceD, tone);
   seen = mix(seen, mix(face(seen, F), mix(seen, face(seen, F), 0.25), clearV), mix(u_opt2.w, 1.0, thick));
@@ -302,10 +304,13 @@ void main() {
   // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
-  vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (0.6 * B + 3.0 * u_dpr)), 2.5).rgb;
-  float sky = pow(max(facing, 0.0), 1.5) + u_fres.w * pow(max(-facing, 0.0), 1.5);
-  vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
-  seen = mix(seen, envLit, clamp(fresnel * u_fres.y, 0.0, 1.0));
+  float reflK = clamp(fresnel * u_fres.y, 0.0, 1.0);
+  if (reflK > 0.002) {                                  // only the grazing rim pays for the lookup
+    vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (0.6 * B + 3.0 * u_dpr)), 2.5).rgb;
+    float sky = pow(max(facing, 0.0), 1.5) + u_fres.w * pow(max(-facing, 0.0), 1.5);
+    vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
+    seen = mix(seen, envLit, reflK);
+  }
   // interactive: light gathers under a pressed finger
   float pd = length(p - u_pointer) / (60.0 * u_dpr);
   seen += (1.0 - seen) * lift * 0.10 * exp(-pd * pd);

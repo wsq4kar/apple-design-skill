@@ -1,0 +1,72 @@
+{
+ "v2": {
+  "native": {
+   "card": 28.1,
+   "interior": 61.6,
+   "top": 106.1,
+   "bottom": 76.1,
+   "flank_out": 27.1
+  },
+  "native_err": 6.9,
+  "tab_top_cv": 0.01,
+  "tab_top_range": [
+   91,
+   94
+  ],
+  "lines_search_rim_vs_mid": [
+   5.8,
+   0.7
+  ],
+  "lines_panel_rim_vs_mid": [
+   6.9,
+   0.3
+  ],
+  "text_search_rim_vs_mid": [
+   6.8,
+   0.8
+  ],
+  "text_panel_rim_vs_mid": [
+   4.3,
+   0.4
+  ]
+ },
+ "v3": {
+  "native": {
+   "card": 28.1,
+   "interior": 61.6,
+   "top": 101.1,
+   "bottom": 86.1,
+   "flank_out": 27.1
+  },
+  "native_err": 3.7,
+  "tab_top_cv": 0.01,
+  "tab_top_range": [
+   92,
+   95
+  ],
+  "lines_search_rim_vs_mid": [
+   5.5,
+   1.3
+  ],
+  "lines_panel_rim_vs_mid": [
+   6.8,
+   0.3
+  ],
+  "text_search_rim_vs_mid": [
+   7.0,
+   1.3
+  ],
+  "text_panel_rim_vs_mid": [
+   5.2,
+   0.4
+  ]
+ },
+ "apple_reference": {
+  "card": 28,
+  "interior": 58,
+  "top": 99,
+  "bottom": 85,
+  "flank_out": 19,
+  "tab_cv": 0.15
+ }
+}

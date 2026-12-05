@@ -71,7 +71,7 @@ export const GLASS = {
     // f0 = 0: a UI has no lit environment to reflect at normal incidence; with the physical 0.04 the whole
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
     fresnel: { f0: 0.0, env: 1.3, sky: 1.0, glow: 0.7 },
-    dispersion: 0.05,
+    dispersion: 0.03,
   },
   lab: [
     { label: 'IOR', path: ['optics', 'ior'], min: 1.0, max: 2.0, step: 0.01 },
