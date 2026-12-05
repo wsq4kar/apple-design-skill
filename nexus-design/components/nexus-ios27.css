@@ -1,5 +1,9 @@
 /* presentation surfaces: opaque in light, elevated grey in dark, always a hairline perimeter */
 :root { --_surface: var(--nx-system-background); --_rim: 0 0 0 0.5px rgba(0,0,0,0.08); }
+/* presented glass: the content behind stays faintly visible (regular material over the dimmed screen) */
+.nx-sheet-dialog .nx-sheet, .nx-alert-dialog .nx-alert, .nx-menu[popover] { background: color-mix(in srgb, var(--_surface) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); }
+@media (prefers-reduced-transparency: reduce) { .nx-sheet-dialog .nx-sheet, .nx-alert-dialog .nx-alert, .nx-menu[popover] { background: var(--_surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --_surface: #1C1C1E; --_rim: 0 0 0 0.5px rgba(255,255,255,0.16); } }
 :root[data-theme="dark"] { --_surface: #1C1C1E; --_rim: 0 0 0 0.5px rgba(255,255,255,0.16); }
 /* Nexus Design — iOS 27 components, part 2 (load after nexus-components.css).
@@ -52,7 +56,9 @@
 .nx-field input:placeholder-shown + .nx-field__clear, .nx-field:not(:focus-within) .nx-field__clear { visibility: hidden; }
 /* error text: the accessible red (HIG increased-contrast systemRed) keeps 4.5:1 on grouped backgrounds */
 .nx-field-error { --_err: #D70015; margin: var(--nx-space-2) 32px 0; color: var(--_err); font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); }
-/* invalid: iOS keeps the row and says what is wrong in red below the group; no outlined box */
+/* invalid: the row's label turns red and the footer says what is wrong; no outlined box */
+.nx-field:has(input[aria-invalid="true"]) .nx-row__title { color: #D70015; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nx-field:has(input[aria-invalid="true"]) .nx-row__title { color: #FF6961; } }
 
 /* ------------------------------------------------------------------ stepper (preset 94 x 32) */
 .nx-stepper { display: inline-grid; grid-template-columns: 1fr 1px 1fr; align-items: center; width: 94px; height: 32px; border-radius: 16px;
@@ -71,7 +77,7 @@
 .nx-picker::-webkit-calendar-picker-indicator { display: none; }
 
 /* ------------------------------------------------------------------ banner / toast (top, transient) */
-.nx-toast-host { position: fixed; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 44px); display: grid; justify-items: center; gap: 8px; pointer-events: none; z-index: 50; }
+.nx-toast-host { position: fixed; left: 0; right: 0; top: max(var(--nx-status-bar, 10px), env(safe-area-inset-top)); display: grid; justify-items: center; gap: 8px; pointer-events: none; z-index: 50; }
 .nx-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; max-width: min(360px, calc(100% - 32px)); min-height: 48px;
   padding: 10px 18px 10px 14px; border-radius: 24px; background: var(--_surface); box-shadow: var(--_rim), 0 6px 20px rgba(0,0,0,0.10);
   font: 600 var(--nx-type-subhead-size)/var(--nx-type-subhead-leading) var(--nx-font-text);

@@ -10,6 +10,9 @@
 <style>
   /* Gallery of the iOS 27 components that need behaviour: one scrolling screen, every control live. */
   html, body { margin: 0; background: var(--nx-system-grouped-background); color: var(--nx-label); }
+  /* the browser has no status bar: reserve the iPhone's 54 pt so bars and banners sit where they would on device */
+  :root { --nx-status-bar: 54px; }
+  body { padding-top: 54px; } .nx-navbar { top: 54px; }
   main { max-width: 430px; margin: 0 auto; padding: 0 0 120px; }
   .nx-large-title { margin: 6px 16px 8px; }
   .nx-list { margin: 0 16px; }
