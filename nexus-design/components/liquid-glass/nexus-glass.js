@@ -411,6 +411,7 @@ export class GlassScene {
     gl.uniform4f(U.u_opt2, O.rimFrost, O.lift.band, O.lift.tau, O.rimFace ?? 1);
     gl.uniform2f(U.u_scale, this._scale[0], this._scale[1]);
     gl.uniform4f(U.u_fres, O.fresnel.f0, O.fresnel.env, O.fresnel.sky, O.fresnel.glow);
+    gl.uniform2f(U.u_fresClear, O.fresnel.envClear ?? O.fresnel.env, O.fresnel.glowClear ?? O.fresnel.glow);
     gl.uniform1f(U.u_dim, M.clearDim);
     gl.uniform4f(U.u_shadowRest, M.shadowRest.y * dpr, M.shadowRest.sigma * dpr, M.shadowRest.alpha, 0);
     gl.uniform2fv(U.u_pointer, this.pointer);

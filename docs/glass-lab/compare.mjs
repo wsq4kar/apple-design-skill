@@ -27,7 +27,8 @@ const scenes = [
   ['lines', 'scene=lines&bg=light', { width: 1000, height: 620 }],
   ['text', 'scene=text&bg=light', { width: 1000, height: 620 }],
   ['map-dark', 'scene=map&bg=dark', { width: 1000, height: 620 }],
-  ['native', 'scene=native&bg=dark&press=0', { width: 393, height: 320 }],
+  ['native', 'scene=native&bg=dark', { width: 393, height: 420 }],
+  ['native-light', 'scene=native&bg=light', { width: 393, height: 420 }],
 ];
 const only = process.argv.slice(3);
 const meta = {};

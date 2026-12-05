@@ -23,12 +23,16 @@
   #tabs svg { width: 24px; height: 24px; }
   #lens { left: 30%; top: 40%; width: 110px; height: 62px; border-radius: 31px; }   /* lifted lens, on its own */
   #pill { left: 6%; top: 40%; width: 130px; height: 44px; border-radius: 22px; justify-content: center; }
-  /* native scene: geometry of the iOS 27 controls in the reference capture (pt) */
-  .native #search { left: 24px; top: 120px; width: 121px; height: 34px; border-radius: 17px; padding: 0 12px; font-size: 15px; }
-  .native #round { left: 156px; top: 120px; width: 42px; height: 34px; border-radius: 17px; }
-  .native #tabs { left: 16px; top: 240px; bottom: auto; width: 361px; height: 62px; border-radius: 31px; }
-  .native #lens { left: 22px; top: 243px; bottom: auto; width: 92px; height: 56px; border-radius: 28px; }
-  .native #panel, .native #pill { display: none; }
+  /* native scene: geometry of the iOS 27 SwiftUI column of the reference capture, in pt
+     (capsule button 121x34, slider thumbs 55x36 on a 7 pt track, tab bar 361x62 with a 101x56 selection) */
+  .native #search { left: 24px; top: 40px; width: 121px; height: 34px; border-radius: 17px; padding: 0 12px; font-size: 15px; }
+  .native #round { left: 156px; top: 40px; width: 42px; height: 34px; border-radius: 17px; }
+  .native #pill { left: 155px; top: 150px; width: 55px; height: 36px; border-radius: 18px; }
+  .native #panel { left: 234px; top: 226px; width: 55px; height: 36px; border-radius: 18px; padding: 0; }
+  .native #panel > * { display: none; }
+  .native #tabs { left: 16px; top: 300px; bottom: auto; width: 361px; height: 62px; border-radius: 31px; }
+  .native #lens { left: 22px; top: 303px; bottom: auto; width: 101px; height: 56px; border-radius: 28px; }
+  .native #pill { font-size: 0; }
   #ctl { position: fixed; right: 10px; bottom: 10px; width: 250px; padding: 10px 12px; border-radius: 14px; background: rgba(28,28,30,.86); color: #fff; font: 12px/1.3 var(--nx-font-text); pointer-events: auto; }
   #ctl label { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 6px; margin: 3px 0; }
   #ctl input[type=range] { width: 100%; }
@@ -138,21 +142,32 @@
       if (photo) { const s = Math.max(W / photo.naturalWidth, H / photo.naturalHeight); c.drawImage(photo, (W - photo.naturalWidth * s) / 2, (H - photo.naturalHeight * s) / 2, photo.naturalWidth * s, photo.naturalHeight * s); }
       else { bars(c, 0, 0, W, H); dots(c, 0, 0, W, H, time); }
     } else if (scene === 'native') {
-      // iOS 27 reference layout: black page, #1C1C1E card behind the buttons, list text behind the tab bar
-      c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-      c.fillStyle = '#1C1C1E'; c.beginPath(); c.roundRect(8, 96, W - 16, 82, 26); c.fill();
-      c.fillStyle = '#8E8E93'; c.font = `600 17px ${FT}`;
-      ['MENUS (UIMENU & .CONTEXTMENU)', 'TOGGLE BUTTONS (TOGGLE BUTTON)', 'SEGMENTED CONTROL'].forEach((s, i) => c.fillText(s, 20, 262 + i * 26));
+      // iOS 27 reference column: page, cards, slider tracks, list text under the tab bar
+      const page = dark ? '#000000' : '#F2F1F6', card = dark ? '#1C1C1E' : '#FFFFFF';
+      const sec = dark ? '#8E8E93' : '#8A8A8E', lab = dark ? '#FFFFFF' : '#000000', trk = dark ? '#3A3A3C' : '#E5E5EA';
+      c.fillStyle = page; c.fillRect(0, 0, W, H);
+      c.fillStyle = card; c.beginPath(); c.roundRect(8, 20, W - 16, 74, 26); c.fill();
+      c.beginPath(); c.roundRect(8, 108, W - 16, 170, 26); c.fill();
+      c.font = `400 17px ${FT}`; c.fillStyle = lab; c.fillText('Continuous', 24, 140); c.fillText('Stepped (25%)', 24, 216);
+      c.fillStyle = sec; c.textAlign = 'right'; c.fillText('50%', W - 24, 140); c.fillText('75%', W - 24, 216); c.textAlign = 'left';
+      for (const [y, f] of [[164.5, 0.5], [240.5, 0.75]]) {
+        c.fillStyle = trk; c.beginPath(); c.roundRect(24, y, W - 48, 7, 3.5); c.fill();
+        c.fillStyle = '#0A84FF'; c.beginPath(); c.roundRect(24, y, (W - 48) * f * 0.92, 7, 3.5); c.fill();
+      }
+      c.fillStyle = sec; c.font = `600 17px ${FT}`;
+      ['TOGGLE BUTTONS', 'MENUS (UIMENU & .CONTEXTMENU)'].forEach((t, i) => c.fillText(t, 24, 322 + i * 30));
+      c.fillStyle = card; c.beginPath(); c.roundRect(8, 360, W - 16, 60, 26); c.fill();
     }
   }
   paint(t0);
 
   const M = structuredClone(GLASS);
   const canvas = document.getElementById('glass');
-  const gs = new GlassScene(canvas, { source: src, merge: 0, material: M });
+  const gs = new GlassScene(canvas, { source: src, merge: scene === 'native' ? 12 : 0, material: M });
   const add = (id, o = {}) => gs.add(document.getElementById(id), { interactive: true, ...o });
-  add('search'); add('round', { variant: scene === 'native' ? 'regular' : 'clear' }); add('panel'); add('pill', { variant: 'clear' });
-  add('tabs'); const lens = add('lens', { lift: q.get('press') === '0' ? 0 : 1 });
+  const nat = scene === 'native';
+  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular' }); add('pill', { variant: 'clear' });
+  add('tabs'); const lens = add('lens', { lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1) });
   window.__scene = gs; window.__material = M;
 
   // drop an image -> photo scene

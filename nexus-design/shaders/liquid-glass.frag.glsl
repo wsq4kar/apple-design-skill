@@ -32,6 +32,7 @@ uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap
 uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, rim face share
 uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
 uniform vec4  u_fres;               // Schlick F0, environment weight, lit-sky weight, far-rim glow
+uniform vec2  u_fresClear;          // clear glass: environment weight, far-rim glow
 uniform vec4  u_shapeC[MAX_SHAPES]; // tone (0 light face .. 1 dark face), rim band (device px), frost sigma (CSS px), rest shadow sigma (device px)
 uniform float u_bezel;              // rim band at rest (device px), capped by the corner radius
 uniform float u_pull;               // rim pull as a share of the corner radius
@@ -134,6 +135,8 @@ Field field(vec2 p) {
     if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; continue; }
     float k = b.w;
     float sh = k > 1e-3 ? clamp(0.5 + 0.5 * (d - a.d) / k, 0.0, 1.0) : (a.d <= d ? 1.0 : 0.0);
+    // a lifted shape (selection lens) is a separate glass layer on top: inside it, it wins outright
+    if (b.z > 0.01 && d < 0.0) sh = 0.0;
     a.d = mix(d, a.d, sh) - k * sh * (1.0 - sh);
     a.n = mix(n, a.n, sh); a.c = mix(s.xy, a.c, sh); a.h = mix(s.zw, a.h, sh);
     a.r = mix(b.x, a.r, sh); a.variant = mix(b.y, a.variant, sh); a.lift = mix(b.z, a.lift, sh); a.opt = mix(o, a.opt, sh); a.range = mix(rg, a.range, sh);
@@ -230,8 +233,8 @@ void main() {
     float castD = fieldDistance(p - vec2(0.0, yoff));
     dark = alpha * (1.0 - gaussianEdge(castD / max(sigma, 1.0)));
     float flank = 1.0 - abs(dot(f.n, vec2(0.0, -1.0)));
-    float band = clamp(f.d / u_dpr + 0.5, 0.0, 1.0) * (1.0 - smoothstep(0.0, 0.85 * u_dpr, f.d));
-    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.35, 1.0, flank) * band);
+    float band = (1.0 - cover) * (1.0 - smoothstep(0.5 * u_dpr, 1.6 * u_dpr, f.d));
+    dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.55, 1.0, flank) * band);
   }
   vec3 outside = under * (1.0 - dark);
   if (cover <= 0.0) { outColor = vec4(outside, 1.0); return; }
@@ -285,12 +288,16 @@ void main() {
     float l3 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(-hh.x, hh.y)), lodLocal).rgb, LUMA);
     float l4 = dot(textureLod(u_backdrop, uvOf(f.c + vec2(hh.x, hh.y)), lodLocal).rgb, LUMA);
     float busy = max(max(abs(l1 - bright), abs(l2 - bright)), max(abs(l3 - bright), abs(l4 - bright)));
-    float dim = clearV * u_dim * smoothstep(0.65, 0.9, bright) * smoothstep(0.06, 0.2, busy);
+    // busy = photo-like; a slider track on a white card is not (native thumbs are not dimmed)
+    float dim = clearV * u_dim * smoothstep(0.65, 0.9, bright) * smoothstep(0.18, 0.35, busy);
     seen *= 1.0 - dim;
   }
 
   vec4 F = mix(u_faceL, u_faceD, tone);
-  seen = mix(seen, mix(face(seen, F), mix(seen, face(seen, F), 0.25), clearV), mix(u_opt2.w, 1.0, thick));
+  // clear glass: 15 % towards grey 0.565 (native iOS 27 slider thumbs: card #1C1C1E -> +18, white -> -16)
+  // the grey builds up with thickness (Beer-Lambert): the thin rim of clear glass stays untinted
+  vec3 clearFace = mix(seen, vec3(0.565), 0.154 * thick);
+  seen = mix(seen, mix(face(seen, F), clearFace, clearV), mix(u_opt2.w, 1.0, thick));
   seen *= mix(1.0, clamp(f.range, 0.0, 1.0), tone * (1.0 - clearV));   // dark face: keep the white label legible
   if (u_tint.a > 0.0) {
     float l = dot(seen, LUMA);
@@ -307,12 +314,12 @@ void main() {
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
   // the reflection stays on the outer 3 px (measured: Apple's rim light is 1-2 pt wide)
-  float reflK = clamp(fresnel * u_fres.y, 0.0, 1.0) * (1.0 - smoothstep(0.0, 3.0 * u_dpr, within));
+  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 3.0 * u_dpr, within));
   if (within < 3.0 * u_dpr) {
     // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
     float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
     vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;
-    float sky = pow(max(facing, 0.0), 1.5) + u_fres.w * pow(max(-facing, 0.0), 1.5);
+    float sky = pow(max(facing, 0.0), 1.5) + mix(u_fres.w, u_fresClear.y, clearV) * pow(max(-facing, 0.0), 1.5);
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);
   }

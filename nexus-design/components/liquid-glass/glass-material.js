@@ -18,7 +18,7 @@ export const GLASS = {
   // sharpRim: clear glass keeps sharpRim * rimness of the unblurred backdrop at the rim. Regular keeps
   // less and only near the silhouette (regularRim), so the frosted face is not cut by a sharp duplicate
   // (Codex audit round 3: "edge reads as a cutout with a sharp duplicate").
-  frost: { regularSigmaPerSize: 0.12, regularSigmaMin: 8.0, regularSigmaMax: 10, clearSigma: 0.6, sharpMiddle: 0.0, sharpRim: 0.6,
+  frost: { regularSigmaPerSize: 0.12, regularSigmaMin: 8.0, regularSigmaMax: 10, clearSigma: 0.25, sharpMiddle: 0.0, sharpRim: 0.6,
     regularRim: { amount: 0.35, from: 0.15, to: 0.8 } },
   // size response (preset, from the Codex round-3 audit; Apple: larger surfaces respond differently,
   // values are ours): k = smoothstep(from, to, shorter side in CSS px)
@@ -36,13 +36,16 @@ export const GLASS = {
     // sdegenaar/liquid_glass_widgets docs/assets/ios27_parity_dark.webp): glass over #000 -> luma 0.12-0.17,
     // over #1C1C1E (0.11) -> #363538 (0.21)  =>  lift 0.157, gain 0.55, curve 0. Saturation 0.6 is a preset:
     // native dark glass reads neutral grey; Glass HQ's 1.2 turned dark water into a bright blue slab.
-    dark: { lift: 40 / 255, gain: 0.55, curve: 0.0, saturation: 0.6 },
+    // refit 2026-12-05 on the same capture: tab bar over #000 -> 31, capsule over #1C1C1E -> 58  =>
+    // lift 0.125, gain 0.97 (an additive lift, no contrast compression)
+    dark: { lift: 0.125, gain: 0.97, curve: 0.0, saturation: 0.6 },
   },
   lighting: {
     // shade 0.045: measured ~5% darker band just inside the lit (top) edge of Apple's capsule
     // hairline: outer 1 px outline, full on the flanks, 0.35 at top/bottom. Measured on the same native
     // captures: flank -18 % (light, over white), -32 % (dark, over #1C1C1E)
-    light: { gleam: 0.55, sheen: 0.22, shade: 0.045, hairline: 0.18 },
+    // shade 0 in light: the cleaner parity capture shows no darker band under the lit edge (body 254)
+    light: { gleam: 0.55, sheen: 0.22, shade: 0.0, hairline: 0.18 },
     dark: { gleam: 0.32, sheen: 0.12, shade: 0.03, hairline: 0.30 },
     // sheen carried 4 CSS px inside the edge; the edge facing away from the light gets 0.25 of it
     sheenBand: 4, sheenExit: 0.25,
@@ -63,14 +66,20 @@ export const GLASS = {
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
     ior: 1.5, tau: 1.2, gap: 0.5, power: 3, minSlope: 0.12,
-    size: { from: 44, to: 160, bezel: [16, 24], sigma: [6, 10] },
+    // frost: native iOS 27 tab bar shows the list text behind it with ~1.4 pt of blur (stroke contrast
+    // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
+    // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is
+    // straight inside and only bulges within ~4 pt of the ends)
+    size: { from: 44, to: 160, bezelShare: 0.125, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
     // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
     // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
     rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
     lift: { band: 0.5, tau: 0.9 },    // pressed: a wider dome (0.5 S) with a gentler slope
     // f0 = 0: a UI has no lit environment to reflect at normal incidence; with the physical 0.04 the whole
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
-    fresnel: { f0: 0.0, env: 1.45, sky: 1.0, glow: 0.7 },
+    // rim light weight: regular capsule +41 over its body, clear slider thumb +29 (native captures)
+    // clear glass lights both rims almost equally (thumb top 75, bottom 76)
+    fresnel: { f0: 0.0, env: 2.4, envClear: 2.1, sky: 1.0, glow: 0.7, glowClear: 1.0 },
     dispersion: 0.03,
   },
   lab: [
@@ -152,5 +161,6 @@ export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3, tauLif
 export function sizeTunedV3(M, S) {
   const z = (M.optics || GLASS.optics).size;
   const k = ss(z.from, z.to, S);
-  return { bezel: z.bezel[0] + (z.bezel[1] - z.bezel[0]) * k, sigma: z.sigma[0] + (z.sigma[1] - z.sigma[0]) * k };
+  const bezel = z.bezel ? z.bezel[0] + (z.bezel[1] - z.bezel[0]) * k : Math.min(Math.max(z.bezelShare * S, z.bezelMin), z.bezelMax);
+  return { bezel, sigma: z.sigma[0] + (z.sigma[1] - z.sigma[0]) * k };
 }

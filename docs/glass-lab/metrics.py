@@ -16,6 +16,27 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 APPLE = {"card": 28, "interior": 58, "top": 99, "bottom": 85, "flank_out": 19, "tab_cv": 0.15}
+# Column profiles through the element centre (luma), sampled on the same native capture (dark) and its
+# light twin (ios27_parity_light.webp). outer_* = just outside the silhouette, top/bottom = brightest of the
+# 3 pt inside the rim, body = median at 20-30 % of the height (above the slider track).
+REF = {
+    "native": {
+        "search": {"outer_top": 26, "top": 99, "body": 58, "bottom": 84, "outer_bottom": 25},
+        "pill": {"outer_top": 21, "top": 75, "body": 46, "bottom": 76, "outer_bottom": 17},
+    },
+    "native-light": {
+        "search": {"outer_top": 238, "top": 254, "body": 254, "bottom": 254, "outer_bottom": 240},
+        "pill": {"outer_top": 231, "top": 251, "body": 238, "bottom": 254, "outer_bottom": 220},
+    },
+}
+
+
+def column_profile(Y, rect, dpr):
+    x, y, w, h = [v * dpr for v in rect]
+    cx = int(x + w * 0.5); t, b = int(round(y)), int(round(y + h)); r3 = 3 * dpr
+    body = float(np.median(Y[int(y + h * 0.2):int(y + h * 0.3), int(x + w * 0.4):int(x + w * 0.6)]))
+    return {"outer_top": float(Y[t - r3:t - 1, cx].min()), "top": float(Y[t + 1:t + r3, cx].max()), "body": body,
+            "bottom": float(Y[b - r3:b - 1, cx].max()), "outer_bottom": float(Y[b + 1:b + r3, cx].min())}
 
 
 def luma(img):
@@ -93,8 +114,20 @@ def main():
                 for el in ("search", "panel"):
                     rim, mid = rim_vs_middle(Y, meta[k]["rects"][el], dpr)
                     r[f"{scene}_{el}_rim_vs_mid"] = [round(rim, 1), round(mid, 1)]
+        errs = []
+        for scene, els in REF.items():
+            k = f"{scene}-{eng}"
+            if k not in meta:
+                continue
+            Y = luma(Image.open(run / f"{k}.png")); dpr = meta[k]["dpr"]
+            for el, ref in els.items():
+                prof = column_profile(Y, meta[k]["rects"][el], dpr)
+                r[f"{scene}:{el}"] = {kk: round(v) for kk, v in prof.items()}
+                errs += [abs(prof[kk] - ref[kk]) for kk in ref]
+        if errs:
+            r["profile_err"] = round(float(np.mean(errs)), 1)
         report[eng] = r
-    report["apple_reference"] = APPLE
+    report["apple_reference"] = {"capsule": APPLE, "profiles": REF}
     print(json.dumps(report, indent=1))
     if "--compose" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--compose") + 1]); out.mkdir(parents=True, exist_ok=True)
