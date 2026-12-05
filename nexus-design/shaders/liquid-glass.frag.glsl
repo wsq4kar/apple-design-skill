@@ -295,9 +295,9 @@ void main() {
   }
 
   vec4 F = mix(u_faceL, u_faceD, tone);
-  // clear glass: 15 % towards grey 0.565 (native iOS 27 slider thumbs: card #1C1C1E -> +18, white -> -16)
-  // the grey builds up with thickness (Beer-Lambert): the thin rim of clear glass stays untinted
-  vec3 clearFace = mix(seen, vec3(0.565), 0.154 * thick);
+  // clear glass: a faint screen lift (native iOS 27 slider thumb: card #1C1C1E 28 -> 46, white stays white,
+  // the blue track inside stays (14, 152, 251)); it builds up with thickness, the thin rim stays untinted
+  vec3 clearFace = seen + (1.0 - seen) * (0.08 * thick);
   seen = mix(seen, mix(face(seen, F), clearFace, clearV), mix(u_opt2.w, 1.0, thick));
   seen *= mix(1.0, clamp(f.range, 0.0, 1.0), tone * (1.0 - clearV));   // dark face: keep the white label legible
   if (u_tint.a > 0.0) {
@@ -307,10 +307,13 @@ void main() {
 
   // ---- light (optics v3) ------------------------------------------------------------------------
   float facing = dot(f.n, u_light);
-  // faint inner shade under the lit edge and on the flanks (measured ~5 % on Apple's capsule)
-  float bump = smoothstep(0.0, 7.0 * u_dpr, within) * (1.0 - smoothstep(7.0 * u_dpr, 18.0 * u_dpr, within));
-  float flankBand = 1.0 - smoothstep(5.0 * u_dpr, 17.0 * u_dpr, within);
-  seen *= 1.0 - clamp(L.z * (max(facing, 0.0) * bump + (1.0 - abs(facing)) * flankBand), 0.0, 1.0);
+  // the outline sits ON the silhouette: it darkens whatever lies under the outermost pixel (native thumb:
+  // track -35 %, body -18 % in dark), strongest on the side arcs, before the rim light is added
+  float inBand = 1.0 - smoothstep(0.0, 1.0 * u_dpr, within);
+  seen *= 1.0 - clamp(L.w * 1.2 * mix(0.25, 1.0, 1.0 - abs(facing)) * inBand, 0.0, 1.0);
+  // inner shade along the side arcs only (native thumb: blue track -13 % over ~5 pt in dark)
+  float flankBand = 1.0 - smoothstep(2.0 * u_dpr, 8.0 * u_dpr, within);
+  seen *= 1.0 - clamp(L.z * (1.0 - abs(facing)) * flankBand, 0.0, 1.0);
   // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);

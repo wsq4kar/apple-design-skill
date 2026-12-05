@@ -44,9 +44,10 @@ export const GLASS = {
     // shade 0.045: measured ~5% darker band just inside the lit (top) edge of Apple's capsule
     // hairline: outer 1 px outline, full on the flanks, 0.35 at top/bottom. Measured on the same native
     // captures: flank -18 % (light, over white), -32 % (dark, over #1C1C1E)
-    // shade 0 in light: the cleaner parity capture shows no darker band under the lit edge (body 254)
-    light: { gleam: 0.55, sheen: 0.22, shade: 0.0, hairline: 0.18 },
-    dark: { gleam: 0.32, sheen: 0.12, shade: 0.03, hairline: 0.30 },
+    // shade: inner band along the side arcs (native thumb: track -13 % dark / -3 % light over ~5 pt);
+    // the top band of the old v2 measurement is not in the cleaner parity capture
+    light: { gleam: 0.55, sheen: 0.22, shade: 0.03, hairline: 0.18 },
+    dark: { gleam: 0.32, sheen: 0.12, shade: 0.12, hairline: 0.30 },
     // sheen carried 4 CSS px inside the edge; the edge facing away from the light gets 0.25 of it
     sheenBand: 4, sheenExit: 0.25,
   },
