@@ -29,6 +29,8 @@ contrast, a slop scan, and a 0–100 Visual Quality Score that fails below 90.
 
 ## Liquid Glass, built like optics
 
+[Open the interactive Liquid Glass lab](https://wsq4kar.github.io/apple-design-skill/nexus-design/examples/glass-bench/lab.html?engine=v3&scene=mix) to compare WebGL2 optics v3 with the v2 baseline, switch between light and dark scenes, and adjust the glass parameters.
+
 Most "glassmorphism" is a blur plus a white border. This engine models the material instead: the backdrop
 is **bent** at the rim, **frosted** in the middle, lit by a thin specular edge that follows the light, and
 toned on luminance, not painted over. One optical model is shared by every backend.
