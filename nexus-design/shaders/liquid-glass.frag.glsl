@@ -28,6 +28,10 @@ uniform int   u_count;
 uniform vec4  u_shape[MAX_SHAPES];  // center.xy, half size.xy (device px)
 uniform vec4  u_shapeB[MAX_SHAPES]; // corner radius (device px), variant (0 regular / 1 clear), lift 0..1, merge radius
 uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), unused
+uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap (share of bezel), profile power
+uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, unused
+uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
+uniform vec4  u_fres;               // Schlick F0, environment weight, lit-sky weight, far-rim glow
 uniform vec4  u_shapeC[MAX_SHAPES]; // tone (0 light face .. 1 dark face), rim band (device px), frost sigma (CSS px), rest shadow sigma (device px)
 uniform float u_bezel;              // rim band at rest (device px), capped by the corner radius
 uniform float u_pull;               // rim pull as a share of the corner radius
@@ -101,12 +105,19 @@ float shapeDistance(vec2 rel, vec2 h, float rIn, out vec2 normal) {
   }
   if (max(q.x, q.y) > 0.0) {
     normal = (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0)) * side;
-  } else {
-    // lean towards every nearly-as-close edge so the bend turns smoothly (no diagonal seam)
-    vec2 w = exp((q - max(q.x, q.y)) / max(u_bezel * 0.35, 1.0));
-    normal = normalize(w * side);
+    return edge;
   }
-  return edge;
+  // inside the straight part: the box distance creases along the diagonals, and a crease in the
+  // distance becomes a visible fold in the refraction. Round it with a polynomial smooth-min whose
+  // width grows from 0 at the silhouette (exact there) to the bezel width deeper inside.
+  float u = r - q.x, v = r - q.y;                       // distance to the two nearest edges (>= r - 0)
+  float m = min(u, v);
+  float k = max(u_bezel, 1.0) * smoothstep(0.0, max(u_bezel, 1.0), m);
+  float hk = k > 1e-3 ? max(k - abs(u - v), 0.0) / k : 0.0;
+  float within = m - hk * hk * k * 0.25;
+  float wx = k > 1e-3 ? clamp(0.5 + 0.5 * (v - u) / k, 0.0, 1.0) : (u < v ? 1.0 : 0.0);
+  normal = normalize(vec2(wx, 1.0 - wx) * side);
+  return -within;
 }
 
 struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; };
@@ -159,6 +170,19 @@ vec3 face(vec3 c, vec4 F) {
   vec3 toned = c + F.x + l * (F.y - F.z * l) - l;
   float tl = dot(toned, LUMA);
   return clamp(vec3(tl) + (toned - vec3(tl)) * F.w, 0.0, 1.0);
+}
+
+// ---- optics v3: Snell through a convex bezel h(x) = 1 - (1 - x)^pw floating gap * B above content -----
+// returns inward displacement / bezel width (same function as glass-material.js bezelShift)
+float bezelShift(float x, float tau, float gap, float pw, float ior) {
+  if (x >= 1.0) return 0.0;
+  float g = tau * pw * pow(1.0 - x, pw - 1.0);
+  float nz = inversesqrt(1.0 + g * g), nxy = g * nz;
+  float eta = 1.0 / ior;
+  float k = 1.0 - eta * eta * (1.0 - nz * nz);
+  float fr = eta * nz - sqrt(max(k, 0.0));
+  float rxy = fr * nxy, rz = -eta + fr * nz;
+  return (gap + tau * (1.0 - pow(1.0 - x, pw))) * (-rxy / max(-rz, 1e-3));
 }
 
 // thin specular rims on a 1.2 px bevel, sheen inside the lit and opposite edges, faint flank shade
@@ -218,51 +242,32 @@ void main() {
     return;
   }
 
-  // ---- refraction --------------------------------------------------------------------------------
+  // ---- refraction (optics v3) ------------------------------------------------------------------
   float within = max(-f.d, 0.0);
   float radius = max(min(f.r, minHalf), 1.0);
-  float band = clamp(f.opt.y, 1.0, radius);
-  float tb = clamp(within / band, 0.0, 1.0);
-  // amplitude capped so the sampling coordinate within + pull stays monotonic (no folded strokes):
-  // max slope of A (1 - t)^f is A f / band  ->  A <= 0.85 band / f
-  float ampBody = min(radius * u_pull, 0.85 * band / u_falloff);
-  float pullBody = ampBody * pow(1.0 - tb, u_falloff);
-  // lifted lens: quarter-circle look with a finite-slope profile (1 - t)^2 over 0.18 S, same cap
-  float lensBand = max(0.18 * S, 1.0);
-  float tl = clamp(within / lensBand, 0.0, 1.0);
-  float lensCurve = (1.0 - tl) * (1.0 - tl);
-  float pullLens = min(0.155 * S, 0.9 * lensBand / 2.0) * lensCurve;
-  float pull = min(mix(pullBody, pullLens, lift), 0.45 * S);
-  vec2 shift = -f.n * pull;
-  float magnify = 1.0 + 0.05 * lift;
-  vec2 at = f.c + (p - f.c) / magnify + shift;
-
   float clearV = clamp(f.variant, 0.0, 1.0);
-  float peak = max(mix(ampBody, min(0.155 * S, 0.45 * lensBand), lift), 1e-3);
-  float rimness = clamp(pull / peak, 0.0, 1.0);
-  // per-channel separation, capped at 0.5 CSS px and faded in continuously (no sampling threshold)
-  // lens fringe on press kept faint (0.0015 S, <= 0.2 CSS px): a pressed control must not read as a magnifier
-  float split = min(clearV * u_dispersion * pullBody * (1.0 - tb), 0.5 * u_dpr) + min(0.0015 * S * lensCurve * lift, 0.2 * u_dpr);
-  float sigmaReg = f.opt.z;
-  float lodReg = min(u_frostLod.x, max(0.0, log2(sigmaReg * u_texelsPerCss / 0.4)));
-  // a lifted (pressed) lens is clear inside: frost fades out, the sharp share goes to 1
-  float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - lift);
-  float shareClear = clamp(u_sharp.x + u_sharp.y * rimness, 0.0, 1.0);
-  float shareReg = clamp(u_sharp.x + u_sharpReg.x * smoothstep(u_sharpReg.y, u_sharpReg.z, rimness), 0.0, 1.0);
-  float share = mix(mix(shareReg, shareClear, clearV), 1.0, lift);
+  // pressed: the bezel widens into a dome over the whole control (lens), the glass gets thinner
+  float B = mix(clamp(f.opt.y, 1.0, radius), max(u_opt2.y * S, 1.0), lift);
+  float tau = mix(u_opt.y, u_opt2.z, lift);
+  float pw = u_opt.w;
+  float x = clamp(within / B, 0.0, 1.0);
+  float g = tau * pw * pow(1.0 - x, pw - 1.0);
+  vec3 N = normalize(vec3(f.n * g, 1.0));                       // surface normal (screen xy, z to viewer)
+  float D = B * bezelShift(x, tau, u_opt.z, pw, u_opt.x) * mix(u_scale.x, u_scale.y, lift);
+  float magnify = 1.0 + 0.03 * lift;
+  vec2 at = f.c + (p - f.c) / magnify - f.n * D;
 
-  vec3 frost, sharp;
-  frost = frostAt(at, lod);
-  sharp = sharpAt(at);
-  if (split > 0.01) {
+  // one image, continuously varying frost: sharper at the silhouette, sigma in the flat middle
+  float sigma = f.opt.z * mix(u_opt2.x, 1.0, smoothstep(0.0, 0.8, x));
+  float lodReg = sigma <= 0.05 ? 0.0 : clamp(log2(sigma * u_texelsPerCss / 0.4), 0.0, u_frostLod.x + 0.6);
+  float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift);
+  vec3 seen = frostAt(at, lod);
+  // dispersion only where light really splits: clear glass and the pressed lens, <= 0.5 CSS px
+  float split = min(u_dispersion * D * max(clearV, lift), 0.5 * u_dpr);
+  if (split > 0.05 * u_dpr) {
     vec2 sp = f.n * split;
-    float k = smoothstep(0.0, 0.3 * u_dpr, split);
-    vec3 frostS = vec3(frostAt(at - sp, lod).r, frost.g, frostAt(at + sp, lod).b);
-    vec3 sharpS = vec3(sharpAt(at - sp).r, sharp.g, sharpAt(at + sp).b);
-    frost = mix(frost, frostS, k);
-    sharp = mix(sharp, sharpS, k);
+    seen = vec3(frostAt(at - sp, lod).r, seen.g, frostAt(at + sp, lod).b);
   }
-  vec3 seen = mix(frost, sharp, share);
 
   // adaptive dim for clear glass over bright content (HIG: dark dimming layer up to 35%)
   float lodFoot = max(0.0, log2(S * (u_texelsPerCss / u_dpr) * 0.5));   // footprint of the shape
@@ -286,22 +291,22 @@ void main() {
     seen = mix(seen, clamp(u_tint.rgb * (0.75 + 0.5 * l), 0.0, 1.0), u_tint.a);
   }
 
-  // ---- reflection of real colour at the rim (luminance gated) ------------------------------------
-  float rimBand = 1.0 - smoothstep(0.0, 2.0 * u_dpr, within);
-  float reflectK = mix(u_reflect.x, u_reflect.y, tone);
-  if (reflectK > 0.0 && rimBand > 0.0) {
-    // what lies just outside the silhouette, gathered over a 6-18 px band
-    vec3 refl = (frostAt(p + f.n * 6.0 * u_dpr, 1.0) + frostAt(p + f.n * 12.0 * u_dpr, 1.5) + frostAt(p + f.n * 18.0 * u_dpr, 1.5)) / 3.0;
-    float lr = dot(refl, LUMA), lt = dot(seen, LUMA);
-    float w = smoothstep(0.2, 0.85, lr) * (1.0 - smoothstep(0.35, 0.85, lt));
-    seen = mix(seen, max(seen, refl), clamp(reflectK * w * rimBand, 0.0, 1.0));
-  }
-
+  // ---- light (optics v3) ------------------------------------------------------------------------
+  float facing = dot(f.n, u_light);
+  // faint inner shade under the lit edge and on the flanks (measured ~5 % on Apple's capsule)
+  float bump = smoothstep(0.0, 7.0 * u_dpr, within) * (1.0 - smoothstep(7.0 * u_dpr, 18.0 * u_dpr, within));
+  float flankBand = 1.0 - smoothstep(5.0 * u_dpr, 17.0 * u_dpr, within);
+  seen *= 1.0 - clamp(L.z * (max(facing, 0.0) * bump + (1.0 - abs(facing)) * flankBand), 0.0, 1.0);
+  // Fresnel (Schlick): grazing rim reflects what lies just outside the silhouette, lit from u_light;
+  // the rim facing away from the light carries a weaker glow (light leaving the far edge)
+  float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
+  vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (0.6 * B + 3.0 * u_dpr)), 2.5).rgb;
+  float sky = pow(max(facing, 0.0), 1.5) + u_fres.w * pow(max(-facing, 0.0), 1.5);
+  vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
+  seen = mix(seen, envLit, clamp(fresnel * u_fres.y, 0.0, 1.0));
   // interactive: light gathers under a pressed finger
   float pd = length(p - u_pointer) / (60.0 * u_dpr);
   seen += (1.0 - seen) * lift * 0.10 * exp(-pd * pd);
-
-  seen = finish(seen, f.n, within, L);
 
   if (u_contrast > 0.5) {
     float e = 1.0 - smoothstep(0.75 * u_dpr, 1.5 * u_dpr, within);

@@ -53,6 +53,32 @@ export const GLASS = {
   shadowRest: { y: 1, sigma: 3, alpha: 0.10 }, // contact shadow at rest (CSS px); grows with lift
   lightAxis: [0, -1],           // light from straight above (screen y down); specular follows pointer when interactive
   press: { duration: 0.35, bounce: 0.12 },
+  // optics v3 (WebGL2 reference). A convex bezel h(x) = 1 - (1 - x)^power of width `bezel` and
+  // height tau * bezel floats `gap * bezel` above the content; the view ray refracts through the bezel
+  // (Snell, ior) and travels down the air gap + local glass height to the content plane. Amplitude is scaled once per material so the content map never folds.
+  // Frost varies continuously: rimFrost * sigma at the silhouette -> sigma in the flat middle (one sample
+  // set, no sharp/blurred double image). Light: Fresnel (Schlick) reflection of the content just outside
+  // the edge lit from the light axis, a weaker glow at the far rim. (A Blinn-Phong point light was
+  // tried and rejected: its highlight lands mid-bezel as a thin line inside the glass, not on the rim.)
+  // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
+  optics: {
+    ior: 1.5, tau: 1.2, gap: 0.5, power: 3, minSlope: 0.12,
+    size: { from: 44, to: 160, bezel: [13, 22], sigma: [6, 10] },
+    rimFrost: 0.3,
+    lift: { band: 0.5, tau: 0.45 },
+    fresnel: { f0: 0.04, env: 1.0, sky: 1.0, glow: 0.6 },
+    dispersion: 0.05,
+  },
+  lab: [
+    { label: 'IOR', path: ['optics', 'ior'], min: 1.0, max: 2.0, step: 0.01 },
+    { label: 'thickness', path: ['optics', 'tau'], min: 0, max: 1.5, step: 0.01 },
+    { label: 'rim frost', path: ['optics', 'rimFrost'], min: 0, max: 1, step: 0.01 },
+    { label: 'fresnel env', path: ['optics', 'fresnel', 'env'], min: 0, max: 1.5, step: 0.01 },
+    { label: 'sky', path: ['optics', 'fresnel', 'sky'], min: 0, max: 1, step: 0.01 },
+    { label: 'far glow', path: ['optics', 'fresnel', 'glow'], min: 0, max: 1, step: 0.01 },
+    { label: 'air gap', path: ['optics', 'gap'], min: 0, max: 1.5, step: 0.01 },
+    { label: 'profile pow', path: ['optics', 'power'], min: 1.5, max: 5, step: 0.1 },
+  ],
   solid: { light: [0.965, 0.965, 0.972], dark: [0.118, 0.118, 0.125] },
 };
 
@@ -85,4 +111,32 @@ export function sigmaToLod(sigmaCss, texelsPerCssPx) {
   if (sigmaCss <= 0.05) return 0;
   // a box-filtered mip level L averages 2^L texels, which matches a Gaussian of sigma ~ 0.4 * 2^L
   return Math.max(0, Math.log2((sigmaCss * texelsPerCssPx) / 0.4));
+}
+
+// ---- optics v3 helpers (mirrored by shaders/liquid-glass.frag.glsl) ------------------------------
+/** Unscaled inward displacement / bezel at x = within / bezel (Snell through a 1-(1-x)^power bezel). */
+export function bezelShift(x, tau, ior, gap = 0, power = 3) {
+  if (x >= 1) return 0;
+  const g = tau * power * Math.pow(1 - x, power - 1);                  // surface slope dz/dd
+  const nz = 1 / Math.sqrt(1 + g * g), nxy = g * nz;                   // normal (outward xy, up z)
+  const eta = 1 / ior;
+  const k = 1 - eta * eta * (1 - nz * nz);
+  if (k < 0) return 0;
+  const f = eta * nz - Math.sqrt(k);                                   // R = eta*V + f*N, V = (0,0,-1)
+  const rxy = f * nxy, rz = -eta + f * nz;                             // rxy < 0: inward
+  return (gap + tau * (1 - Math.pow(1 - x, power))) * (-rxy / Math.max(-rz, 1e-3));
+}
+
+/** Amplitude scale that keeps the content map monotonic: d(within + shift)/d within >= minSlope. */
+export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3) {
+  let worst = 0; const N = 400;
+  for (let i = 1; i < N; i++) { const x0 = (i - 1) / N, x1 = i / N; worst = Math.max(worst, -(bezelShift(x1, tau, ior, gap, power) - bezelShift(x0, tau, ior, gap, power)) * N); }
+  return worst > 1 - minSlope ? (1 - minSlope) / worst : 1;
+}
+
+/** Size response for optics v3 (CSS px): bezel width and middle frost sigma. */
+export function sizeTunedV3(M, S) {
+  const z = M.optics.size;
+  const k = ss(z.from, z.to, S);
+  return { bezel: z.bezel[0] + (z.bezel[1] - z.bezel[0]) * k, sigma: z.sigma[0] + (z.sigma[1] - z.sigma[0]) * k };
 }
