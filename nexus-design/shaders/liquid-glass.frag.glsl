@@ -270,8 +270,10 @@ void main() {
   float lodReg = sigma <= 0.05 ? 0.0 : clamp(log2(sigma * u_texelsPerCss / 0.4), 0.0, u_frostLod.x + 0.6);
   float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift);
   vec3 seen = frostAt(at, lod);
-  // dispersion only on clear glass, <= 0.5 CSS px (on the pressed dome it fringed every line: rejected)
-  float split = min(u_dispersion * D * clearV, 0.5 * u_dpr);
+  // dispersion: clear glass, and the outer 3 px of a lifted lens (native tab selection shows a rainbow
+  // rim; across the whole dome it fringed every line and was rejected), <= 0.75 CSS px
+  float rimF = 1.0 - smoothstep(0.0, 3.0 * u_dpr, within);
+  float split = min(u_dispersion * D * clearV + 0.12 * D * lift * rimF, 0.75 * u_dpr);
   if (split > 0.05 * u_dpr) {
     vec2 sp = f.n * split;
     seen = vec3(frostAt(at - sp, lod).r, seen.g, frostAt(at + sp, lod).b);

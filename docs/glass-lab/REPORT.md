@@ -1,4 +1,4 @@
-# Liquid Glass optics v3 (WebGL2) — lab report, 2026-12-05
+# Liquid Glass optics v3 (WebGL2) — lab report, 2026-12-05 (calibrated on a native iOS 27 twin)
 
 Scope: the WebGL2 engine only (`nexus-design/shaders/liquid-glass.frag.glsl`,
 `components/liquid-glass/{nexus-glass.js,glass-material.js}`). DOM, Unity HLSL and Android AGSL still run
@@ -57,7 +57,7 @@ Native profile, Regular capsule over #1C1C1E (luma 0-255):
 Local contrast of fine content in the middle of the Search capsule (lines / text): v2 0.7 / 0.8,
 v3 1.3 / 1.3 — less over-blurred. Large panels unchanged (0.3 / 0.4).
 
-Frame cost (SwiftShader CPU, `perf.json`): v3 = 1.06 x v2. Texture lookups per regular-glass pixel went
+Frame cost (SwiftShader CPU, `perf.json`): v3 = 1.05 x v2. Texture lookups per regular-glass pixel went
 from 13 to 7 (Fresnel lookup only on the outer 3 px, clear-glass dimming only on clear glass); the extra
 cost is arithmetic (Snell). Not measured on a GPU or on Quest 3.
 
@@ -67,9 +67,52 @@ Independent review (Codex, before the last round of fixes): WebGL optics v2 6.3/
 defects (fold guard, branch seam, hidden lens in the lab, wide rim halo, v2 materials crashing) are fixed
 in commit 8aec988; it has not re-scored since.
 
+
+## Round 2: calibration on a native iOS 27 twin scene
+
+`lab.html?scene=native` rebuilds the SwiftUI column of the native capture (same pt geometry): a Regular
+capsule button, two slider thumbs over a 7 pt track, a tab bar over list text with a selection lens, in dark
+and light. `metrics.py` compares 20 column-profile numbers (outline above, top rim, body, bottom rim, outline
+below for the capsule and the thumb, both appearances) with values sampled from the capture.
+
+What the capture showed, and what changed (all values are presets fitted to it, not Apple parameters):
+
+| Native observation | Change |
+|---|---|
+| list text behind the tab bar stays readable (stroke analysis: ~1.4 pt blur) | regular frost 2-3.5 px (was 6-10) |
+| slider track straight inside a 36 pt thumb, bulging ~30 % only within ~3 pt of its ends | bezel = 0.16 x shorter side, profile power 4, gap 1.5 (bulge +28 %) |
+| tab bar over #000 = 31, capsule over #1C1C1E = 58 | dark face: lift 0.125, gain 0.97 |
+| clear thumb: card 28 -> 46, white stays white, blue track stays saturated | clear glass = screen lift 0.08, built up with thickness |
+| outline on the silhouette darkens content under it (track -35 % dark) | outline also applied to the outermost inside pixel, side-weighted |
+| clear thumbs light both rims equally (75 / 76); capsule bottom weaker (84 vs 99) | per-variant rim light and far-rim glow; narrow (cos^3) lobes, 2 px band |
+| a selection lens sits on top of the tab bar, rainbow only on its rim | lifted shapes win the union; dispersion on the lifted rim only |
+| no dimming on thumbs over a white card | clear dimming only for photo-like busy content |
+
+Result: profile error over the 20 numbers **v2 9.1 -> v3 3.7**. Dark capsule: native 26/99/58/84/25,
+v3 26/98/59/85/25. Dark thumb: native 21/75/46/76/17, v3 26/75/46/75/25. One cell is left unfitted on purpose:
+the light thumb's upper body is darker (238) than its lower half (254) in the capture, and no physical
+model here explains that asymmetry; v3 renders it 255.
+
+## Blind A/B test (Codex, images only, no file access)
+
+Four pairs per round (thumb and capsule, dark and light), native capture vs v3 at the same scale, random
+sides; the key stayed with the experimenter.
+
+| Round | Native identified | Reviewer's material match |
+|---|---|---|
+| 1 (first calibration) | 4 / 4, 80-99 % confident | 6.8 / 10 |
+| 2 | 4 / 4, 82-97 % | 7.4 / 10 |
+| 3 | 2 / 4 — both capsules: v3 taken for native | 7.0 / 10 |
+| 4 (final) | **0 / 4 — v3 taken for native in every pair**, 73-94 % confident | 7.3 / 10 |
+
+Scope of this claim: small controls (capsule button, slider thumb) at rest, on one native capture, still
+images. Not covered: motion and morphing, large panels and sheets over photos, light-mode content under a
+regular bar, real devices. The native crops are not committed (Apple screenshots stay out of this repo);
+`native_side_by_side.py` rebuilds the comparison from the public capture.
+
 ## Still open
 
-- Dark body 61.6 vs 58 and the outer flank outline 27 vs 19 (outline code is still v2).
+- The light thumb's asymmetric body tint (see round 2); the thumbs' own contact shadow (a control property).
 - Rim-light variation along a long edge is content-driven, but the lab's native scene has no content under
   the tab bar's rim, so the CV metric (0.015 vs 0.15) is not comparable there.
 - Light mode: Regular glass is still milky over text by design of the light face; no native light-mode
