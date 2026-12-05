@@ -1,5 +1,7 @@
 <h1 align="center">Apple Design Skill</h1>
 
+<h3 align="center">Stop generating AI slop.<br>Start building Apple-quality interfaces.</h3>
+
 <p align="center">
   An Agent Skill that makes Claude Code and Codex design like Apple —<br>
   HIG-grounded rules, a real Liquid Glass engine, and a gate that rejects AI slop.
