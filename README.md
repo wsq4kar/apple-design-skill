@@ -130,7 +130,8 @@ refraction at the edge. **Optics v3** (WebGL2) answers those with Snell refracti
 floating bezel, frost tied to glass thickness and a content-driven Fresnel rim. On a native iOS 27 capture
 20 profile numbers on a native iOS 27 twin scene went from an error of 9.1 to 3.7 luma levels. The
 presets were fitted to that same capture, and the render can still be told apart from native: a blind image
-review rated the material match about 7.3 / 10. Measurements, rejected ideas and BEFORE / AFTER
+review rated the material match 8-9 / 10: the reviewer still told them apart in side-by-side stills, with
+55-78 % confidence. Measurements, rejected ideas and BEFORE / AFTER
 renders: [`docs/glass-lab/REPORT.md`](docs/glass-lab/REPORT.md).
 
 <p align="center">

@@ -46,15 +46,15 @@ export const GLASS = {
     // captures: flank -18 % (light, over white), -32 % (dark, over #1C1C1E)
     // shade: inner band along the side arcs (native thumb: track -13 % dark / -3 % light over ~5 pt);
     // the top band of the old v2 measurement is not in the cleaner parity capture
-    light: { gleam: 0.55, sheen: 0.22, shade: 0.03, hairline: 0.18 },
-    dark: { gleam: 0.32, sheen: 0.12, shade: 0.12, hairline: 0.30 },
+    light: { gleam: 0.55, sheen: 0.22, shade: 0.03, hairline: 0.45 },
+    dark: { gleam: 0.32, sheen: 0.12, shade: 0.12, hairline: 0.32 },
     // sheen carried 4 CSS px inside the edge; the edge facing away from the light gets 0.25 of it
     sheenBand: 4, sheenExit: 0.25,
   },
   reflect: 0.55,
   reflectDark: 0.25,
   clearDim: 0.35,               // HIG Materials: dark dimming layer 35% under clear glass over bright media
-  shadowRest: { y: 1, sigma: 3, alpha: 0.10 }, // contact shadow at rest (CSS px); grows with lift
+  shadowRest: { y: 1, sigma: 3, alpha: 0.08 }, // contact shadow at rest (CSS px); grows with lift
   lightAxis: [0, -1],           // light from straight above (screen y down); specular follows pointer when interactive
   press: { duration: 0.35, bounce: 0.12 },
   // optics v3 (WebGL2 reference). A convex bezel h(x) = 1 - (1 - x)^power of width `bezel` and
@@ -66,12 +66,12 @@ export const GLASS = {
   // tried and rejected: its highlight lands mid-bezel as a thin line inside the glass, not on the rim.)
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
-    ior: 1.5, tau: 1.2, gap: 1.5, power: 4, minSlope: 0.05,
+    ior: 1.5, tau: 1.2, gap: 2.5, power: 4, minSlope: -0.45,   // < 0: a thin mirrored sliver at the very rim, as in Apple's private filter at high amounts (Kyant0 capture)
     // frost: native iOS 27 tab bar shows the list text behind it with ~1.4 pt of blur (stroke contrast
     // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
     // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is
     // straight inside and only bulges within ~4 pt of the ends)
-    size: { from: 44, to: 160, bezelShare: 0.16, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
+    size: { from: 44, to: 160, bezelShare: 0.17, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
     // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
     // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
     rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
@@ -80,7 +80,7 @@ export const GLASS = {
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
     // rim light weight: regular capsule +41 over its body, clear slider thumb +29 (native captures)
     // clear glass lights both rims almost equally (thumb top 75, bottom 76)
-    fresnel: { f0: 0.0, env: 1.9, envClear: 1.6, sky: 1.0, glow: 0.7, glowClear: 1.0 },
+    fresnel: { f0: 0.0, env: 1.15, envClear: 1.0, sky: 1.0, glow: 0.7, glowClear: 1.4 },
     dispersion: 0.03,
   },
   lab: [
