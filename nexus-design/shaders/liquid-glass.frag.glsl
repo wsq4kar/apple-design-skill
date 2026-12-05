@@ -234,7 +234,7 @@ void main() {
     float castD = fieldDistance(p - vec2(0.0, yoff));
     dark = alpha * (1.0 - gaussianEdge(castD / max(sigma, 1.0)));
     float flank = 1.0 - abs(dot(f.n, vec2(0.0, -1.0)));
-    float band = (1.0 - cover) * (1.0 - smoothstep(0.5 * u_dpr, 1.6 * u_dpr, f.d));
+    float band = (1.0 - cover) * (1.0 - smoothstep(0.2 * u_dpr, 1.0 * u_dpr, f.d));   // a fine 1 px line
     // outline strongest on the side arcs (native light capsule: flank -47, top -16)
     dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.25, 1.0, flank) * band);
   }
@@ -319,7 +319,7 @@ void main() {
   float facing = dot(f.n, u_light);
   // the outline sits ON the silhouette: it darkens whatever lies under the outermost pixel (native thumb:
   // track -35 %, body -18 % in dark), strongest on the side arcs, before the rim light is added
-  float inBand = 1.0 - smoothstep(0.0, 1.0 * u_dpr, within);
+  float inBand = 1.0 - smoothstep(0.0, 0.8 * u_dpr, within);
   seen *= 1.0 - clamp(L.w * 1.2 * mix(0.25, 1.0, 1.0 - abs(facing)) * inBand, 0.0, 1.0);
   // inner shade along the side arcs only (native thumb: blue track -13 % over ~5 pt in dark)
   float flankBand = 1.0 - smoothstep(2.0 * u_dpr, 8.0 * u_dpr, within);
@@ -328,13 +328,13 @@ void main() {
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
   // the reflection stays on the outer 2 px (measured: Apple's rim light is 1-2 pt wide)
-  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 2.0 * u_dpr, within));
-  if (within < 2.0 * u_dpr) {
+  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 1.3 * u_dpr, within));
+  if (within < 1.3 * u_dpr) {
     // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
     float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
     vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;
     // narrow lobes: the native glint fades around the rounded ends (blind test, pair 2)
-    float sky = pow(max(facing, 0.0), 3.0) + mix(u_fres.w, u_fresClear.y, clearV) * pow(max(-facing, 0.0), 3.0);
+    float sky = pow(max(facing, 0.0), 6.0) + mix(u_fres.w, u_fresClear.y, clearV) * pow(max(-facing, 0.0), 6.0);
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);
   }
