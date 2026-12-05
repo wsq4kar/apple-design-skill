@@ -66,7 +66,7 @@ export const GLASS = {
   // tried and rejected: its highlight lands mid-bezel as a thin line inside the glass, not on the rim.)
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
-    ior: 1.5, tau: 1.2, gap: 2.5, power: 4, minSlope: -0.25,   // < 0: a thin mirrored sliver at the very rim, as in Apple's private filter at high amounts (Kyant0 capture)
+    ior: 1.5, tau: 1.2, gap: 2.5, power: 4, minSlope: -0.45,   // < 0: a thin mirrored sliver at the very rim, as in Apple's private filter at high amounts (Kyant0 capture)
     // frost: native iOS 27 tab bar shows the list text behind it with ~1.4 pt of blur (stroke contrast
     // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
     // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is

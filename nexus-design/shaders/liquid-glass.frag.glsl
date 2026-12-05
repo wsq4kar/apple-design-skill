@@ -227,7 +227,7 @@ void main() {
   float dark = 0.0;
   if (cover < 1.0) {
     float fit = clamp(S / (84.0 * u_dpr), 0.25, 1.5);
-    float sigma = mix(f.opt.w * (0.5 + 0.5 * f.elev), 9.0 * fit * u_dpr * 1.6, lift);
+    float sigma = mix(f.opt.w * f.elev * f.elev, 9.0 * fit * u_dpr * 1.6, lift);   // a floating control casts a wider shadow
     float yoff = mix(u_shadowRest.x * f.elev, 6.0 * fit * u_dpr, lift);
     // elevation: a control that floats above its track (slider thumb) casts a deeper contact shadow
     float alpha = mix(u_shadowRest.z * f.elev, 0.14, lift);
