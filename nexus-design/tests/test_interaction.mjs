@@ -84,6 +84,25 @@ try {
     await page.keyboard.press('Escape');
     check('settings: Escape goes back to the root screen', await page.isVisible('#home'));
 
+    // HIG Materials: a toggle takes on Liquid Glass while it is activated, and only then
+    await page.goto(`${base}/examples/settings/index.html?view=appearance`);
+    await page.waitForSelector('html[data-ready="true"]', { state: 'attached' });
+    const sw = await page.locator('#auto').boundingBox();
+    const wasOn = await page.evaluate(() => document.getElementById('auto').checked);
+    await page.mouse.move(sw.x + 10, sw.y + sw.height / 2); await page.mouse.down(); await page.waitForTimeout(250);
+    const pressed = await page.evaluate(() => ({ on: document.getElementById('auto').classList.contains('nx-live-on'), shown: document.querySelector('.nx-live-glass')?.style.opacity }));
+    check('settings: pressed switch shows the glass lens', pressed.on && pressed.shown === '1', JSON.stringify(pressed));
+    await page.mouse.move(sw.x + (wasOn ? 4 : sw.width - 4), sw.y + sw.height / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(900);
+    const done = await page.evaluate(() => ({ checked: document.getElementById('auto').checked, on: document.getElementById('auto').classList.contains('nx-live-on'), shown: document.querySelector('.nx-live-glass')?.style.opacity }));
+    check('settings: dragging the lens across toggles once, then the plain thumb returns', done.checked === !wasOn && !done.on && done.shown === '0', JSON.stringify(done));
+    await page.click('#reset');
+    const btn = await page.locator('#confirm').boundingBox();
+    await page.mouse.move(btn.x + btn.width / 2, btn.y + btn.height / 2); await page.mouse.down(); await page.waitForTimeout(200);
+    const grown = await page.evaluate(() => getComputedStyle(document.getElementById('confirm')).scale);
+    await page.mouse.move(4, 4); await page.mouse.up();
+    check('settings: alert button grows under the finger', grown !== 'none' && parseFloat(grown) > 1.01, grown);
+    await page.keyboard.press('Escape');
+
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(300);
     const lastRow = await page.evaluate(() => { const rows = [...document.querySelectorAll('#groups .nx-row')]; return { rowBottom: rows.at(-1).getBoundingClientRect().bottom, searchTop: document.querySelector('.dock .nx-search').getBoundingClientRect().top }; });

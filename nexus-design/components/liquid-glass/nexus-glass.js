@@ -35,6 +35,7 @@ const DEFAULTS = {
   tint: [1, 1, 1, 0],    // optional prominence tint (straight rgba)
   followPointer: true,   // specular light axis follows the pointer over interactive glass
   morph: true,           // interactive glass grows under a press and stretches towards a dragging finger
+  overlay: false,        // transparent canvas: draw only the glass (and its shadow) over live page content
   // legacy knobs kept for callers of v1 (ignored by optics v2)
   tintLight: null, tintDark: null,
 };
@@ -201,7 +202,7 @@ export class GlassScene {
   }
 
   _init() {
-    const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    const gl = this.canvas.getContext('webgl2', { alpha: !!this.opts.overlay, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl) return false;
     this.gl = gl;
     const sh = (type, src) => {
@@ -535,6 +536,7 @@ export class GlassScene {
     gl.uniform1f(U.u_dim, M.clearDim);
     gl.uniform4f(U.u_shadowRest, M.shadowRest.y * dpr, M.shadowRest.sigma * dpr, M.shadowRest.alpha, 0);
     gl.uniform1f(U.u_reduceTransparency, rt ? 1 : 0);
+    gl.uniform1f(U.u_overlay, this.opts.overlay ? 1 : 0);
     gl.uniform3fv(U.u_solid, dark ? M.solid.dark : M.solid.light);
     gl.uniform1f(U.u_dark, dark ? 1 : 0);
     gl.uniform1f(U.u_contrast, this._mq.contrast.matches ? 1 : 0);

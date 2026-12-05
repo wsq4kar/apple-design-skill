@@ -54,6 +54,7 @@ uniform vec2  u_reflect;            // rim reflection strength (light face, dark
 uniform float u_dim;                // dimming under clear glass (HIG: 35% over bright media)
 uniform vec4  u_shadowRest;         // y, sigma, alpha, unused (device px)
 uniform float u_reduceTransparency;
+uniform float u_overlay;             // 1: transparent canvas over live DOM (only glass + its shadow are drawn)
 uniform vec3  u_solid;
 uniform float u_dark;
 uniform float u_contrast;
@@ -215,10 +216,16 @@ vec3 finish(vec3 seen, vec2 n, float within, vec4 L) {
   return seen;
 }
 
+// overlay mode: straight-alpha composite of the glass (coverage) over its own shadow (black, alpha = dark)
+vec4 overlayOut(vec3 c, float cover, float dark) {
+  float a = cover + (1.0 - cover) * dark;
+  return vec4(a > 0.0 ? c * cover / a : vec3(0.0), a);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y);
   vec3 under = sharpAt(p);
-  if (u_count == 0) { outColor = vec4(under, 1.0); return; }
+  if (u_count == 0) { outColor = u_overlay > 0.5 ? vec4(0.0) : vec4(under, 1.0); return; }
 
   Field f = field(p);
   g_light = f.light;
@@ -245,13 +252,13 @@ void main() {
     dark = 1.0 - (1.0 - dark) * (1.0 - L.w * mix(0.25, 1.0, flank) * band);
   }
   vec3 outside = under * (1.0 - dark);
-  if (cover <= 0.0) { outColor = vec4(outside, 1.0); return; }
+  if (cover <= 0.0) { outColor = u_overlay > 0.5 ? vec4(0.0, 0.0, 0.0, dark) : vec4(outside, 1.0); return; }
 
   if (u_reduceTransparency > 0.5) {
     vec3 solid = u_solid;
     float edge = 1.0 - smoothstep(0.0, 1.0 * u_dpr, -f.d);
     solid = mix(solid, u_dark > 0.5 ? solid + 0.12 : solid - 0.14, edge * 0.6);
-    outColor = vec4(mix(outside, solid, cover), 1.0);
+    outColor = u_overlay > 0.5 ? overlayOut(solid, cover, dark) : vec4(mix(outside, solid, cover), 1.0);
     return;
   }
 
@@ -359,5 +366,5 @@ void main() {
     float e = 1.0 - smoothstep(0.75 * u_dpr, 1.5 * u_dpr, within);
     seen = mix(seen, tone > 0.5 ? vec3(1.0) : vec3(0.0), e * 0.85);
   }
-  outColor = vec4(mix(outside, seen, cover), 1.0);
+  outColor = u_overlay > 0.5 ? overlayOut(seen, cover, dark) : vec4(mix(outside, seen, cover), 1.0);
 }

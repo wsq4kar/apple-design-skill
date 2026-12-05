@@ -24,6 +24,11 @@ control; the notes below are for matching it elsewhere and for reviewing.
   on iOS 26+, takes a transient Liquid Glass appearance (HIG Materials exception).
 - Never a switch for actions (“Delete”) or for choices of >2 options (use segmented/menu).
 
+Active state (HIG Materials: toggles and sliders "take on a Liquid Glass appearance … when a person
+activates it"): web `enhanceLiveGlass()` in `components/liquid-glass/live-controls.js` turns the
+pressed thumb into a clear glass lens larger than the track that follows the finger and springs back;
+at rest the thumb stays plain white. Lens size is a nexus preset, not an Apple measurement.
+
 ## Segmented controls
 - 2–5 mutually exclusive options of a view mode. Equal widths, short labels, a sliding thumb with spring.
 - Not for navigation between unrelated screens (use tabs).
@@ -58,6 +63,12 @@ control; the notes below are for matching it elsewhere and for reviewing.
 - Title (headline), one-sentence message, 1–2 buttons (3 max stacked). Destructive action red, default
   action bold/prominent, Cancel always available. Glass regular variant (text-heavy).
 - Don't use alerts for information that could be inline.
+
+Web: present with a scale spring from 0.82 (`--nx-spring-expressive`, slight overshoot) and a
+scrim fade; dismiss with a 160 ms scale to 0.94 and fade. Panel = Regular Liquid Glass over the page
+(`dom-glass.js`, Chromium refracts; other engines get the solid fallback). Buttons use `pressMorph()`:
+they grow under the finger, stretch with the drag and light gathers under it. The exact iOS 26 curve
+is not published: these values are nexus presets.
 
 ## Lists / settings
 - Inset grouped: radius 22-ish, rows ≥44, separators inset to text, chevron for navigation, value in

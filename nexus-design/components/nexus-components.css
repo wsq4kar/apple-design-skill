@@ -318,3 +318,19 @@ html:root :is(.nx-glass-host, .nx-dom-glass)[data-glass-tone="dark"] {
    label gets a tight halo in the opposite tone. */
 html:root .nx-glass-host[data-glass-contrast="low"][data-glass-tone="dark"] { text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.5); }   /* nexus-allow: colored-glow legibility halo, neutral */
 html:root .nx-glass-host[data-glass-contrast="low"][data-glass-tone="light"] { text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 255, 255, 0.6); }
+
+/* ------------------------------------------------------------------ transient Liquid Glass (live-controls.js)
+   While a toggle or slider is pressed its thumb is drawn as a glass lens by a WebGL overlay; the plain
+   thumb steps aside and fades back in when the lens settles. */
+.nx-switch { touch-action: pan-y; }
+.nx-switch::after { transition: transform var(--nx-spring-responsive-ms) var(--nx-spring-responsive), width 180ms ease, opacity 120ms linear; }
+.nx-switch.nx-live-on::after { opacity: 0; transition: none; }
+.nx-slider.nx-live-on::-webkit-slider-thumb, input[data-live-glass].nx-live-on::-webkit-slider-thumb { opacity: 0; }
+
+/* press morph (pressMorph): light gathers under the finger inside a glass button */
+.nx-press { position: relative; isolation: isolate; }
+.nx-press::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--nx-touch-x, 50%) var(--nx-touch-y, 50%), rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 70%);   /* nexus-allow: gradient light inside an optical material (finger highlight) */
+  transition: opacity 260ms ease-out; }
+.nx-press[data-pressed="true"]::after { opacity: 1; transition-duration: 60ms; }
+@media (prefers-reduced-motion: reduce) { .nx-press::after { transition: none; } }

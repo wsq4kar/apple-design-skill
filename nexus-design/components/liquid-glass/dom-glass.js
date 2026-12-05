@@ -82,7 +82,8 @@ export function glass(el, opts = {}) {
 
   let geom = null;
   const build = () => {
-    const r = el.getBoundingClientRect();
+    // layout size, not the transformed box: a host that scales in (alert, menu) must get the full-size filter
+    const r = { width: el.offsetWidth, height: el.offsetHeight };
     if (r.width < 4 || r.height < 4) return;
     const off = mq.rt.matches || mq.fc.matches || document.documentElement.dataset.reduceTransparency === 'true';
     el.classList.toggle('nx-dom-glass--fallback', !refractOK || off);

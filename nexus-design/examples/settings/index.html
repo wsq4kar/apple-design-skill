@@ -78,8 +78,10 @@
   .none { padding: 40px 16px; text-align: center; color: var(--nx-text-secondary); }
 
   .scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.2); display: none; place-items: center; z-index: 10; }
+  .nx-alert.nx-dom-glass:not(.nx-dom-glass--fallback) { background: transparent; }
+  .nx-alert .nx-btn { border-radius: 999px; }
   .scrim[data-open="true"] { display: grid; }
-  .nx-alert.nx-glass { width: 300px; border-radius: 34px; padding: 22px 16px 16px; text-align: left; background: color-mix(in srgb, var(--nx-secondary-system-grouped-background) 82%, transparent); }
+  .nx-alert { width: 300px; border-radius: 34px; padding: 22px 16px 16px; text-align: left; background: color-mix(in srgb, var(--nx-secondary-system-grouped-background) 82%, transparent); }
   .nx-alert .nx-alert__title, .nx-alert .nx-alert__msg { padding: 0 8px; }
   .nx-alert .nx-alert__msg { margin: 6px 0 18px; font-size: var(--nx-type-subhead-size); line-height: var(--nx-type-subhead-leading); }
   .nx-alert .nx-btn { --_h: 48px; }
@@ -157,7 +159,7 @@
   </div>
   <div class="glass-slider">
     <svg class="end" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_on_rectangle"/></svg>
-    <input id="glass" type="range" min="0" max="100" step="1" value="50" list="glass-ticks" aria-label="Liquid Glass, clear to tinted" aria-valuetext="Default">
+    <input id="glass" data-live-glass data-thumb="36x24" type="range" min="0" max="100" step="1" value="50" list="glass-ticks" aria-label="Liquid Glass, clear to tinted" aria-valuetext="Default">
     <datalist id="glass-ticks"><option value="0"></option><option value="50"></option><option value="100"></option></datalist>
     <svg class="end" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_fill_on_rectangle_fill"/></svg>
   </div>
@@ -192,6 +194,7 @@
   import { drawMap } from '../maps-glass/map.js';
   import { glass } from '../../components/liquid-glass/dom-glass.js';
   import { GlassScene } from '../../components/liquid-glass/nexus-glass.js';
+  import { enhanceLiveGlass, pressMorph } from '../../components/liquid-glass/live-controls.js';
   import { detectSF } from '../../components/sf-detect.js';
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
@@ -308,7 +311,7 @@
     $(pages[view]).classList.toggle('enter', animate);
     const back = current; current = view;
     scrollTo(0, 0);
-    enhanceAll();
+    enhanceAll(); enhanceLiveGlass();
     if (view === 'glass') requestAnimationFrame(ensurePreview);
     requestAnimationFrame(() => window.__glasses?.forEach((g) => g.rebuild()));
     if (animate) {
@@ -333,11 +336,33 @@
   });
 
   const scrim = $('scrim');
-  const setAlert = (open) => { scrim.dataset.open = String(open); $('appearance').inert = open; if (open) $('cancel').focus({ focusVisible: true }); };
-  $('reset').addEventListener('click', () => setAlert(true));
+  // alert: Liquid Glass panel that refracts the page, springs in (slight overshoot), buttons answer the finger
+  const panel = scrim.querySelector('.nx-alert');
+  let alertGlass = null;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let alertOpen = false;   // logical state; the scrim stays painted until the dismiss animation ends
+  const setAlert = (open, viaKeyboard = false) => {
+    alertOpen = open;
+    if (open) {
+      scrim.dataset.open = 'true'; $('appearance').inert = true;
+      if (!alertGlass) { alertGlass = glass(panel, { variant: 'regular' }); if (!panel.classList.contains('nx-dom-glass--fallback')) panel.classList.remove('nx-glass'); }
+      const css = getComputedStyle(document.documentElement);
+      scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      panel.animate(still() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'scale(0.82)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+        still() ? { duration: 150 } : { duration: parseFloat(css.getPropertyValue('--nx-spring-expressive-ms')) || 600, easing: css.getPropertyValue('--nx-spring-expressive').trim() || 'ease-out' });
+      $('cancel').focus({ focusVisible: viaKeyboard });
+    } else {
+      $('appearance').inert = false;
+      const out = panel.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: still() ? 'scale(1)' : 'scale(0.94)', opacity: 0 }], { duration: 160, easing: 'ease-in' });
+      scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in' });
+      out.finished.then(() => { if (!alertOpen) scrim.dataset.open = 'false'; });
+    }
+  };
+  [$('cancel'), $('confirm')].forEach(pressMorph);
+  $('reset').addEventListener('click', (e) => setAlert(true, e.detail === 0));
   $('cancel').addEventListener('click', () => { setAlert(false); $('reset').focus(); });
   $('confirm').addEventListener('click', () => { setAlert(false); delete root.dataset.theme; $('glass').value = 50; $('size').value = 3; ['bold', 'rt'].forEach((i) => { $(i).checked = false; $(i).dispatchEvent(new Event('change')); }); sync(); applyGlassTint(); enhanceAll(); $('reset').focus(); });
-  addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (scrim.dataset.open === 'true') { setAlert(false); $('reset').focus(); } else if (current !== 'home') show(parentOf[current]); });
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (alertOpen) { setAlert(false); $('reset').focus(); } else if (current !== 'home') show(parentOf[current]); });
 
   if (pages[params.get('view')]) show(params.get('view'), false);
   if (params.get('alert') === '1') { show('appearance', false); setAlert(true); }
@@ -346,7 +371,7 @@
   // optical glass on the navigation layer only (search capsule, back button)
   const glasses = [glass($('searchbar'), { bezel: 16, thickness: 20 }), ...[...document.querySelectorAll('[data-back]')].map((b) => glass(b, { bezel: 12, thickness: 14 }))];
   window.__glasses = glasses;
-  enhanceAll();
+  enhanceAll(); enhanceLiveGlass();
   await document.fonts.ready;
   glasses.forEach((g) => g.rebuild());
   root.dataset.ready = 'true';
