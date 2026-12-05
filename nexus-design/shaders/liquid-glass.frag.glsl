@@ -300,14 +300,16 @@ void main() {
   vec4 F = mix(u_faceL, u_faceD, tone);
   // clear glass: a faint screen lift (native iOS 27 slider thumb: card #1C1C1E 28 -> 46, white stays white,
   // the blue track inside stays (14, 152, 251)); it builds up with thickness, the thin rim stays untinted
-  vec3 clearFace = seen + (1.0 - seen) * (0.08 * thick);
+  vec3 clearFace = seen + (1.0 - seen) * (0.06 * thick);
   seen = mix(seen, mix(face(seen, F), clearFace, clearV), mix(u_opt2.w, 1.0, thick));
-  // OBSERVED, NOT EXPLAINED (fitted to the native slider thumbs): clear glass is darker in a band just
-  // above its middle (light: broad, -8 %; dark: narrow, -22 % at 0.3 of the half height)
+  // clear glass (fitted to the native slider thumbs, both appearances): light enters through both rims and
+  // fades towards the middle, and the upper-middle of the body is darker (dark: rim 54 / middle 41 / below
+  // the middle 51; light: 251 / 234 / 254). The darker band is observed, not explained.
   if (clearV > 0.0) {
-    float v = dot(p - f.c, u_light) / max(f.h.y, 1.0);
-    float bw = mix(0.35, 0.18, tone);
-    seen *= 1.0 - clearV * thick * mix(0.08, 0.22, tone) * exp(-pow((v - 0.3) / bw, 2.0));
+    float v = dot(p - f.c, u_light) / max(f.h.y, 1.0);                         // +1 top rim .. -1 bottom rim
+    seen *= 1.0 - clearV * thick * mix(0.075, 0.10, tone) * exp(-pow((v - mix(0.55, 0.3, tone)) / mix(0.5, 0.28, tone), 2.0));
+    float sheen = mix(0.25, 1.0, tone) * exp(-(1.0 - v) * 0.5 / 0.13) + mix(0.0, 1.6, tone) * exp(-(1.0 + v) * 0.5 / 0.3);
+    seen += (1.0 - seen) * clearV * 0.06 * sheen;
   }
   seen *= mix(1.0, clamp(f.range, 0.0, 1.0), tone * (1.0 - clearV));   // dark face: keep the white label legible
   if (u_tint.a > 0.0) {
@@ -320,7 +322,8 @@ void main() {
   // the outline sits ON the silhouette: it darkens whatever lies under the outermost pixel (native thumb:
   // track -35 %, body -18 % in dark), strongest on the side arcs, before the rim light is added
   float inBand = 1.0 - smoothstep(0.0, 0.8 * u_dpr, within);
-  seen *= 1.0 - clamp(L.w * 1.2 * mix(0.25, 1.0, 1.0 - abs(facing)) * inBand, 0.0, 1.0);
+  // light mode keeps the line outside (native: 231 outside, 247-254 on the first inside pixel)
+  seen *= 1.0 - clamp(L.w * 1.2 * mix(0.25, 1.0, 1.0 - abs(facing)) * inBand * mix(0.15, 1.0, tone), 0.0, 1.0);
   // inner shade along the side arcs only (native thumb: blue track -13 % over ~5 pt in dark)
   float flankBand = 1.0 - smoothstep(2.0 * u_dpr, 8.0 * u_dpr, within);
   seen *= 1.0 - clamp(L.z * (1.0 - abs(facing)) * flankBand, 0.0, 1.0);
@@ -328,8 +331,10 @@ void main() {
   // the rim facing away from the light carries a weaker glow (light leaving the far edge)
   float fresnel = u_fres.x + (1.0 - u_fres.x) * pow(1.0 - N.z, 5.0);
   // the reflection stays on the outer 2 px (measured: Apple's rim light is 1-2 pt wide)
-  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 1.3 * u_dpr, within));
-  if (within < 1.3 * u_dpr) {
+  // a sharp 1.3 px peak, plus a soft tail into the face (native top rim: 99 -> 70 -> 63 -> 62 -> body 59)
+  float reflK = clamp(fresnel * mix(u_fres.y, u_fresClear.x, clearV), 0.0, 1.0) * (1.0 - smoothstep(0.0, 1.3 * u_dpr, within))
+              + 0.04 * (1.0 - smoothstep(0.0, 7.0 * u_dpr, within));
+  if (within < 7.0 * u_dpr) {
     // the content just beyond the silhouette, blurred by a fixed 1.2 CSS px whatever the source density
     float lodEnv = max(0.0, log2(1.2 * u_texelsPerCss / 0.4));
     vec3 env = textureLod(u_backdrop, uvOf(p + f.n * (within + 3.0 * u_dpr)), lodEnv).rgb;

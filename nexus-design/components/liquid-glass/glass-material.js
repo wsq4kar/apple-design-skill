@@ -46,8 +46,8 @@ export const GLASS = {
     // captures: flank -18 % (light, over white), -32 % (dark, over #1C1C1E)
     // shade: inner band along the side arcs (native thumb: track -13 % dark / -3 % light over ~5 pt);
     // the top band of the old v2 measurement is not in the cleaner parity capture
-    light: { gleam: 0.55, sheen: 0.22, shade: 0.03, hairline: 0.32 },
-    dark: { gleam: 0.32, sheen: 0.12, shade: 0.12, hairline: 0.42 },
+    light: { gleam: 0.55, sheen: 0.22, shade: 0.03, hairline: 0.45 },
+    dark: { gleam: 0.32, sheen: 0.12, shade: 0.12, hairline: 0.32 },
     // sheen carried 4 CSS px inside the edge; the edge facing away from the light gets 0.25 of it
     sheenBand: 4, sheenExit: 0.25,
   },
@@ -71,7 +71,7 @@ export const GLASS = {
     // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
     // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is
     // straight inside and only bulges within ~4 pt of the ends)
-    size: { from: 44, to: 160, bezelShare: 0.2, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
+    size: { from: 44, to: 160, bezelShare: 0.17, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
     // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
     // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
     rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
@@ -80,7 +80,7 @@ export const GLASS = {
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
     // rim light weight: regular capsule +41 over its body, clear slider thumb +29 (native captures)
     // clear glass lights both rims almost equally (thumb top 75, bottom 76)
-    fresnel: { f0: 0.0, env: 2.8, envClear: 2.4, sky: 1.0, glow: 0.7, glowClear: 1.0 },
+    fresnel: { f0: 0.0, env: 1.15, envClear: 1.0, sky: 1.0, glow: 0.7, glowClear: 1.4 },
     dispersion: 0.03,
   },
   lab: [
