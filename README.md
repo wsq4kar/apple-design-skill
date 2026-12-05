@@ -128,8 +128,9 @@ An independent review of the v2 hero scored it **8.5 / 10** against Apple's mate
 it away: a Search capsule like frosted plastic, a uniform top highlight, an over-blurred middle, weak
 refraction at the edge. **Optics v3** (WebGL2) answers those with Snell refraction through a convex
 floating bezel, frost tied to glass thickness and a content-driven Fresnel rim. On a native iOS 27 capture
-20 profile numbers on a native iOS 27 twin scene went from an error of 9.1 to 3.7 luma levels, and in a blind
-A/B test a reviewer took the v3 render for Apple's native one in 4 of 4 pairs (small controls, still images). Measurements, rejected ideas and BEFORE / AFTER
+20 profile numbers on a native iOS 27 twin scene went from an error of 9.1 to 3.7 luma levels. The
+presets were fitted to that same capture, and the render can still be told apart from native: a blind image
+review rated the material match about 7.3 / 10. Measurements, rejected ideas and BEFORE / AFTER
 renders: [`docs/glass-lab/REPORT.md`](docs/glass-lab/REPORT.md).
 
 <p align="center">

@@ -105,10 +105,20 @@ sides; the key stayed with the experimenter.
 | 3 | 2 / 4 — both capsules: v3 taken for native | 7.0 / 10 |
 | 4 (final) | **0 / 4 — v3 taken for native in every pair**, 73-94 % confident | 7.3 / 10 |
 
-Scope of this claim: small controls (capsule button, slider thumb) at rest, on one native capture, still
-images. Not covered: motion and morphing, large panels and sheets over photos, light-mode content under a
-regular bar, real devices. The native crops are not committed (Apple screenshots stay out of this repo);
-`native_side_by_side.py` rebuilds the comparison from the public capture.
+**How to read this — it is not proof of parity.**
+
+- Getting 0 of 4 is not the same as guessing at chance (2 of 4). The reviewer saw consistent differences and
+  attributed them the wrong way round (for example it took our narrower rim highlight for Apple's).
+- The capsule pairs were confounded: the native button reads "Regular Glass", ours "Search" with an icon,
+  so those two pairs were not blind to content.
+- In the thumb pairs the difference is visible by eye: the native track flares more sharply at the rim and the
+  light thumb has a grey upper body and a contact shadow that ours does not reproduce.
+- The similarity score is the more useful number and stayed roughly flat: 6.8, 7.4, 7.0, 7.3 / 10.
+- n = 4, one AI reviewer, still images, small controls at rest, parameters fitted to this same capture.
+  Motion, morphing, large panels, light-mode content under a bar and real devices are not covered.
+
+The native crops are not committed (Apple screenshots stay out of this repo); `native_side_by_side.py`
+rebuilds the comparison from the public capture.
 
 ## Still open
 
