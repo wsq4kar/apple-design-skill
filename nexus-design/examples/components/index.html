@@ -100,13 +100,19 @@
   <div class="nx-sheet">
     <div class="nx-sheet__grabber"></div>
     <div class="nx-sheet__header">
-      <span></span><h2 class="nx-sheet__title" id="sheet-title">Filters</h2>
-      <button class="nx-btn nx-btn--icon nx-glass" type="button" id="sheet-done" aria-label="Done"><svg class="nx-icon" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-checkmark_alt"/></svg></button>
+      <button class="nx-circle-btn" type="button" id="sheet-close" aria-label="Cancel"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M15 15l26 26M41 15L15 41"/></svg></button>
+      <h2 class="nx-sheet__title" id="sheet-title">New Event</h2>
+      <button class="nx-circle-btn nx-circle-btn--confirm" type="button" id="sheet-done" aria-label="Add"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-checkmark_alt"/></svg></button>
     </div>
+    <div style="display:grid;margin:6px 2px 14px"><div class="nx-segmented" role="radiogroup" aria-label="Kind">
+      <input type="radio" name="kind" id="k1" checked><label for="k1">Event</label>
+      <input type="radio" name="kind" id="k2"><label for="k2">Reminder</label>
+    </div></div>
     <div class="nx-sheet__body">
       <ul class="nx-list">
-        <li><label class="nx-row"><span class="nx-row__title">Only favorites</span><input class="nx-switch" type="checkbox" role="switch" checked></label></li>
-        <li><label class="nx-row"><span class="nx-row__title">Include shared</span><input class="nx-switch" type="checkbox" role="switch"></label></li>
+        <li><label class="nx-row"><span class="nx-row__title">All-day</span><input class="nx-switch" type="checkbox" role="switch"></label></li>
+        <li><div class="nx-row"><span class="nx-row__title">Starts</span><span class="row-end" style="gap:6px"><input class="nx-picker" type="date" value="2026-12-05" aria-label="Start date"><input class="nx-picker" type="time" value="18:00" aria-label="Start time"></span></div></li>
+        <li><div class="nx-row"><span class="nx-row__title">Ends</span><span class="row-end" style="gap:6px"><input class="nx-picker" type="date" value="2026-12-05" aria-label="End date"><input class="nx-picker" type="time" value="19:00" aria-label="End time"></span></div></li>
       </ul>
     </div>
   </div>
@@ -118,7 +124,7 @@
     <p class="nx-alert__msg" id="alert-m">This workout will be removed from all your devices.</p>
     <div class="nx-alert__actions">
       <button class="nx-btn" type="button" data-value="cancel" autofocus>Cancel</button>
-      <button class="nx-btn nx-btn--destructive" type="button" data-value="delete">Delete</button>
+      <button class="nx-btn nx-btn--prominent" type="button" data-value="delete">Delete</button>
     </div>
   </div>
 </dialog>
@@ -134,6 +140,7 @@
   const $ = (id) => document.getElementById(id);
   $('open-sheet').onclick = () => openSheet($('sheet'));
   $('sheet-done').onclick = () => $('sheet').close();
+  $('sheet-close').onclick = () => $('sheet').close();
   $('open-alert').onclick = async () => { $('alert-result').textContent = (await openAlert($('alert'))) === 'delete' ? 'Deleted' : 'Cancelled'; };
   const check = '<svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-checkmark_alt"/></svg>';
   $('open-toast').onclick = () => toast('Workout saved', { icon: check });

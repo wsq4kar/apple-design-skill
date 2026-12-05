@@ -89,19 +89,23 @@ export function enhanceMenus(root = document) {
     btn.dataset.menuBound = '1';
     const items = () => [...menu.querySelectorAll('[role^="menuitem"]:not([aria-disabled="true"])')];
     const place = () => {
-      const r = btn.getBoundingClientRect(), m = menu.getBoundingClientRect();
+      const r = btn.getBoundingClientRect(), m = { width: menu.offsetWidth, height: menu.offsetHeight };   // layout size: ignores the opening scale
+      // iOS 26: the menu grows out of its button and covers it (top/trailing edges aligned with the button)
       const left = Math.min(Math.max(8, r.right - m.width), innerWidth - m.width - 8);
-      const top = r.bottom + 4 + m.height < innerHeight ? r.bottom + 4 : Math.max(8, r.top - 4 - m.height);
+      const top = r.top + m.height < innerHeight - 8 ? Math.max(8, r.top) : Math.max(8, r.bottom - m.height);
+      menu.style.transformOrigin = `${r.right - left - r.width / 2}px ${r.top - top + r.height / 2}px`;
       menu.style.left = `${left}px`; menu.style.top = `${top}px`;
     };
-    const open = (focusLast = false) => { menu.showPopover(); place(); btn.setAttribute('aria-expanded', 'true'); const it = items(); (focusLast ? it.at(-1) : it[0])?.focus(); };
+    // keyboard opens show the focused item; pointer opens focus it without the highlight (as iOS shows none)
+    const open = (focusLast = false, viaKeyboard = true) => { menu.showPopover(); place(); btn.setAttribute('aria-expanded', 'true'); const it = items(); (focusLast ? it.at(-1) : it[0])?.focus({ focusVisible: viaKeyboard }); menu.dataset.via = viaKeyboard ? 'key' : 'pointer'; };
     const close = () => { if (menu.matches(':popover-open')) menu.hidePopover(); btn.setAttribute('aria-expanded', 'false'); btn.focus(); };
     btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', () => (menu.matches(':popover-open') ? close() : open()));
+    btn.addEventListener('click', (e) => (menu.matches(':popover-open') ? close() : open(false, e.detail === 0)));
     btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowUp'); } });
     menu.addEventListener('toggle', (e) => { if (e.newState === 'closed') btn.setAttribute('aria-expanded', 'false'); });
     items().forEach((it) => it.setAttribute('tabindex', '-1'));
     menu.addEventListener('keydown', (e) => {
+      menu.dataset.via = 'key';
       const it = items(), i = it.indexOf(document.activeElement);
       if (e.key === 'ArrowDown') it[(i + 1) % it.length].focus();
       else if (e.key === 'ArrowUp') it[(i - 1 + it.length) % it.length].focus();
