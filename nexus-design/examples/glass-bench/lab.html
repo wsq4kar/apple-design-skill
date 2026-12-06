@@ -172,8 +172,8 @@
   const add = (id, o = {}) => gs.add(document.getElementById(id), { interactive: true, ...o });
   const nat = scene === 'native';
   if (nat) document.getElementById('search').innerHTML = '<span>Regular Glass</span>';   // same label as the native capture
-  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular', elevation: nat ? 1.7 : 1 }); add('pill', { variant: 'clear', elevation: nat ? 1.7 : 1 });
-  add('tabs'); const lens = add('lens', { lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1), stretch: !nat });
+  add('search'); add('round', { variant: nat ? 'regular' : 'clear' }); add('panel', { variant: nat ? 'clear' : 'regular', elevation: nat ? 1.7 : 1, lens: nat }); add('pill', { variant: 'clear', elevation: nat ? 1.7 : 1, lens: nat });
+  add('tabs'); const lens = add('lens', { lens: true, lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1), stretch: !nat });
   if (nat) for (const s of gs.shapes) if (s.el.id === 'pill' || s.el.id === 'panel') s.stretch = false;
   window.__scene = gs; window.__material = M;
 

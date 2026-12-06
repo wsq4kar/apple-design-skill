@@ -83,11 +83,11 @@ export class GlassScene {
   setReducedTransparency(flag) { this.forceRT = flag; this.invalidate(); }
   setSource(source) { this.source = source; this._lastVideoTime = -1; this._relabel = true; this.invalidate(); }
 
-  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1, stretch = true } = {}) {
+  add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1, stretch = true, lens = false } = {}) {
     if (this.shapes.length >= MAX_SHAPES) throw new Error(`GlassScene supports ${MAX_SHAPES} shapes (performance budget)`);
     const base = Math.max(0, Math.min(1, lift));
     const shape = {
-      el, variant, interactive, radius, stretch, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1, elevation,
+      el, variant, interactive, radius, stretch, lens, lift: base, press: base, vel: 0, target: base, listeners: [], tone: null, toneTarget: null, range: 1, rangeTarget: 1, elevation,
       // interaction state is per shape: its own light axis, touch point and glow; nothing here is shared
       light: null, touch: [-1e4, -1e4], glow: 0, glowV: 0, glowT: 0, down: null,
       // morph springs: grow, offset x/y, stretch x/y (CSS individual transforms, so host transforms survive)
@@ -481,7 +481,7 @@ export class GlassScene {
       shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
       const la = s.light || M.lightAxis;
       shapeD.set([s.range ?? 1, s.elevation ?? 1, la[0], la[1]], count * 4);
-      shapeE.set([s.touch[0], s.touch[1], Math.max(0, Math.min(1, s.glow)), 0], count * 4);
+      shapeE.set([s.touch[0], s.touch[1], Math.max(0, Math.min(1, s.glow)), s.lens ? 1 : 0], count * 4);
       count++;
     }
 
@@ -507,6 +507,8 @@ export class GlassScene {
     gl.uniform1f(U.u_pull, M.rim.pull);
     gl.uniform1f(U.u_falloff, M.rim.falloff);
     gl.uniform1f(U.u_dispersion, (M.optics || GLASS.optics).dispersion);
+    const LD2 = (M.optics || GLASS.optics).lensDispersion || GLASS.optics.lensDispersion;
+    gl.uniform4f(U.u_lensDisp, LD2.gain, LD2.band, LD2.cap, (M.optics || GLASS.optics).lift.magnify ?? 1.03);
     gl.uniform2f(U.u_frostLod, sigmaToLod(M.frost.regularSigmaMax, texelsPerCssPx), sigmaToLod(M.frost.clearSigma, texelsPerCssPx));
     gl.uniform1f(U.u_texelsPerCss, texelsPerCssPx);
     gl.uniform2f(U.u_sharp, M.frost.sharpMiddle, M.frost.sharpRim);
@@ -522,10 +524,10 @@ export class GlassScene {
     gl.uniform2f(U.u_sheen, M.lighting.sheenBand ?? 6, M.lighting.sheenExit ?? 0.5);
     gl.uniform2f(U.u_reflect, M.reflect, M.reflectDark ?? M.reflect);
     const O = M.optics || GLASS.optics;          // v2-style custom materials fall back to the default optics
-    const key = `${O.tau}|${O.ior}|${O.gap}|${O.power}|${O.minSlope}|${O.lift.tau}`;
+    const key = `${O.tau}|${O.ior}|${O.gap}|${O.power}|${O.minSlope}|${O.lift.tau}|${O.lift.magnify}`;
     if (this._scaleKey !== key) {
       this._scaleKey = key;
-      const sc = bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau);   // valid for every lift
+      const sc = bezelScale(O.tau, O.ior, O.minSlope, O.gap, O.power, O.lift.tau, O.lift.magnify ?? 1.03);   // valid for every lift
       this._scale = [sc, sc];
     }
     gl.uniform4f(U.u_opt, O.ior, O.tau, O.gap, Math.max(O.power, 2));

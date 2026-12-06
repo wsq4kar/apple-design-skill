@@ -28,7 +28,7 @@ uniform int   u_count;
 uniform vec4  u_shape[MAX_SHAPES];  // center.xy, half size.xy (device px)
 uniform vec4  u_shapeB[MAX_SHAPES]; // corner radius (device px), variant (0 regular / 1 clear), lift 0..1, merge radius
 uniform vec4  u_shapeD[MAX_SHAPES]; // dark-face luma range (1 = none), elevation (shadow scale), own light axis xy (0,0 = u_light)
-uniform vec4  u_shapeE[MAX_SHAPES]; // touch point xy (device px), touch glow 0..1, unused
+uniform vec4  u_shapeE[MAX_SHAPES]; // touch point xy (device px), touch glow 0..1, lens flag (slider thumb / selected-tab lens)
 uniform vec4  u_opt;                // optics v3: ior, bezel height tau, air gap (share of bezel), profile power
 uniform vec4  u_opt2;               // rim frost share, lifted band (share of S), lifted tau, rim face share
 uniform vec2  u_scale;              // fold guard amplitude (rest, lifted), from glass-material.js bezelScale()
@@ -39,6 +39,7 @@ uniform float u_bezel;              // rim band at rest (device px), capped by t
 uniform float u_pull;               // rim pull as a share of the corner radius
 uniform float u_falloff;            // rim pull falloff power
 uniform float u_dispersion;         // clear glass colour split, share of the pull
+uniform vec4  u_lensDisp;           // lifted lens: dispersion gain (share of the pull), rim band (CSS px), split cap (CSS px), magnify
 uniform vec2  u_frostLod;           // mip LOD: (regular maximum, clear)
 uniform float u_texelsPerCss;       // backdrop texels per CSS px
 uniform vec2  u_sharp;              // share of the sharp backdrop: (middle, extra at the rim) — clear glass
@@ -124,19 +125,19 @@ float shapeDistance(vec2 rel, vec2 h, float rIn, out vec2 normal) {
   return -within;
 }
 
-struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; float elev; vec2 light; vec3 touch; };
+struct Field { float d; vec2 n; vec2 c; vec2 h; float r; float variant; float lift; vec4 opt; float range; float elev; vec2 light; vec3 touch; float lens; };
 
 // light axis of the shape being shaded: each control keeps its own, so hovering one never relights the others
 vec2 g_light;
 
 Field field(vec2 p) {
-  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0; a.elev = 1.0; a.light = vec2(0.0); a.touch = vec3(-1e4, -1e4, 0.0);
+  Field a; a.d = 1e6; a.n = vec2(0.0, -1.0); a.c = vec2(0.0); a.h = vec2(1.0); a.r = 1.0; a.variant = 0.0; a.lift = 0.0; a.opt = vec4(0.0, 1.0, 0.0, 1.0); a.range = 1.0; a.elev = 1.0; a.light = vec2(0.0); a.touch = vec3(-1e4, -1e4, 0.0); a.lens = 0.0;
   for (int i = 0; i < MAX_SHAPES; i++) {
     if (i >= u_count) break;
-    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x; float ev = u_shapeD[i].y; vec2 la = u_shapeD[i].zw; vec3 tc = u_shapeE[i].xyz;
+    vec4 s = u_shape[i]; vec4 b = u_shapeB[i]; vec4 o = u_shapeC[i]; float rg = u_shapeD[i].x; float ev = u_shapeD[i].y; vec2 la = u_shapeD[i].zw; vec3 tc = u_shapeE[i].xyz; float ln = u_shapeE[i].w;
     vec2 n;
     float d = shapeDistance(p - s.xy, s.zw, b.x, n);
-    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; a.elev = ev; a.light = la; a.touch = tc; continue; }
+    if (i == 0) { a.d = d; a.n = n; a.c = s.xy; a.h = s.zw; a.r = b.x; a.variant = b.y; a.lift = b.z; a.opt = o; a.range = rg; a.elev = ev; a.light = la; a.touch = tc; a.lens = ln; continue; }
     float k = b.w;
     float sh = k > 1e-3 ? clamp(0.5 + 0.5 * (d - a.d) / k, 0.0, 1.0) : (a.d <= d ? 1.0 : 0.0);
     // a lifted shape (selection lens) is a separate glass layer on top: inside it, it wins outright
@@ -144,7 +145,7 @@ Field field(vec2 p) {
     a.d = mix(d, a.d, sh) - k * sh * (1.0 - sh);
     a.n = mix(n, a.n, sh); a.c = mix(s.xy, a.c, sh); a.h = mix(s.zw, a.h, sh);
     a.r = mix(b.x, a.r, sh); a.variant = mix(b.y, a.variant, sh); a.lift = mix(b.z, a.lift, sh); a.opt = mix(o, a.opt, sh); a.range = mix(rg, a.range, sh); a.elev = mix(ev, a.elev, sh);
-    a.light = mix(la, a.light, sh); if (sh < 0.5) a.touch = tc;
+    a.light = mix(la, a.light, sh); if (sh < 0.5) a.touch = tc; a.lens = mix(ln, a.lens, sh);
   }
   a.light = dot(a.light, a.light) > 0.25 ? normalize(a.light) : u_light;
   float l2 = dot(a.n, a.n);
@@ -274,21 +275,35 @@ void main() {
   float g = tau * pw * pow(1.0 - x, pw - 1.0);
   vec3 N = normalize(vec3(f.n * g, 1.0));                       // surface normal (screen xy, z to viewer)
   float D = B * bezelShift(x, tau, u_opt.z, pw, u_opt.x) * mix(u_scale.x, u_scale.y, lift);
-  float magnify = 1.0 + 0.03 * lift;
+  float lensOn = smoothstep(0.0, 0.25, lift) * f.lens;     // only slider thumbs and the selected-tab lens get the lens look
+  float magnify = 1.0 + 0.03 * lift + max(u_lensDisp.w - 1.03, 0.0) * lensOn;   // lifted lens: a flat, slightly magnified middle
   vec2 at = f.c + (p - f.c) / magnify - f.n * D;
 
   // one image, continuously varying frost: sharper at the silhouette, sigma in the flat middle
   // scattering grows with the local glass thickness (Beer-Lambert): the thin rim is clearer and less milky
   float thick = 1.0 - pow(1.0 - x, pw);
-  float sigma = f.opt.z * mix(u_opt2.x, 1.0, thick);
+  // frost reaches the full sigma only past the bezel: the refraction band at the rim stays legible (native
+  // iOS 26 tab bar: text bent at the bar edge stays sharp; fitted by eye)
+  float sigma = f.opt.z * mix(u_opt2.x, 1.0, smoothstep(0.1, 0.7, x));
   float lodReg = sigma <= 0.05 ? 0.0 : clamp(log2(sigma * u_texelsPerCss / 0.4), 0.0, u_frostLod.x + 0.6);
-  float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift);
+  // a lifted lens is nearly clear: the text under the selected tab stays readable (native iOS 26 capture)
+  float lod = mix(lodReg, u_frostLod.y, clearV) * (1.0 - 0.85 * lift) * (1.0 - 0.8 * lensOn);
   vec3 seen = frostAt(at, lod);
   // dispersion: clear glass, and the outer 3 px of a lifted lens (native tab selection shows a rainbow
   // rim; across the whole dome it fringed every line and was rejected), <= 0.75 CSS px
-  float rimF = 1.0 - smoothstep(0.0, 3.0 * u_dpr, within);
-  float split = min(u_dispersion * D * clearV + 0.12 * D * lift * rimF, 0.75 * u_dpr);
-  if (split > 0.05 * u_dpr) {
+  // a lifted lens (the selected tab) disperses over a wide rim band, strongest where the pull is strongest
+  // (native iOS tab selection: rainbow fringe ~10 px wide, 2-3 px split); clear glass keeps its own term
+  float rimF = (1.0 - smoothstep(0.0, u_lensDisp.y * u_dpr, within)) * lensOn;
+  float lensSplit = min(u_lensDisp.x * (D + 0.15 * S) * rimF, u_lensDisp.z * u_dpr);   // + a share of the size: a flat dome still fringes
+  float split = min(u_dispersion * D * clearV, 0.75 * u_dpr);
+  if (lensSplit > 0.05 * u_dpr) {
+    // split along the normal tilted towards the radius from the centre: on the long top and bottom arcs the
+    // split is then diagonal and colours vertical strokes too, not only horizontal ones
+    vec2 rad = (p - f.c) / max(f.h, vec2(1.0));
+    vec2 sp = normalize(f.n + 0.8 * rad * inversesqrt(max(dot(rad, rad), 1e-4))) * lensSplit;   // five taps: a smooth fringe
+    vec3 c0 = frostAt(at - sp, lod), c1 = frostAt(at - 0.5 * sp, lod), c3 = frostAt(at + 0.5 * sp, lod), c4 = frostAt(at + sp, lod);
+    seen = vec3(0.5 * (c0.r + c1.r), seen.g * 0.5 + 0.25 * (c1.g + c3.g), 0.5 * (c3.b + c4.b));
+  } else if (split > 0.05 * u_dpr) {
     vec2 sp = f.n * split;
     seen = vec3(frostAt(at - sp, lod).r, seen.g, frostAt(at + sp, lod).b);
   }
@@ -332,6 +347,13 @@ void main() {
     seen = mix(seen, clamp(u_tint.rgb * (0.75 + 0.5 * l), 0.0, 1.0), u_tint.a);
   }
 
+  // lifted lens: a dark contour ring just inside the silhouette, strongest on the top and bottom arcs
+  // (fitted by eye to a native iOS 26 tab-bar capture; it reads as the thick rim seen edge-on)
+  if (lensOn > 0.0) {
+    float ring = smoothstep(1.0 * u_dpr, 2.5 * u_dpr, within) * (1.0 - smoothstep(4.0 * u_dpr, 8.0 * u_dpr, within));
+    seen *= 1.0 - lensOn * ring * mix(0.1, 0.7, f.n.y * f.n.y);
+  }
+
   // ---- light (optics v3) ------------------------------------------------------------------------
   float facing = dot(f.n, g_light);
   // the outline sits ON the silhouette: it darkens whatever lies under the outermost pixel (native thumb:
@@ -358,9 +380,26 @@ void main() {
     vec3 envLit = env + (1.0 - env) * clamp(u_fres.z * sky, 0.0, 1.0);
     seen = mix(seen, envLit, reflK);
   }
+  // a thin light line along the whole silhouette, scaled by the gleam of the face (fitted by eye to native
+  // iOS 26 captures: a bright glass pill over a photo and the tab bar both show a continuous rim light)
+  seen += (1.0 - seen) * clamp(L.x * mix(0.6, 0.15, tone) * (1.0 - smoothstep(0.5 * u_dpr, 2.0 * u_dpr, within)), 0.0, 1.0);
   // interactive: light gathers under the finger of the control being touched (only that control)
   float pd = length(p - f.touch.xy) / (0.6 * S + 24.0 * u_dpr);
   seen += (1.0 - seen) * f.touch.z * 0.16 * exp(-pd * pd);
+
+  // lifted lens: thin-film colour on the outer rim, patchy along the edge, strongest on the arcs, plus a
+  // bright 1.5 px silhouette (fitted by eye to a native iOS 26 tab-bar capture; there the lens also refracts
+  // the bar and its labels, which this single pass cannot see, so the colour is added here instead)
+  if (lensOn > 0.0 && u_contrast < 0.5) {
+    float ang = atan(p.y - f.c.y, (p.x - f.c.x) * f.h.y / max(f.h.x, 1.0));
+    float film = smoothstep(0.0, 0.8 * u_dpr, within) * (1.0 - smoothstep(1.0 * u_dpr, u_lensDisp.y * u_dpr, within));
+    float patchy = smoothstep(0.3, 0.95, 0.5 + 0.5 * sin(ang * 5.0 + 1.3) * cos(ang * 3.0 - 0.4));
+    float hue = fract(ang * 0.477 + within / (u_lensDisp.y * u_dpr) * 0.6);
+    vec3 rainbow = clamp(abs(fract(hue + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+    float arcs = mix(0.55, 1.0, f.n.x * f.n.x);
+    seen = mix(seen, rainbow * mix(0.55, 0.9, dot(seen, LUMA) + 0.3), lensOn * film * patchy * arcs * 0.75);
+    seen += (1.0 - seen) * lensOn * 0.35 * (1.0 - smoothstep(0.0, 1.5 * u_dpr, within));
+  }
 
   if (u_contrast > 0.5) {
     float e = 1.0 - smoothstep(0.75 * u_dpr, 1.5 * u_dpr, within);

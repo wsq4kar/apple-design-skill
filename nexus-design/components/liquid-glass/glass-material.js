@@ -66,26 +66,33 @@ export const GLASS = {
   // tried and rejected: its highlight lands mid-bezel as a thin line inside the glass, not on the rim.)
   // All values are presets tuned on examples/glass-bench/lab.html; none is an Apple parameter.
   optics: {
-    ior: 1.5, tau: 1.2, gap: 2.5, power: 4, minSlope: -0.45,   // < 0: a thin mirrored sliver at the very rim, as in Apple's private filter at high amounts (Kyant0 capture)
+    ior: 1.5, tau: 1.2, gap: 2.5, power: 4, minSlope: -0.7,   // < 0: a mirrored sliver at the very rim, as in Apple's private filter at high amounts (Kyant0 capture); -0.45 -> -0.7 fitted by eye to a native iOS 26 tab bar, where text at the bar edge shows mirrored
     // frost: native iOS 27 tab bar shows the list text behind it with ~1.4 pt of blur (stroke contrast
     // analysis on the reference capture), so the middle is frosted lightly; the face does the dimming
     // bezel = refraction band: a share of the shorter side (native iOS 27 slider thumb, 36 pt: the track is
     // straight inside and only bulges within ~4 pt of the ends)
-    size: { from: 44, to: 160, bezelShare: 0.17, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
+    // bezelShare 0.17 -> 0.21: a wider bent band at the bar edge, fitted by eye to a native iOS 26 tab bar
+    size: { from: 44, to: 160, bezelShare: 0.21, bezelMin: 3, bezelMax: 24, sigma: [2.0, 3.5] },
     // rimFace < 1 (less milk on the thin rim) was tested and rejected: on the native iOS 27 capture the
     // dark rim does not darken inside the silhouette (glass-lab metrics: profile error 7.4 -> 12.6)
     rimFrost: 0.3, rimFace: 1.0,      // frost / milky face at the silhouette, share of the thick middle
-    lift: { band: 0.5, tau: 0.9 },    // pressed: a wider dome (0.5 S) with a gentler slope
+    // pressed / selected lens: a dome over the outer 0.3 S with a gentler slope and a flat, slightly magnified
+    // middle (band 0.5 -> 0.3, magnify 1.03 -> 1.08: fitted by eye to a native iOS 26 tab-bar capture, where
+    // the text inside the lens stays sharp and readable and only the rim bends)
+    lift: { band: 0.3, tau: 0.9, magnify: 1.08 },
     // f0 = 0: a UI has no lit environment to reflect at normal incidence; with the physical 0.04 the whole
     // body lifts by ~8 luma on dark content, which the native capture does not show (interior = face only)
     // rim light weight: regular capsule +41 over its body, clear slider thumb +29 (native captures)
     // clear glass lights both rims almost equally (thumb top 75, bottom 76)
     fresnel: { f0: 0.0, env: 1.15, envClear: 1.0, sky: 1.0, glow: 0.7, glowClear: 1.4 },
     dispersion: 0.03,
+    lensDispersion: { gain: 0.3, band: 7, cap: 3 },   // selected-tab lens: fitted by eye to a native iOS 26 capture (rainbow band ~10 px, split 2-3 px)
   },
   lab: [
     { label: 'IOR', path: ['optics', 'ior'], min: 1.0, max: 2.0, step: 0.01 },
     { label: 'thickness', path: ['optics', 'tau'], min: 0, max: 1.5, step: 0.01 },
+    { label: 'lens fringe', path: ['optics', 'lensDispersion', 'gain'], min: 0, max: 0.6, step: 0.01 },
+    { label: 'lens fringe band', path: ['optics', 'lensDispersion', 'band'], min: 2, max: 24, step: 0.5 },
     { label: 'rim frost', path: ['optics', 'rimFrost'], min: 0, max: 1, step: 0.01 },
     { label: 'rim face', path: ['optics', 'rimFace'], min: 0, max: 1, step: 0.01 },
     { label: 'fresnel env', path: ['optics', 'fresnel', 'env'], min: 0, max: 1.5, step: 0.01 },
@@ -143,19 +150,22 @@ export function bezelShift(x, tau, ior, gap = 0, power = 3) {
 }
 
 /** Amplitude scale that keeps the content map monotonic for every thickness between the rest and the
- *  lifted value: d(within / magnify + shift)/d within >= minSlope (magnify = 1.03 when lifted). */
-export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3, tauLift = tau) {
+ *  lifted value: d(within / magnify + shift)/d within >= minSlope (magnify grows from 1.03 at rest, kept
+ *  conservative, to the lifted magnify along with the thickness). */
+export function bezelScale(tau, ior, minSlope = 0.12, gap = 0, power = 3, tauLift = tau, magnifyLift = GLASS.optics.lift.magnify ?? 1.03) {
   const pw = Math.max(power, 2);                     // power < 2 has an infinite slope at the plateau
-  let worst = 0; const N = 400;
+  let scale = 1; const N = 400;
   for (let j = 0; j <= 8; j++) {
     const t = tau + (tauLift - tau) * (j / 8);
+    let worst = 0;
     for (let i = 1; i <= N; i++) {
       const x0 = (i - 1) / N, x1 = i / N;
       worst = Math.max(worst, -(bezelShift(x1, t, ior, gap, pw) - bezelShift(x0, t, ior, gap, pw)) * N);
     }
+    const room = 1 / Math.max(1.03, 1 + (magnifyLift - 1) * (j / 8)) - minSlope;
+    if (worst > room) scale = Math.min(scale, room / worst);
   }
-  const room = 1 / 1.03 - minSlope;
-  return worst > room ? room / worst : 1;
+  return scale;
 }
 
 /** Size response for optics v3 (CSS px): bezel width and middle frost sigma. */

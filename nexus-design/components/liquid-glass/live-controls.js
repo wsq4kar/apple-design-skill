@@ -61,7 +61,7 @@ function overlay() {
   try { scene = new GlassScene(canvas, { source: src, overlay: true, merge: 0, followPointer: true, morph: false }); }
   catch { scene = null; }
   if (!scene || !scene.supported) { host.remove(); shared = { ok: false }; return shared; }
-  const shape = scene.add(lens, { variant: 'clear', interactive: true, radius: 'auto', elevation: 1.4 });
+  const shape = scene.add(lens, { variant: 'clear', interactive: true, radius: 'auto', elevation: 1.4, lens: true });
   shared = { ok: true, host, canvas, lens, src, scene, shape, owner: null };
   return shared;
 }
@@ -129,6 +129,18 @@ function activate(el, kind, e) {
     },
   };
   o.owner = api;
+  // the overlay is fixed to the viewport: if the page scrolls or the window changes, drop it at once
+  const drop = () => api.finish(true);
+  addEventListener('scroll', drop, { capture: true, passive: true, once: true });
+  addEventListener('resize', drop, { once: true });
+  addEventListener('blur', drop, { once: true });
+  const unhook = api.finish;
+  api.finish = (now) => {
+    removeEventListener('scroll', drop, { capture: true }); removeEventListener('resize', drop); removeEventListener('blur', drop);
+    unhook(now);
+  };
+  // safety net: a lens never outlives its gesture (lost pointerup, tab switch, detached element)
+  const guard = setInterval(() => { if (closed) clearInterval(guard); else if (!el.isConnected || (releasing && performance.now() - last > 2000)) { clearInterval(guard); api.finish(true); } }, 500);
   paint(); place(); raf = requestAnimationFrame(tick);
   return api;
 }
@@ -176,13 +188,14 @@ function bindSwitch(el) {
       el.addEventListener('click', (c) => c.preventDefault(), { once: true, capture: true });   // the drag already decided
       g.release();
     } else if (g) {
-      requestAnimationFrame(() => g?.release());       // tap: let the native click toggle first
+      const a = g;                                     // tap: let the native click toggle first, then settle
+      requestAnimationFrame(() => a.release());
     }
-    start = null;
-    setTimeout(() => { g = null; }, 0);
+    start = null; g = null;
   };
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', (e) => { end(e); });
+  el.addEventListener('pointercancel', (e) => { if (g) { g.finish(true); g = null; } start = null; void e; });
+  el.addEventListener('lostpointercapture', () => { if (g) { const a = g; g = null; start = null; requestAnimationFrame(() => a.release()); } });
 }
 
 // ---- slider ---------------------------------------------------------------------------------------

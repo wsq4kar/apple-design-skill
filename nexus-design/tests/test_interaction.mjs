@@ -95,6 +95,19 @@ try {
     await page.mouse.move(sw.x + (wasOn ? 4 : sw.width - 4), sw.y + sw.height / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(900);
     const done = await page.evaluate(() => ({ checked: document.getElementById('auto').checked, on: document.getElementById('auto').classList.contains('nx-live-on'), shown: document.querySelector('.nx-live-glass')?.style.opacity }));
     check('settings: dragging the lens across toggles once, then the plain thumb returns', done.checked === !wasOn && !done.on && done.shown === '0', JSON.stringify(done));
+    // a plain tap toggles and leaves no lens behind; scrolling during a press drops the lens at once
+    for (const tap of [1, 2]) {
+      await page.mouse.click(sw.x + sw.width / 2, sw.y + sw.height / 2); await page.waitForTimeout(900);
+      const t = await page.evaluate(() => ({ on: document.getElementById('auto').classList.contains('nx-live-on'), shown: document.querySelector('.nx-live-glass')?.style.opacity }));
+      check(`settings: tap ${tap} toggles and the lens is gone`, !t.on && t.shown === '0', JSON.stringify(t));
+    }
+    await page.mouse.move(sw.x + 10, sw.y + sw.height / 2); await page.mouse.down(); await page.waitForTimeout(150);
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; scrollBy(0, 40); });
+    await page.waitForTimeout(100);
+    const scrolled = await page.evaluate(() => ({ on: document.getElementById('auto').classList.contains('nx-live-on'), shown: document.querySelector('.nx-live-glass')?.style.opacity }));
+    await page.mouse.up(); await page.evaluate(() => { scrollTo(0, 0); document.body.style.minHeight = ''; });
+    check('settings: scrolling during a press drops the lens', !scrolled.on && scrolled.shown === '0', JSON.stringify(scrolled));
+    await page.waitForTimeout(300);
     await page.click('#reset');
     const btn = await page.locator('#confirm').boundingBox();
     await page.mouse.move(btn.x + btn.width / 2, btn.y + btn.height / 2); await page.mouse.down(); await page.waitForTimeout(200);

@@ -60,7 +60,15 @@
     c.save(); c.beginPath(); c.rect(640, 0, 640, 470); c.clip();
     c.drawImage(map, 300 * dpr, 60 * dpr, 640 * dpr, 470 * dpr, 640, 0, 640, 470); c.restore();
     const bars = ['#FF383C', '#FF8D28', '#FFCC00', '#34C759', '#00C3D0', '#0088FF', '#6155F5', '#CB30E0'];
-    bars.forEach((col, i) => { c.fillStyle = col; c.fillRect(640 + i * 80, 470, 81, 170); });
+    // diagonal bands, thin rules and dots: the edge of the tab bar has something to bend at every angle
+    c.save(); c.beginPath(); c.rect(640, 470, 640, 170); c.clip();
+    c.translate(960, 555); c.rotate(-0.42);
+    for (let i = 0; i < 16; i++) { c.fillStyle = bars[i % 8]; c.fillRect(-640 + i * 80, -300, 81, 600); }
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let x = -520; x < 520; x += 40) c.fillRect(x, -300, 3, 600);
+    c.restore();
+    c.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(700 + i * 68, 500 + (i % 3) * 52, 9 + (i % 4) * 3, 0, 7); c.fill(); }
   }
   paint();
   const scene = new GlassScene(document.getElementById('glass'), { source: src, merge: 18 });
@@ -68,7 +76,7 @@
   scene.add($('search'));
   scene.add($('round'), { variant: 'clear' });
   scene.add($('tabs'));
-  const lens = scene.add($('lens'), { lift: 1 });
+  const lens = scene.add($('lens'), { lift: 1, lens: true });
   const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
   // t in 0..1 loops: capsule glides over the heading and checker; the lifted lens hops between tabs
   window.frame = (t) => {
