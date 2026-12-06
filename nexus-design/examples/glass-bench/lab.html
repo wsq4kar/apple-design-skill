@@ -35,6 +35,10 @@
   .native #pill { font-size: 0; }
   .native #pill, .native #panel { cursor: grab; touch-action: none; }
   .native #tabs, .native #lens { cursor: pointer; touch-action: none; }
+  @media (max-width: 520px) { #lens { left: 6%; top: 50%; } #panel { width: 40%; } }
+  #ctl summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+  #ctl:not(:has(details[open])) { width: auto; padding: 6px 12px; }
+  #ctl { max-height: 70vh; overflow: auto; }
   #ctl { position: fixed; right: 10px; bottom: 10px; width: 250px; padding: 10px 12px; border-radius: 14px; background: rgba(28,28,30,.86); color: #fff; font: 12px/1.3 var(--nx-font-text); pointer-events: auto; }
   #ctl label { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 6px; margin: 3px 0; }
   #ctl input[type=range] { width: 100%; }
@@ -57,19 +61,20 @@
     <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-gear_alt_fill"/></svg>
   </div>
 </div>
-<form id="ctl" hidden>
-  <div class="row"><select id="eng"><option value="v3">current</option><option value="v2">v2 baseline</option></select>
-  <select id="scn"><option>mix</option><option>lines</option><option>text</option><option>map</option><option>native</option><option>photo</option></select>
-  <select id="bgs"><option>light</option><option>dark</option></select></div>
+<form id="ctl" hidden aria-label="Glass lab controls"><details>
+  <summary>Controls</summary>
+  <div class="row"><select id="eng" aria-label="Engine"><option value="v3">current</option><option value="v2">v2 baseline</option></select>
+  <select id="scn" aria-label="Scene"><option>mix</option><option>lines</option><option>text</option><option>map</option><option>native</option><option>photo</option></select>
+  <select id="bgs" aria-label="Background"><option>light</option><option>dark</option></select></div>
   <div id="sliders"></div>
-</form>
+</details></form>
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <script type="module">
   import { drawMap } from '../maps-glass/map.js';
   import { loadIcons } from '../shared/load-icons.js';
   const q = new URLSearchParams(location.search);
   const engine = q.get('engine') === 'v2' ? 'v2' : 'v3';
-  const scene = q.get('scene') || 'mix';
+  let scene = q.get('scene') || 'mix';
   const bg = q.get('bg') || (scene === 'native' ? 'dark' : 'light');
   const dark = bg === 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -85,7 +90,7 @@
   const src = document.createElement('canvas');
   const map = document.createElement('canvas');
   let photo = null;
-  if (q.get('photo')) { photo = new Image(); photo.src = q.get('photo'); await photo.decode().catch(() => { photo = null; }); }
+  if (q.get('photo')) { photo = new Image(); photo.crossOrigin = 'anonymous'; photo.src = q.get('photo'); await photo.decode().catch(() => { photo = null; }); }
   const frozen = q.get('t') !== null;
   const t0 = frozen ? Number(q.get('t')) : 0;
   const ink = dark ? '#F2F2F7' : '#111114', paper = dark ? '#000000' : '#FFFFFF';
@@ -176,6 +181,25 @@
   add('tabs'); const lens = add('lens', { lens: true, lift: nat ? 0.25 : (q.get('press') === '0' ? 0 : 1), stretch: !nat });
   if (nat) for (const s of gs.shapes) if (s.el.id === 'pill' || s.el.id === 'panel') s.stretch = false;
   window.__scene = gs; window.__material = M;
+  const repaint = () => { paint(frozen ? t0 : performance.now()); gs.invalidate(); };
+
+  // accessibility: the demo shapes are focusable buttons (Enter / Space press them), the bar is a real tablist
+  const names = { search: nat ? 'Regular Glass' : 'Search', round: 'Voice', panel: 'Regular panel', pill: 'Clear', tabs: null };
+  for (const [id, label] of Object.entries(names)) {
+    const el = document.getElementById(id);
+    if (id === 'tabs') continue;
+    el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', label);
+  }
+  document.getElementById('lens').setAttribute('aria-hidden', 'true'); document.getElementById('lens').tabIndex = -1;
+  {
+    const bar = document.getElementById('tabs'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Tabs');
+    [...bar.querySelectorAll('svg')].forEach((svg, i) => {
+      svg.setAttribute('role', 'tab'); svg.setAttribute('aria-label', ['Airplane', 'Notifications', 'Camera', 'Settings'][i]);
+      svg.setAttribute('aria-selected', String(i === 0)); svg.tabIndex = 0;
+      const pick = () => bar.querySelectorAll('svg').forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
+      svg.addEventListener('click', pick); svg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+  }
 
   if (nat) {
     // live controls: drag the slider thumbs (Stepped snaps to quarters), tap or drag along the tab bar
@@ -183,7 +207,7 @@
     const lo = 24 + 27.5, hi = () => col() - 24 - 27.5;
     const sliders = [document.getElementById('pill'), document.getElementById('panel')];
     const thumbTop = [150, 226];
-    const placeThumb = (i) => { sliders[i].style.left = `${nv.center[i] - 27.5}px`; };
+    const placeThumb = (i) => { sliders[i].style.left = `${nv.center[i] - 27.5}px`; repaint(); };
     const springTo = (get, set, target, done) => {   // small critically-damped glide for snaps
       let v = 0; let last = performance.now();
       const step = (t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t;
@@ -221,6 +245,7 @@
         e.preventDefault(); setValue(value() + d * (i ? 0.25 : 0.05), i === 1);
       });
       el.style.top = `${thumbTop[i]}px`;
+      el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100'); el.setAttribute('aria-valuenow', String(Math.round(value() * 100)));
     });
     // tab bar: the selection lens glides to the tapped tab and can be dragged along the bar
     const tabs = document.getElementById('tabs'), lensEl = document.getElementById('lens');
@@ -244,19 +269,23 @@
       el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     }
-    tabs.setAttribute('role', 'tablist');
   }
 
   // drop an image -> photo scene
   addEventListener('dragover', (e) => e.preventDefault());
   addEventListener('drop', async (e) => {
     e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return;
-    photo = new Image(); photo.src = URL.createObjectURL(f); await photo.decode(); paint(t0); gs.invalidate();
+    const img = new Image(); img.src = URL.createObjectURL(f);
+    try { await img.decode(); } catch { return; }
+    photo = img; scene = 'photo'; document.body.classList.remove('native');
+    const s = document.getElementById('scn'); if (s) s.value = 'photo';
+    repaint();
   });
 
   // controls: live edits of the material object (current engine exposes the keys it reads)
   if (q.get('panel') !== '0' && !frozen) {
     const ctl = document.getElementById('ctl'); ctl.hidden = false;
+    ctl.querySelector('details').open = innerWidth > 520;
     const sel = (id, v, key) => { const s = document.getElementById(id); s.value = v; s.onchange = () => { q.set(key, s.value); location.search = q; }; };
     sel('eng', engine, 'engine'); sel('scn', scene, 'scene'); sel('bgs', bg, 'bg');
     const knobs = (window.__labKnobs = M.lab || []);
@@ -272,8 +301,11 @@
       box.append(l);
     }
   }
-  if (!frozen) { const loop = (t) => { paint(t); gs.invalidate(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  // only scenes with moving content repaint every frame; the rest repaint when something changes
+  const animated = () => scene === 'mix' || (scene === 'photo' && !photo);
+  if (!frozen && animated()) { const loop = (t) => { paint(t); gs.invalidate(); if (animated()) requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   else gs.invalidate();
+  addEventListener('resize', repaint);
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
 </script>
 </body>

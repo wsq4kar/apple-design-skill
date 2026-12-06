@@ -115,6 +115,10 @@ export class GlassScene {
         this.requestFrame();
       };
       ['pointerup', 'pointercancel'].forEach((t) => on(t, up));
+      // keyboard: a focusable glass control answers Enter / Space like a press (same spring as the pointer)
+      on('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && el.tabIndex >= 0) { shape.target = 1; shape.glowT = 0.6; this.requestFrame(); } });
+      on('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { shape.target = shape.lift; shape.glowT = 0; this.requestFrame(); } });
+      on('blur', () => { shape.target = shape.lift; shape.glowT = 0; this.requestFrame(); });
       on('pointerleave', (e) => { if (!shape.down) { shape.glowT = 0; shape.light = null; this.requestFrame(); } });
     }
     el.classList.add('nx-glass-host');

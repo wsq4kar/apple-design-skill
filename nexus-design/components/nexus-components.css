@@ -327,6 +327,9 @@ html:root .nx-glass-host[data-glass-contrast="low"][data-glass-tone="light"] { t
 .nx-switch.nx-live-on::after { opacity: 0; transition: none; }
 .nx-slider.nx-live-on::-webkit-slider-thumb, input[data-live-glass].nx-live-on::-webkit-slider-thumb { opacity: 0; }
 
+/* keyboard focus on glass controls (the engine animates the same press for Enter / Space) */
+.nx-glass-host:focus-visible, .nx-dom-glass:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 3px; }
+
 /* press morph (pressMorph): light gathers under the finger inside a glass button */
 .nx-press { position: relative; isolation: isolate; }
 .nx-press::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;

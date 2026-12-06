@@ -108,6 +108,35 @@ try {
     await page.mouse.up(); await page.evaluate(() => { scrollTo(0, 0); document.body.style.minHeight = ''; });
     check('settings: scrolling during a press drops the lens', !scrolled.on && scrolled.shown === '0', JSON.stringify(scrolled));
     await page.waitForTimeout(300);
+    // glass lab: mobile layout, accessibility names, slider ranges, photo scene, static scenes stay still
+    {
+      const lab = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      await lab.goto(`${base}/examples/glass-bench/lab.html?scene=mix`);
+      await lab.waitForSelector('html[data-ready="true"]', { state: 'attached' });
+      const hit = await lab.evaluate(() => [...document.querySelectorAll('#tabs svg')].map((n) => { const r = n.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && !t.closest('#ctl'); }));
+      check('lab: tab icons are not covered by the controls panel at 390 px', hit.every(Boolean), JSON.stringify(hit));
+      const ov = await lab.evaluate(() => { const a = document.getElementById('pill').getBoundingClientRect(), b = document.getElementById('lens').getBoundingClientRect(); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); });
+      check('lab: Clear pill and lens do not overlap at 390 px', ov === 0, `${ov.toFixed(0)} px2`);
+      const names = await lab.evaluate(() => ({ selects: [...document.querySelectorAll('#ctl select')].every((x) => x.getAttribute('aria-label')), tabs: [...document.querySelectorAll('#tabs [role=tab]')].length, buttons: [...document.querySelectorAll('.ui [role=button]')].every((x) => x.tabIndex === 0 && x.getAttribute('aria-label')) }));
+      check('lab: selects named, tablist has tab children, glass shapes are focusable buttons', names.selects && names.tabs === 4 && names.buttons, JSON.stringify(names));
+      const gap = await lab.evaluate(() => { const m = window.__material.optics.gap; const r = [...document.querySelectorAll('#sliders input')].find((i) => i.parentElement.textContent.includes('air gap')); return { gap: m, max: +r.max, shown: +r.value }; });
+      check('lab: air gap preset is reachable by its slider', gap.gap <= gap.max && Math.abs(gap.shown - gap.gap) < 0.01, JSON.stringify(gap));
+      await lab.close();
+      const nat = await browser.newPage({ viewport: { width: 420, height: 460 } });
+      await nat.goto(`${base}/examples/glass-bench/lab.html?scene=native&panel=0`);
+      await nat.waitForSelector('html[data-ready="true"]', { state: 'attached' });
+      const now = await nat.evaluate(() => document.getElementById('panel').getAttribute('aria-valuenow'));
+      check('lab: Stepped slider reports aria-valuenow before the first input', now !== null && now !== '', String(now));
+      await nat.close();
+      const still = await browser.newPage({ viewport: { width: 600, height: 400 } });
+      await still.goto(`${base}/examples/glass-bench/lab.html?scene=lines&panel=0`);
+      await still.waitForSelector('html[data-ready="true"]', { state: 'attached' });
+      await still.evaluate(() => { window.__draws = 0; const gl = window.__scene.gl; const o = gl.drawArrays.bind(gl); gl.drawArrays = (...a) => { window.__draws++; return o(...a); }; });
+      await still.waitForTimeout(1000);
+      const draws = await still.evaluate(() => window.__draws);
+      check('lab: a static scene does not redraw every frame', draws <= 3, `${draws} draws in 1 s`);
+      await still.close();
+    }
     await page.click('#reset');
     const btn = await page.locator('#confirm').boundingBox();
     await page.mouse.move(btn.x + btn.width / 2, btn.y + btn.height / 2); await page.mouse.down(); await page.waitForTimeout(200);

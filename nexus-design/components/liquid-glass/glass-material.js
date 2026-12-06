@@ -98,7 +98,7 @@ export const GLASS = {
     { label: 'fresnel env', path: ['optics', 'fresnel', 'env'], min: 0, max: 1.5, step: 0.01 },
     { label: 'sky', path: ['optics', 'fresnel', 'sky'], min: 0, max: 1, step: 0.01 },
     { label: 'far glow', path: ['optics', 'fresnel', 'glow'], min: 0, max: 1, step: 0.01 },
-    { label: 'air gap', path: ['optics', 'gap'], min: 0, max: 1.5, step: 0.01 },
+    { label: 'air gap', path: ['optics', 'gap'], min: 0, max: 3, step: 0.01 },
     { label: 'profile pow', path: ['optics', 'power'], min: 2, max: 5, step: 0.1 },
   ],
   solid: { light: [0.965, 0.965, 0.972], dark: [0.118, 0.118, 0.125] },
