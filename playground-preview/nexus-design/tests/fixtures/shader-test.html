@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>shader test</title>
+<style>
+  html, body { margin: 0; width: 400px; height: 200px; overflow: hidden; background: #000; }
+  canvas { position: absolute; left: 0; top: 0; width: 400px; height: 200px; }
+  #glass1 { position: absolute; left: 100px; top: 50px; width: 200px; height: 100px; border-radius: 30px; }
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="glass1"></div>
+<script type="module">
+  import { GlassScene } from '../../components/liquid-glass/nexus-glass.js';
+  import { GLASS } from '../../components/liquid-glass/glass-material.js';
+  import { glass } from '../../components/liquid-glass/dom-glass.js';
+  // Source: horizontal ramp, red channel = x / width, so a horizontal displacement is measurable.
+  const src = document.createElement('canvas');
+  src.width = 400; src.height = 200;
+  const ctx = src.getContext('2d');
+  for (let x = 0; x < 400; x++) { ctx.fillStyle = `rgb(${Math.round((x / 399) * 255)}, 64, 128)`; ctx.fillRect(x, 0, 1, 200); }
+  const params = new URLSearchParams(location.search);
+  // neutral material: no tone, frost, light or shadow -> only geometry/refraction is under test
+  const neutral = structuredClone(GLASS);
+  neutral.frost = { ...neutral.frost, regularSigmaPerSize: 0, regularSigmaMin: 0, regularSigmaMax: 0, clearSigma: 0, sharpRim: 0 };
+  neutral.face = { light: { lift: 0, gain: 1, curve: 0, saturation: 1 }, dark: { lift: 0, gain: 1, curve: 0, saturation: 1 } };
+  neutral.lighting = { light: { gleam: 0, sheen: 0, shade: 0, hairline: 0 }, dark: { gleam: 0, sheen: 0, shade: 0, hairline: 0 } };
+  neutral.size = null; neutral.adapt = null;   // fixed rim band 15 (model in test_browser.mjs)
+  // optics v3 (WebGL): fixed 15 px bezel, no frost, no Fresnel light
+  neutral.optics = { ...neutral.optics, size: { ...neutral.optics.size, bezel: [15, 15], sigma: [0, 0] }, fresnel: { f0: 0, env: 0, sky: 0, glow: 0 } };
+  neutral.reflect = 0; neutral.clearDim = 0; neutral.shadowRest = { y: 0, sigma: 1, alpha: 0 };
+  const engine = params.get('engine') || 'webgl';
+  if (engine === 'dom') {
+    // the ramp is shown in a plain 2D canvas; dom-glass refracts it through backdrop-filter
+    const c = document.getElementById('c'); c.width = 400; c.height = 200; c.getContext('2d').drawImage(src, 0, 0);
+    window.__dg = glass(document.getElementById('glass1'), { material: neutral, followPointer: false });
+    window.sceneSupported = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
+  }
+  const scene = engine === 'webgl' ? new GlassScene(document.getElementById('c'), { source: src, merge: 0, material: neutral }) : null;
+  if (scene) { scene.add(document.getElementById('glass1'), { radius: 30 }); if (params.get('rt') === '1') scene.setReducedTransparency(true); }
+  window.readPixel = (x, y) => {
+    const c = document.getElementById('c');
+    const tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
+    const t = tmp.getContext('2d'); t.drawImage(c, 0, 0);
+    const dpr = c.width / 400;
+    return Array.from(t.getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data);
+  };
+  if (scene) { window.sceneSupported = scene.supported; requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; })); }
+</script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexus Settings · iOS 27 style</title>
+<link rel="stylesheet" href="../../tokens/nexus.css">
+<link rel="stylesheet" href="../../components/nexus-components.css">
+<style>
+  html, body { margin: 0; background: var(--nx-system-grouped-background); }
+  body { min-height: 100vh; }
+  .page { max-width: 640px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) var(--nx-ios27-side-margin) 120px; }
+  .page[hidden] { display: none; }
+  .page.enter { animation: push var(--nx-spring-settle-ms) var(--nx-spring-settle) both; }
+  @keyframes push { from { transform: translateX(28%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .large { font-family: var(--nx-font-display); font-size: var(--nx-type-large-title-size); line-height: var(--nx-type-large-title-leading); font-weight: 700; letter-spacing: 0.005em; margin: 44px 4px 16px; }
+
+  /* status bar (phone-sized viewports only): content starts below it as on an iPhone */
+  .statusbar { display: none; }
+  @media (max-width: 500px) {
+    .statusbar { display: flex; position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 54px; align-items: center; justify-content: space-between; padding: 6px 30px 0 52px; pointer-events: none;
+      font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+    .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+    .statusbar svg { height: 12px; width: auto; }
+    .page { padding-top: 54px; }
+  }
+  /* navigation bar: glass back button (46 pt, measured), centered title */
+  .navbar { position: sticky !important; top: 0; z-index: 3; display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; min-height: 46px; padding: 4px 0 14px; }
+  @media (max-width: 500px) { .navbar { top: 54px; } }
+  .navbar h1 { margin: 1px 0 0; text-align: center; font-size: var(--nx-type-headline-size); line-height: 22px; font-weight: 600; letter-spacing: var(--nx-type-headline-tracking); }
+  .navbar .back { --_h: 46px; color: var(--nx-label); }
+  .chev-back { width: 26px; height: 26px; }           /* glyph ink 11 x 19 pt (measured) */
+  .nx-row__chevron { width: 16.5px !important; height: 16.5px !important; margin: 0 -5px 0 2px !important; } /* ink 6.5 x 12 pt */
+  .sub .nx-section-header:first-of-type { margin-top: 6px; }
+  .nx-section-footer { margin-top: 8px !important; font-size: 13px; line-height: 16.5px; }
+
+  .account { gap: 16px; padding: 12px 16px; min-height: 84px; }
+  .avatar { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #6C6C70; color: #fff; font-size: 23px; font-weight: 500; flex: none; }
+  .account .nx-row__title { white-space: normal; font-family: var(--nx-font-display); font-size: var(--nx-type-title3-size); line-height: 25px; font-weight: 600; letter-spacing: var(--nx-type-title3-tracking); }
+  .sub2 { display: block; font-size: var(--nx-type-footnote-size); line-height: var(--nx-type-footnote-leading); font-weight: 400; letter-spacing: var(--nx-type-footnote-tracking); color: var(--nx-text-secondary); }
+
+  /* appearance picker (measured: previews 71 x 154 pt, 65 pt gap, radios 18 pt) */
+  .picker { display: flex; justify-content: center; gap: 65px; padding: 31px 16px 32px; }
+  .choice { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .thumb { position: relative; width: 71px; height: 154px; border-radius: 12px; overflow: hidden; }
+  .thumb canvas { width: 100%; height: 100%; display: block; }
+  .thumb b { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-weight: 500; font-size: 21px; letter-spacing: -0.01em; color: #fff; text-shadow: 0 0 6px rgba(0,0,0,0.25); }
+  .thumb i { position: absolute; left: 4px; right: 4px; height: 21px; border-radius: 7px; background: rgba(255,255,255,0.34); -webkit-backdrop-filter: blur(5px) saturate(1.6); backdrop-filter: blur(5px) saturate(1.6); box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.7); }
+  .thumb i:nth-of-type(1) { top: 54px; } .thumb i:nth-of-type(2) { top: 79px; }
+  .thumb--dark i { background: rgba(255,255,255,0.13); box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.28); }
+  .choice input { appearance: none; margin: 0; width: 18px; height: 18px; border-radius: 50%; border: 1.3px solid var(--nx-tertiary-label); cursor: pointer; }
+  .choice input:checked { border: 0; background: var(--nx-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5 11.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+
+  /* Liquid Glass page (measured from the iOS 27 User Guide: 370 pt preview, 370 x 51 pt capsule slider) */
+  .glass-preview { position: relative; height: 370px; border-radius: 26px; overflow: hidden; margin-top: 6px; background: var(--nx-secondary-system-grouped-background); }
+  .glass-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gp-controls { position: absolute; left: 14px; right: 14px; bottom: 34px; display: flex; gap: 10px; }
+  .gp-round { width: 50px; height: 50px; border-radius: 25px; display: grid; place-items: center; }
+  .gp-pill { flex: 1; height: 50px; border-radius: 25px; display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--nx-text-secondary); font-size: 17px; }
+  .gp-round svg, .gp-pill svg { width: 19px; height: 19px; color: var(--nx-label); }
+  .glass-slider { display: flex; align-items: center; gap: 12px; height: 51px; margin-top: 36px; padding: 0 16px; border-radius: 26px; background: var(--nx-secondary-system-grouped-background); }
+  .glass-slider .end { width: 24px; height: 24px; flex: none; color: var(--nx-text-secondary); }
+  #glass { flex: 1; appearance: none; -webkit-appearance: none; height: 44px; background: transparent; margin: 0; --_p: 50%; cursor: pointer; }
+  #glass::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--nx-accent) var(--_p), var(--nx-system-fill) var(--_p)); }
+  #glass::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 24px; margin-top: -9px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.12); }
+  #glass::-moz-range-thumb { width: 36px; height: 24px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .ts-sample { margin: 8px 4px 20px; font-size: 17px; line-height: 22px; color: var(--nx-text-secondary); }
+  .slider-row { display: flex; align-items: center; gap: 12px; padding: 4px 16px; color: var(--nx-text-secondary); }
+  .slider-row .small { font-size: 13px; } .slider-row .big { font-size: 21px; }
+
+  /* bottom search, as in iOS 26/27: floating glass capsule */
+  .dock { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 3; display: flex; justify-content: center; padding: 0 28px; pointer-events: none; }
+  .dock .nx-search { pointer-events: auto; width: 100%; max-width: 420px; min-height: var(--nx-ios27-bottom-search-height); padding-right: 6px; color: var(--nx-label); }
+  .dock .nx-search .nx-icon { width: 19px; height: 19px; }
+  .navbar #back .nx-icon { width: 11px; height: 19px; }
+  .dock .nx-btn { --_h: 44px; background: transparent; color: var(--nx-label); }
+  .none { padding: 40px 16px; text-align: center; color: var(--nx-text-secondary); }
+
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.2); display: none; place-items: center; z-index: 10; }
+  .nx-alert.nx-dom-glass:not(.nx-dom-glass--fallback) { background: transparent; }
+  .nx-alert .nx-btn { border-radius: 999px; }
+  .scrim[data-open="true"] { display: grid; }
+  .nx-alert { width: 300px; border-radius: 34px; padding: 22px 16px 16px; text-align: left; background: color-mix(in srgb, var(--nx-secondary-system-grouped-background) 82%, transparent); }
+  .nx-alert .nx-alert__title, .nx-alert .nx-alert__msg { padding: 0 8px; }
+  .nx-alert .nx-alert__msg { margin: 6px 0 18px; font-size: var(--nx-type-subhead-size); line-height: var(--nx-type-subhead-leading); }
+  .nx-alert .nx-btn { --_h: 48px; }
+</style>
+</head>
+<body class="nx">
+<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="icons"><svg viewBox="0 0 256 256" fill="currentColor"><use href="#f-cell-signal-full"/></svg><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-wifi"/></svg><svg viewBox="0 0 56 56" fill="currentColor" style="height:13px"><use href="#g-battery_100"/></svg></span></div>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+
+<main class="page" id="home">
+  <h1 class="large">Settings</h1>
+  <div id="groups">
+  <ul class="nx-list">
+    <li><a class="nx-row account" href="#"><span class="avatar" aria-hidden="true">AK</span><span class="nx-row__title">Alex Kim<span class="sub2">Apple Account, iCloud, and more</span></span><svg class="nx-icon nx-row__chevron" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+  <ul class="nx-list" data-list="radio"></ul>
+  <ul class="nx-list" data-list="alerts"></ul>
+  <ul class="nx-list" data-list="device"></ul>
+  </div>
+  <p class="none" id="none" hidden>No Results</p>
+</main>
+
+<div class="nx-scroll-edge-bottom" id="edge" aria-hidden="true"></div>
+<div class="dock" id="dock">
+  <label class="nx-search" id="searchbar">
+    <svg class="nx-icon" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-search"/></svg>
+    <input id="q" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off">
+    <button class="nx-btn nx-btn--icon" aria-label="Dictate"><svg class="nx-icon" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-mic_fill"/></svg></button>
+  </label>
+</div>
+
+<main class="page sub" id="appearance" hidden>
+  <header class="navbar nx-scroll-edge-top">
+    <button class="nx-btn nx-btn--icon back" data-back aria-label="Back"><svg class="chev-back" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_left"/></svg></button>
+    <h1>Appearance</h1>
+  </header>
+  <h2 class="nx-section-header" id="ap-h">Appearance</h2>
+  <ul class="nx-list">
+    <li class="picker" role="radiogroup" aria-labelledby="ap-h">
+      <label class="choice"><span class="thumb" aria-hidden="true"><canvas data-wall="light"></canvas><b>9:41</b><i></i><i></i></span>Light<input type="radio" name="ap" value="light"></label>
+      <label class="choice"><span class="thumb thumb--dark" aria-hidden="true"><canvas data-wall="dark"></canvas><b>9:41</b><i></i><i></i></span>Dark<input type="radio" name="ap" value="dark"></label>
+    </li>
+    <li><label class="nx-row"><span class="nx-row__title">Automatic</span><input class="nx-switch" type="checkbox" role="switch" id="auto"></label></li>
+  </ul>
+  <p class="nx-section-footer">Switches between light and dark automatically at sunset and sunrise.</p>
+
+  <ul class="nx-list">
+    <li><a class="nx-row" href="#" data-go="glass"><span class="nx-row__title">Liquid Glass</span><span class="nx-row__value" id="glass-value">Default</span><svg class="nx-icon nx-row__chevron" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+  <p class="nx-section-footer">Liquid Glass adapts to the content beneath it.</p>
+
+  <ul class="nx-list">
+    <li><a class="nx-row" href="#" data-go="textsize"><span class="nx-row__title">Text Size</span><svg class="nx-icon nx-row__chevron" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><label class="nx-row"><span class="nx-row__title">Bold Text</span><input class="nx-switch" type="checkbox" role="switch" id="bold"></label></li>
+    <li><label class="nx-row"><span class="nx-row__title">Reduce Transparency</span><input class="nx-switch" type="checkbox" role="switch" id="rt"></label></li>
+  </ul>
+
+  <ul class="nx-list">
+    <li><a class="nx-row" href="#"><span class="nx-row__title">Display Zoom</span><span class="nx-row__value">Default</span><svg class="nx-icon nx-row__chevron" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+
+  <ul class="nx-list">
+    <li><button class="nx-row" id="reset" style="color:var(--nx-destructive-text)">Reset Appearance…</button></li>
+  </ul>
+</main>
+
+<main class="page sub" id="glass-page" hidden>
+  <header class="navbar nx-scroll-edge-top">
+    <button class="nx-btn nx-btn--icon back" data-back aria-label="Back"><svg class="chev-back" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_left"/></svg></button>
+    <h1>Liquid Glass</h1>
+  </header>
+  <div class="glass-preview" aria-hidden="true">
+    <canvas id="gp-canvas"></canvas>
+    <div class="gp-controls"><span class="gp-round" id="gp-a"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-line_horizontal_3"/></svg></span><span class="gp-pill" id="gp-b"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-search"/></svg>Search</span></div>
+  </div>
+  <div class="glass-slider">
+    <svg class="end" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_on_rectangle"/></svg>
+    <input id="glass" data-live-glass data-thumb="36x24" type="range" min="0" max="100" step="1" value="50" list="glass-ticks" aria-label="Liquid Glass, clear to tinted" aria-valuetext="Default">
+    <datalist id="glass-ticks"><option value="0"></option><option value="50"></option><option value="100"></option></datalist>
+    <svg class="end" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_fill_on_rectangle_fill"/></svg>
+  </div>
+  <p class="nx-section-footer">Clear shows more of the content beneath. Tinted adds opacity and contrast to content and controls.</p>
+</main>
+
+<main class="page sub" id="textsize" hidden>
+  <header class="navbar nx-scroll-edge-top">
+    <button class="nx-btn nx-btn--icon back" data-back aria-label="Back"><svg class="chev-back" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_left"/></svg></button>
+    <h1>Text Size</h1>
+  </header>
+  <p class="ts-sample">Apps that support Dynamic Type adjust to the reading size you choose below.</p>
+  <ul class="nx-list">
+    <li class="slider-row"><span class="small" aria-hidden="true">A</span><input class="nx-slider" id="size" type="range" min="0" max="6" step="1" value="3" aria-label="Text size"><span class="big" aria-hidden="true">A</span></li>
+  </ul>
+</main>
+
+<div class="scrim" id="scrim" data-open="false">
+  <div class="nx-alert nx-glass" role="alertdialog" aria-modal="true" aria-labelledby="al-t" aria-describedby="al-m">
+    <p class="nx-alert__title" id="al-t">Reset Appearance?</p>
+    <p class="nx-alert__msg nx-secondary" id="al-m">Appearance, Liquid Glass and text settings return to their defaults.</p>
+    <div class="nx-alert__actions">
+      <button class="nx-btn" id="cancel">Cancel</button>
+      <button class="nx-btn nx-btn--prominent nx-btn--destructive" id="confirm">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { enhanceAll } from '../../components/nexus-components.js';
+  import { loadIcons } from '../shared/load-icons.js';
+  import { drawMap } from '../maps-glass/map.js';
+  import { glass } from '../../components/liquid-glass/dom-glass.js';
+  import { GlassScene } from '../../components/liquid-glass/nexus-glass.js';
+  import { enhanceLiveGlass, pressMorph } from '../../components/liquid-glass/live-controls.js';
+  import { detectSF } from '../../components/sf-detect.js';
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+
+  // iOS-style glyphs: Framework7 Icons (MIT); Bluetooth from Phosphor (F7 has no Bluetooth mark)
+  await loadIcons($('sprite'), ['chevron_left', 'chevron_right', 'search', 'mic_fill', 'airplane', 'wifi', 'antenna_radiowaves_left_right', 'battery_100', 'bell_fill', 'speaker_3_fill', 'moon_fill', 'hourglass', 'gear_alt_fill', 'sun_max_fill', 'person_alt_circle_fill', 'camera_fill', 'rectangle_on_rectangle', 'rectangle_fill_on_rectangle_fill', 'line_horizontal_3'], { set: 'f7', prefix: 'g-' });
+  await loadIcons($('sprite'), ['bluetooth', 'cell-signal-full'], { set: 'phosphor-fill', prefix: 'f-' });
+  detectSF();
+
+  const icon = (n) => n === 'bluetooth'
+    ? '<svg class="nx-icon" viewBox="0 0 256 256" fill="currentColor"><use href="#f-bluetooth"/></svg>'
+    : `<svg class="nx-icon" viewBox="0 0 56 56" fill="currentColor"><use href="#g-${n}"/></svg>`;
+  const chev = '<svg class="nx-icon nx-row__chevron" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg>';
+  const row = ([glyph, color, title, value, id, kind]) => {
+    const inner = `<span class="nx-badge-icon" style="--_c:var(--nx-${color})">${icon(glyph)}</span><span class="nx-row__title">${title}</span>`;
+    if (kind === 'switch') return `<li><label class="nx-row nx-row--with-icon">${inner}<input class="nx-switch" type="checkbox" role="switch" id="${id}"></label></li>`;
+    return `<li><a class="nx-row nx-row--with-icon" href="#" ${id ? `id="${id}"` : ''}>${inner}${value ? `<span class="nx-row__value">${value}</span>` : ''}${chev}</a></li>`;
+  };
+  const data = {
+    radio: [['airplane', 'orange', 'Airplane Mode', '', 'airplane', 'switch'], ['wifi', 'blue', 'Wi-Fi', 'Home 5G'], ['bluetooth', 'blue', 'Bluetooth', 'On'], ['antenna_radiowaves_left_right', 'green', 'Cellular'], ['battery_100', 'green', 'Battery']],
+    alerts: [['bell_fill', 'red', 'Notifications'], ['speaker_3_fill', 'pink', 'Sounds & Haptics'], ['moon_fill', 'indigo', 'Focus'], ['hourglass', 'indigo', 'Screen Time']],
+    device: [['gear_alt_fill', 'gray', 'General'], ['sun_max_fill', 'blue', 'Appearance', '', 'to-appearance'], ['person_alt_circle_fill', 'blue', 'Accessibility'], ['camera_fill', 'gray', 'Camera']],
+  };
+  for (const [k, rows] of Object.entries(data)) document.querySelector(`[data-list="${k}"]`).innerHTML = rows.map(row).join('');
+
+  // original wallpapers for the previews: our own procedural map, without labels
+  for (const c of document.querySelectorAll('canvas[data-wall]')) {
+    c.width = 288; c.height = 616;
+    drawMap(c.getContext('2d'), 288, 616, { dark: c.dataset.wall === 'dark', dpr: 1.4, avoid: [{ x: -999, y: -999, w: 3000, h: 3000 }] });
+  }
+
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const sync = () => {
+    const t = root.dataset.theme;
+    $('auto').checked = !t;
+    const cur = t || (sysDark.matches ? 'dark' : 'light');
+    document.querySelector(`input[name=ap][value=${cur}]`).checked = true;
+  };
+  if (params.get('theme')) root.dataset.theme = params.get('theme');
+  sync();
+  sysDark.addEventListener('change', sync);
+  document.querySelectorAll('input[name=ap]').forEach((r) => r.addEventListener('change', () => { root.dataset.theme = r.value; sync(); }));
+  $('auto').addEventListener('change', () => { if ($('auto').checked) delete root.dataset.theme; else root.dataset.theme = sysDark.matches ? 'dark' : 'light'; sync(); });
+
+  // Liquid Glass slider: clear <-> tinted, drives the material tint of this page
+  // Liquid Glass slider (iOS 27): clear <-> tinted drives the density of every glass surface
+  let preview = null;
+  const applyGlassTint = () => {
+    const v = $('glass').value / 100;
+    const dark = (root.dataset.theme || (sysDark.matches ? 'dark' : 'light')) === 'dark';
+    const a = 0.2 + v * 0.6;
+    root.style.setProperty('--nx-glass-regular-tint', dark ? `rgba(44,44,48,${a.toFixed(2)})` : `rgba(255,255,255,${a.toFixed(2)})`);
+    root.style.setProperty('--nx-dg-tint-min', (dark ? 0.18 + v * 0.5 : 0.04 + v * 0.5).toFixed(2));
+    const label = v < 0.34 ? 'Clear' : v > 0.66 ? 'Tinted' : 'Default';
+    $('glass-value').textContent = label; $('glass').setAttribute('aria-valuetext', label);
+    $('glass').style.setProperty('--_p', `${v * 100}%`);
+    if (preview) {
+      preview.opts.tintLight = { regular: [0.97, 0.97, 0.98, 0.15 + v * 0.7], clear: [1, 1, 1, 0.06] };
+      preview.opts.tintDark = { regular: [0.12, 0.12, 0.13, 0.3 + v * 0.6], clear: [0, 0, 0, 0.08] };
+      preview.invalidate();
+    }
+  };
+  $('glass').addEventListener('input', applyGlassTint);
+  new MutationObserver(() => { applyGlassTint(); paintPreview(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // preview card: our procedural map + real WebGL glass controls (no Apple imagery)
+  const gpSrc = document.createElement('canvas');
+  const paintPreview = () => {
+    const c = $('gp-canvas'); const r = c.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    gpSrc.width = Math.round(r.width * dpr); gpSrc.height = Math.round(r.height * dpr);
+    const dark = (root.dataset.theme || (sysDark.matches ? 'dark' : 'light')) === 'dark';
+    // the whole preview (image card + text) is the content layer, so the glass controls refract text too
+    const ctx = gpSrc.getContext('2d'); const W = r.width, H = r.height;
+    const cs = getComputedStyle(root);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = cs.getPropertyValue('--nx-secondary-system-grouped-background').trim() || '#fff'; ctx.fillRect(0, 0, W, H);
+    const img = document.createElement('canvas'); img.width = Math.round((W - 24) * dpr); img.height = Math.round(222 * dpr);
+    drawMap(img.getContext('2d'), img.width, img.height, { dark, dpr, offsetX: -30, offsetY: -40 });
+    ctx.save(); ctx.beginPath(); ctx.roundRect(12, 12, W - 24, 222, 18); ctx.clip(); ctx.drawImage(img, 12, 12, W - 24, 222); ctx.restore();
+    const label = cs.getPropertyValue('--nx-label').trim() || '#000';
+    ctx.fillStyle = label;
+    ctx.font = `700 22px ${cs.getPropertyValue('--nx-font-display')}`; ctx.fillText('Harbor Bay', 16, 266);
+    ctx.font = `400 17px ${cs.getPropertyValue('--nx-font-text')}`;
+    const words = 'The calm water inside the breakwater, a short walk from the ferry terminal and the old town.'.split(' ');
+    let line = '', y = 292;
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > W - 32) { ctx.fillText(line, 16, y); line = w; y += 22; } else line = t; }
+    ctx.fillText(line, 16, y);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    preview?.invalidate();
+  };
+  const ensurePreview = () => {
+    if (preview) { paintPreview(); return; }
+    paintPreview();
+    preview = new GlassScene($('gp-canvas'), { source: gpSrc, merge: 12, bezel: 14, thickness: 18, shadow: 0.1 });
+    preview.add($('gp-a'), { interactive: true }); preview.add($('gp-b'), { interactive: true });
+    applyGlassTint();
+  };
+  applyGlassTint();
+
+  $('rt').addEventListener('change', () => { root.dataset.reduceTransparency = String($('rt').checked); });
+  $('bold').addEventListener('change', () => { document.body.style.fontWeight = $('bold').checked ? '600' : ''; });
+
+  // simple push navigation: home -> appearance -> (glass | textsize)
+  const pages = { home: 'home', appearance: 'appearance', glass: 'glass-page', textsize: 'textsize' };
+  const parentOf = { appearance: 'home', glass: 'appearance', textsize: 'appearance' };
+  let current = 'home', lastTrigger = {};
+  const show = (view, animate = true, trigger = null) => {
+    if (trigger) lastTrigger[view] = trigger;
+    for (const [k, id] of Object.entries(pages)) $(id).hidden = k !== view;
+    const home = view === 'home';
+    $('dock').hidden = !home; $('dock').style.display = home ? '' : 'none'; $('edge').hidden = !home;
+    $(pages[view]).classList.toggle('enter', animate);
+    const back = current; current = view;
+    scrollTo(0, 0);
+    enhanceAll(); enhanceLiveGlass();
+    if (view === 'glass') requestAnimationFrame(ensurePreview);
+    requestAnimationFrame(() => window.__glasses?.forEach((g) => g.rebuild()));
+    if (animate) {
+      const goingBack = parentOf[back] === view;
+      const target = goingBack ? lastTrigger[back] : $(pages[view]).querySelector('[data-back]');
+      target?.focus({ preventScroll: true });
+    }
+  };
+  $('to-appearance').addEventListener('click', (e) => { e.preventDefault(); show('appearance', true, e.currentTarget); });
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.go, true, a); }));
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(parentOf[current] || 'home')));
+
+  $('q').addEventListener('input', () => {
+    const t = $('q').value.trim().toLowerCase();
+    let any = false;
+    document.querySelectorAll('#groups .nx-list').forEach((list) => {
+      let n = 0;
+      list.querySelectorAll(':scope > li').forEach((li) => { const hit = !t || li.textContent.toLowerCase().includes(t); li.hidden = !hit; n += hit; });
+      list.hidden = !n; any ||= !!n;
+    });
+    $('none').hidden = any;
+  });
+
+  const scrim = $('scrim');
+  // alert: Liquid Glass panel that refracts the page, springs in (slight overshoot), buttons answer the finger
+  const panel = scrim.querySelector('.nx-alert');
+  let alertGlass = null;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let alertOpen = false;   // logical state; the scrim stays painted until the dismiss animation ends
+  const setAlert = (open, viaKeyboard = false) => {
+    alertOpen = open;
+    if (open) {
+      scrim.dataset.open = 'true'; $('appearance').inert = true;
+      if (!alertGlass) { alertGlass = glass(panel, { variant: 'regular' }); if (!panel.classList.contains('nx-dom-glass--fallback')) panel.classList.remove('nx-glass'); }
+      const css = getComputedStyle(document.documentElement);
+      scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      panel.animate(still() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'scale(0.82)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+        still() ? { duration: 150 } : { duration: parseFloat(css.getPropertyValue('--nx-spring-expressive-ms')) || 600, easing: css.getPropertyValue('--nx-spring-expressive').trim() || 'ease-out' });
+      $('cancel').focus({ focusVisible: viaKeyboard });
+    } else {
+      $('appearance').inert = false;
+      const out = panel.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: still() ? 'scale(1)' : 'scale(0.94)', opacity: 0 }], { duration: 160, easing: 'ease-in' });
+      scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in' });
+      out.finished.then(() => { if (!alertOpen) scrim.dataset.open = 'false'; });
+    }
+  };
+  [$('cancel'), $('confirm')].forEach(pressMorph);
+  $('reset').addEventListener('click', (e) => setAlert(true, e.detail === 0));
+  $('cancel').addEventListener('click', () => { setAlert(false); $('reset').focus(); });
+  $('confirm').addEventListener('click', () => { setAlert(false); delete root.dataset.theme; $('glass').value = 50; $('size').value = 3; ['bold', 'rt'].forEach((i) => { $(i).checked = false; $(i).dispatchEvent(new Event('change')); }); sync(); applyGlassTint(); enhanceAll(); $('reset').focus(); });
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (alertOpen) { setAlert(false); $('reset').focus(); } else if (current !== 'home') show(parentOf[current]); });
+
+  if (pages[params.get('view')]) show(params.get('view'), false);
+  if (params.get('alert') === '1') { show('appearance', false); setAlert(true); }
+  if (current === 'glass') ensurePreview();
+  if (params.get('q')) { $('q').value = params.get('q'); $('q').dispatchEvent(new Event('input')); }
+  // optical glass on the navigation layer only (search capsule, back button)
+  const glasses = [glass($('searchbar'), { bezel: 16, thickness: 20 }), ...[...document.querySelectorAll('[data-back]')].map((b) => glass(b, { bezel: 12, thickness: 14 }))];
+  window.__glasses = glasses;
+  enhanceAll(); enhanceLiveGlass();
+  await document.fonts.ready;
+  glasses.forEach((g) => g.rebuild());
+  root.dataset.ready = 'true';
+</script>
+</body>
+</html>

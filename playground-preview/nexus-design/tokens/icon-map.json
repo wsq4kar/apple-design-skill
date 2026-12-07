@@ -1,0 +1,539 @@
+{
+ "$description": "Semantic icon map: SF Symbols name (Apple platforms only) -> licensed cross-platform equivalents. Lucide names verified against lucide-static 1.87.0; Material Symbols names verified against google/material-design-icons MaterialSymbolsRounded codepoints (fetched 2026-12-04). Run scripts/icon_lookup.py --verify to re-check.",
+ "sets": {
+  "lucide": {
+   "license": "ISC",
+   "package": "lucide-static@1.87.0",
+   "style": "2px stroke on 24 grid; set stroke-width 1.75 at 17-22px to sit closer to SF Symbols Regular"
+  },
+  "material-symbols": {
+   "license": "Apache-2.0",
+   "package": "@material-symbols/svg-400 or the variable font",
+   "style": "use the Rounded family, weight 400, opsz matched to size"
+  }
+ },
+ "icons": [
+  {
+   "sf": "magnifyingglass",
+   "meaning": "search",
+   "lucide": "search",
+   "material": "search"
+  },
+  {
+   "sf": "mic",
+   "meaning": "microphone / dictation",
+   "lucide": "mic",
+   "material": "mic"
+  },
+  {
+   "sf": "xmark",
+   "meaning": "close / dismiss",
+   "lucide": "x",
+   "material": "close"
+  },
+  {
+   "sf": "xmark.circle.fill",
+   "meaning": "clear text field",
+   "lucide": "circle-x",
+   "material": "cancel"
+  },
+  {
+   "sf": "plus",
+   "meaning": "add",
+   "lucide": "plus",
+   "material": "add"
+  },
+  {
+   "sf": "minus",
+   "meaning": "remove",
+   "lucide": "minus",
+   "material": "remove"
+  },
+  {
+   "sf": "chevron.left",
+   "meaning": "back / previous",
+   "lucide": "chevron-left",
+   "material": "chevron_left"
+  },
+  {
+   "sf": "chevron.right",
+   "meaning": "disclosure / next",
+   "lucide": "chevron-right",
+   "material": "chevron_right"
+  },
+  {
+   "sf": "chevron.down",
+   "meaning": "expand",
+   "lucide": "chevron-down",
+   "material": "expand_more"
+  },
+  {
+   "sf": "chevron.up",
+   "meaning": "collapse",
+   "lucide": "chevron-up",
+   "material": "expand_less"
+  },
+  {
+   "sf": "ellipsis",
+   "meaning": "more actions",
+   "lucide": "ellipsis",
+   "material": "more_horiz"
+  },
+  {
+   "sf": "ellipsis.circle",
+   "meaning": "more actions (toolbar)",
+   "lucide": "circle-ellipsis",
+   "material": "more_horiz"
+  },
+  {
+   "sf": "square.and.arrow.up",
+   "meaning": "share",
+   "lucide": "share",
+   "material": "ios_share"
+  },
+  {
+   "sf": "square.and.arrow.down",
+   "meaning": "save / download",
+   "lucide": "download",
+   "material": "download"
+  },
+  {
+   "sf": "trash",
+   "meaning": "delete",
+   "lucide": "trash-2",
+   "material": "delete"
+  },
+  {
+   "sf": "pencil",
+   "meaning": "edit",
+   "lucide": "pencil",
+   "material": "edit"
+  },
+  {
+   "sf": "square.and.pencil",
+   "meaning": "compose",
+   "lucide": "square-pen",
+   "material": "edit_square"
+  },
+  {
+   "sf": "gearshape",
+   "meaning": "settings",
+   "lucide": "settings",
+   "material": "settings"
+  },
+  {
+   "sf": "slider.horizontal.3",
+   "meaning": "filters / adjust",
+   "lucide": "sliders-horizontal",
+   "material": "tune"
+  },
+  {
+   "sf": "line.3.horizontal.decrease",
+   "meaning": "filter list",
+   "lucide": "list-filter",
+   "material": "filter_list"
+  },
+  {
+   "sf": "arrow.up.arrow.down",
+   "meaning": "sort",
+   "lucide": "arrow-up-down",
+   "material": "swap_vert"
+  },
+  {
+   "sf": "house",
+   "meaning": "home",
+   "lucide": "house",
+   "material": "home"
+  },
+  {
+   "sf": "person",
+   "meaning": "account",
+   "lucide": "user",
+   "material": "person"
+  },
+  {
+   "sf": "person.crop.circle",
+   "meaning": "profile avatar",
+   "lucide": "circle-user",
+   "material": "account_circle"
+  },
+  {
+   "sf": "person.2",
+   "meaning": "people / sharing",
+   "lucide": "users",
+   "material": "group"
+  },
+  {
+   "sf": "bell",
+   "meaning": "notifications",
+   "lucide": "bell",
+   "material": "notifications"
+  },
+  {
+   "sf": "bell.slash",
+   "meaning": "mute notifications",
+   "lucide": "bell-off",
+   "material": "notifications_off"
+  },
+  {
+   "sf": "heart",
+   "meaning": "favorite",
+   "lucide": "heart",
+   "material": "favorite"
+  },
+  {
+   "sf": "star",
+   "meaning": "rate / favorite",
+   "lucide": "star",
+   "material": "star"
+  },
+  {
+   "sf": "bookmark",
+   "meaning": "bookmark",
+   "lucide": "bookmark",
+   "material": "bookmark"
+  },
+  {
+   "sf": "tag",
+   "meaning": "tag / label",
+   "lucide": "tag",
+   "material": "sell"
+  },
+  {
+   "sf": "folder",
+   "meaning": "folder",
+   "lucide": "folder",
+   "material": "folder"
+  },
+  {
+   "sf": "doc",
+   "meaning": "document",
+   "lucide": "file",
+   "material": "description"
+  },
+  {
+   "sf": "doc.on.doc",
+   "meaning": "copy",
+   "lucide": "copy",
+   "material": "content_copy"
+  },
+  {
+   "sf": "paperclip",
+   "meaning": "attachment",
+   "lucide": "paperclip",
+   "material": "attach_file"
+  },
+  {
+   "sf": "link",
+   "meaning": "link",
+   "lucide": "link",
+   "material": "link"
+  },
+  {
+   "sf": "photo",
+   "meaning": "image",
+   "lucide": "image",
+   "material": "image"
+  },
+  {
+   "sf": "camera",
+   "meaning": "camera",
+   "lucide": "camera",
+   "material": "photo_camera"
+  },
+  {
+   "sf": "play.fill",
+   "meaning": "play",
+   "lucide": "play",
+   "material": "play_arrow"
+  },
+  {
+   "sf": "pause.fill",
+   "meaning": "pause",
+   "lucide": "pause",
+   "material": "pause"
+  },
+  {
+   "sf": "forward.fill",
+   "meaning": "skip forward",
+   "lucide": "skip-forward",
+   "material": "skip_next"
+  },
+  {
+   "sf": "backward.fill",
+   "meaning": "skip back",
+   "lucide": "skip-back",
+   "material": "skip_previous"
+  },
+  {
+   "sf": "speaker.wave.2",
+   "meaning": "volume",
+   "lucide": "volume-2",
+   "material": "volume_up"
+  },
+  {
+   "sf": "speaker.slash",
+   "meaning": "mute",
+   "lucide": "volume-x",
+   "material": "volume_off"
+  },
+  {
+   "sf": "wifi",
+   "meaning": "Wi-Fi",
+   "lucide": "wifi",
+   "material": "wifi"
+  },
+  {
+   "sf": "antenna.radiowaves.left.and.right",
+   "meaning": "cellular / broadcast",
+   "lucide": "radio",
+   "material": "cell_tower"
+  },
+  {
+   "sf": "battery.100",
+   "meaning": "battery",
+   "lucide": "battery-full",
+   "material": "battery_full"
+  },
+  {
+   "sf": "moon",
+   "meaning": "dark / focus",
+   "lucide": "moon",
+   "material": "dark_mode"
+  },
+  {
+   "sf": "sun.max",
+   "meaning": "light / brightness",
+   "lucide": "sun",
+   "material": "light_mode"
+  },
+  {
+   "sf": "lock",
+   "meaning": "locked",
+   "lucide": "lock",
+   "material": "lock"
+  },
+  {
+   "sf": "lock.open",
+   "meaning": "unlocked",
+   "lucide": "lock-open",
+   "material": "lock_open"
+  },
+  {
+   "sf": "eye",
+   "meaning": "show",
+   "lucide": "eye",
+   "material": "visibility"
+  },
+  {
+   "sf": "eye.slash",
+   "meaning": "hide",
+   "lucide": "eye-off",
+   "material": "visibility_off"
+  },
+  {
+   "sf": "calendar",
+   "meaning": "date",
+   "lucide": "calendar",
+   "material": "calendar_today"
+  },
+  {
+   "sf": "clock",
+   "meaning": "time / recent",
+   "lucide": "clock",
+   "material": "schedule"
+  },
+  {
+   "sf": "location",
+   "meaning": "current location",
+   "lucide": "navigation",
+   "material": "near_me"
+  },
+  {
+   "sf": "location.fill",
+   "meaning": "locate me",
+   "lucide": "locate-fixed",
+   "material": "my_location"
+  },
+  {
+   "sf": "map",
+   "meaning": "map",
+   "lucide": "map",
+   "material": "map"
+  },
+  {
+   "sf": "mappin",
+   "meaning": "place",
+   "lucide": "map-pin",
+   "material": "location_on"
+  },
+  {
+   "sf": "square.3.layers.3d",
+   "meaning": "map layers",
+   "lucide": "layers",
+   "material": "layers"
+  },
+  {
+   "sf": "car",
+   "meaning": "driving",
+   "lucide": "car",
+   "material": "directions_car"
+  },
+  {
+   "sf": "figure.walk",
+   "meaning": "walking",
+   "lucide": "footprints",
+   "material": "directions_walk"
+  },
+  {
+   "sf": "tram.fill",
+   "meaning": "transit",
+   "lucide": "train-front",
+   "material": "train"
+  },
+  {
+   "sf": "ferry",
+   "meaning": "ferry / boat",
+   "lucide": "ship",
+   "material": "directions_boat"
+  },
+  {
+   "sf": "bicycle",
+   "meaning": "cycling",
+   "lucide": "bike",
+   "material": "directions_bike"
+  },
+  {
+   "sf": "cart",
+   "meaning": "cart",
+   "lucide": "shopping-cart",
+   "material": "shopping_cart"
+  },
+  {
+   "sf": "creditcard",
+   "meaning": "payment",
+   "lucide": "credit-card",
+   "material": "credit_card"
+  },
+  {
+   "sf": "envelope",
+   "meaning": "mail",
+   "lucide": "mail",
+   "material": "mail"
+  },
+  {
+   "sf": "message",
+   "meaning": "messages",
+   "lucide": "message-circle",
+   "material": "chat_bubble"
+  },
+  {
+   "sf": "phone",
+   "meaning": "call",
+   "lucide": "phone",
+   "material": "call"
+  },
+  {
+   "sf": "info.circle",
+   "meaning": "info",
+   "lucide": "info",
+   "material": "info"
+  },
+  {
+   "sf": "questionmark.circle",
+   "meaning": "help",
+   "lucide": "circle-question-mark",
+   "material": "help"
+  },
+  {
+   "sf": "exclamationmark.triangle",
+   "meaning": "warning",
+   "lucide": "triangle-alert",
+   "material": "warning"
+  },
+  {
+   "sf": "checkmark",
+   "meaning": "done / selected",
+   "lucide": "check",
+   "material": "check"
+  },
+  {
+   "sf": "checkmark.circle.fill",
+   "meaning": "success",
+   "lucide": "circle-check",
+   "material": "check_circle"
+  },
+  {
+   "sf": "arrow.clockwise",
+   "meaning": "refresh",
+   "lucide": "rotate-cw",
+   "material": "refresh"
+  },
+  {
+   "sf": "arrow.uturn.backward",
+   "meaning": "undo",
+   "lucide": "undo-2",
+   "material": "undo"
+  },
+  {
+   "sf": "sidebar.left",
+   "meaning": "toggle sidebar",
+   "lucide": "panel-left",
+   "material": "left_panel_open"
+  },
+  {
+   "sf": "square.grid.2x2",
+   "meaning": "grid view",
+   "lucide": "layout-grid",
+   "material": "grid_view"
+  },
+  {
+   "sf": "list.bullet",
+   "meaning": "list view",
+   "lucide": "list",
+   "material": "list"
+  },
+  {
+   "sf": "globe",
+   "meaning": "web / language",
+   "lucide": "globe",
+   "material": "language"
+  },
+  {
+   "sf": "cloud",
+   "meaning": "cloud",
+   "lucide": "cloud",
+   "material": "cloud"
+  },
+  {
+   "sf": "power",
+   "meaning": "power",
+   "lucide": "power",
+   "material": "power_settings_new"
+  },
+  {
+   "sf": "cup.and.saucer",
+   "meaning": "cafe",
+   "lucide": "coffee",
+   "material": "local_cafe"
+  },
+  {
+   "sf": "fork.knife",
+   "meaning": "restaurant",
+   "lucide": "utensils",
+   "material": "restaurant"
+  },
+  {
+   "sf": "fuelpump",
+   "meaning": "fuel",
+   "lucide": "fuel",
+   "material": "local_gas_station"
+  },
+  {
+   "sf": "safari",
+   "meaning": "compass / browse",
+   "lucide": "compass",
+   "material": "explore"
+  }
+ ]
+}

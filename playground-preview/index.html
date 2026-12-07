@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playground</title>
+<meta name="description" content="Live playground for the Apple Design Skill: iOS 27 components, Liquid Glass optics lab, Maps and Settings examples.">
+<link rel="stylesheet" href="nexus-design/tokens/nexus.css">
+<link rel="stylesheet" href="nexus-design/components/nexus-components.css">
+<link rel="stylesheet" href="nexus-design/components/nexus-ios27.css">
+<style>
+  html, body { margin: 0; background: var(--nx-system-grouped-background); color: var(--nx-label); }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 0 64px; }
+  .nx-large-title { margin: 8px 20px 4px; }
+  .lead { margin: 0 20px 18px; color: var(--nx-text-secondary); font: var(--nx-type-body-size)/var(--nx-type-body-leading) var(--nx-font-text); }
+  .theme { display: grid; margin: 0 16px 8px; }
+  .nx-list { margin: 0 16px; }
+  .nx-section-header { margin: 26px 32px 6px; }
+  .nx-section-footer { margin: 6px 32px 0; }
+  .nx-row { text-decoration: none; color: inherit; }
+  .row-text { display: grid; gap: 1px; min-width: 0; }
+  .row-sub { color: var(--nx-text-secondary); font: var(--nx-type-footnote-size)/var(--nx-type-footnote-leading) var(--nx-font-text); }
+  .badge { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+  .badge svg { width: 18px; height: 18px; }
+  .chev { flex: none; margin-left: auto; width: 14px; height: 14px; color: var(--nx-text-tertiary); }
+  .foot { margin: 28px 32px 0; color: var(--nx-text-secondary); font: var(--nx-type-footnote-size)/var(--nx-type-footnote-leading) var(--nx-font-text); }
+  .foot a { color: var(--nx-accent); }
+</style>
+</head>
+<body class="nx">
+<main>
+  <h1 class="nx-large-title">Playground</h1>
+  <p class="lead">Open the <a href="playground/">public Playground</a> for the labs and product showcases, or explore the original demos below.</p>
+
+  <div class="theme"><div class="nx-segmented" role="radiogroup" aria-label="Appearance">
+    <input type="radio" name="theme" id="t-auto" value=""><label for="t-auto">Automatic</label>
+    <input type="radio" name="theme" id="t-light" value="light"><label for="t-light">Light</label>
+    <input type="radio" name="theme" id="t-dark" value="dark"><label for="t-dark">Dark</label>
+  </div></div>
+
+  <h2 class="nx-section-header" id="h-ui">Interface</h2>
+  <ul class="nx-list" aria-labelledby="h-ui">
+    <li><a class="nx-row" data-demo href="nexus-design/examples/components/index.html">
+      <span class="badge" style="background:var(--nx-blue)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_fill_on_rectangle_fill"/></svg></span>
+      <span class="row-text"><span>Components</span><span class="row-sub">Sheet, alert, menu, fields, stepper, pickers</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" data-demo href="nexus-design/examples/visual-precision/index.html">
+      <span class="badge" style="background:var(--nx-teal)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-rectangle_fill_on_rectangle_fill"/></svg></span>
+      <span class="row-text"><span>Visual Precision Lab</span><span class="row-sub">Typography, geometry, density and rhythm</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" data-demo href="nexus-design/examples/settings/index.html">
+      <span class="badge" style="background:#8E8E93"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-gear_alt_fill"/></svg></span>
+      <span class="row-text"><span>Settings</span><span class="row-sub">iOS 27 settings app with glass controls</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" data-demo href="nexus-design/examples/maps-glass/index.html">
+      <span class="badge" style="background:var(--nx-green)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-airplane"/></svg></span>
+      <span class="row-text"><span>Maps</span><span class="row-sub">Liquid Glass search and controls over a live map</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+
+  <h2 class="nx-section-header" id="h-glass">Liquid Glass</h2>
+  <ul class="nx-list" aria-labelledby="h-glass">
+    <li><a class="nx-row" data-demo href="nexus-design/examples/glass-bench/lab.html?engine=v3&amp;scene=mix">
+      <span class="badge" style="background:var(--nx-indigo, #5856D6)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-sun_max_fill"/></svg></span>
+      <span class="row-text"><span>Optics Lab</span><span class="row-sub">Sliders, scenes, optics v3 against the v2 baseline</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" data-demo href="nexus-design/examples/glass-bench/lab.html?engine=v3&amp;scene=native">
+      <span class="badge" style="background:var(--nx-purple, #AF52DE)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-moon_fill"/></svg></span>
+      <span class="row-text"><span>Native Twin</span><span class="row-sub">The iOS 27 scene the glass was calibrated on</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" data-demo href="nexus-design/examples/glass-bench/index.html">
+      <span class="badge" style="background:var(--nx-orange)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-camera_fill"/></svg></span>
+      <span class="row-text"><span>Test Bench</span><span class="row-sub">Checkerboard, text, map, colour bars, motion</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/media/hero.html">
+      <span class="badge" style="background:var(--nx-teal, #30B0C7)"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-search"/></svg></span>
+      <span class="row-text"><span>Hero Scene</span><span class="row-sub">The animated README scene, rendered live</span></span>
+      <svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+  <p class="nx-section-footer">Refraction needs WebGL2. The Settings search and back buttons use SVG filters, which only Chromium renders; other browsers show the solid fallback.</p>
+
+  <h2 class="nx-section-header" id="h-ab">With and Without the Skill</h2>
+  <ul class="nx-list" aria-labelledby="h-ab">
+    <li><a class="nx-row" href="docs/skill-eval/runs/with/settings.html"><span class="row-text"><span>Settings</span><span class="row-sub">Built with the skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/skill-eval/runs/without/settings.html"><span class="row-text"><span>Settings</span><span class="row-sub">Same prompt, no skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/skill-eval/runs/with/paywall.html"><span class="row-text"><span>Paywall</span><span class="row-sub">Built with the skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/skill-eval/runs/without/paywall.html"><span class="row-text"><span>Paywall</span><span class="row-sub">Same prompt, no skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/skill-eval/runs/with/home.html"><span class="row-text"><span>Fitness Home</span><span class="row-sub">Built with the skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+    <li><a class="nx-row" href="docs/skill-eval/runs/without/home.html"><span class="row-text"><span>Fitness Home</span><span class="row-sub">Same prompt, no skill</span></span><svg class="chev" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-chevron_right"/></svg></a></li>
+  </ul>
+  <p class="nx-section-footer">A reviewer picked the with-skill version in 3 of 3 blind pairs. Results in docs/skill-eval/RESULTS.md.</p>
+
+  <p class="foot">Not affiliated with Apple. SF Pro is used only where it is installed on your device; otherwise the system font is used. <a href="https://github.com/wsq4kar/apple-design-skill">Source on GitHub</a></p>
+</main>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script type="module">
+  import { enhanceAll } from './nexus-design/components/nexus-components.js';
+  import { loadIcons } from './nexus-design/examples/shared/load-icons.js';
+  await loadIcons(document.getElementById('sprite'), ['chevron_right', 'rectangle_fill_on_rectangle_fill', 'gear_alt_fill', 'airplane', 'sun_max_fill', 'moon_fill', 'camera_fill', 'search'], { set: 'f7', prefix: 'g-' });
+  let theme = '';
+  try { theme = localStorage.getItem('nx-theme') || ''; } catch {}
+  const apply = () => {
+    if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('a[data-demo]').forEach((a) => {
+      const u = new URL(a.dataset.base || (a.dataset.base = a.getAttribute('href')), location.href);
+      // the optics lab picks its backdrop with ?bg=; the native twin keeps its calibrated dark scene
+      const key = u.pathname.endsWith('lab.html') ? 'bg' : 'theme';
+      if (theme && u.searchParams.get('scene') !== 'native') u.searchParams.set(key, theme);
+      a.href = u.href;
+    });
+  };
+  document.getElementById(theme ? `t-${theme}` : 't-auto').checked = true;
+  document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', () => {
+    theme = r.value; try { localStorage.setItem('nx-theme', theme); } catch {} apply();
+  }));
+  apply(); enhanceAll();
+  document.documentElement.dataset.ready = 'true';
+</script>
+</body>
+</html>

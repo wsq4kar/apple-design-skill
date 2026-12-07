@@ -1,0 +1,118 @@
+[
+  {
+    "mode": "desktop",
+    "variant": "a",
+    "width": 1280,
+    "height": 900,
+    "order": [
+      "Balance forecast",
+      "Cash position"
+    ],
+    "balance": [
+      627,
+      680
+    ],
+    "shortfall": [
+      611,
+      630
+    ],
+    "link": [
+      691,
+      723
+    ],
+    "firstPayment": [
+      816,
+      880
+    ],
+    "horizontalOverflow": false,
+    "keyboardPaymentLink": true,
+    "largeTextReflow": true
+  },
+  {
+    "mode": "desktop",
+    "variant": "b",
+    "width": 1280,
+    "height": 900,
+    "order": [
+      "Cash position",
+      "Balance forecast"
+    ],
+    "balance": [
+      311,
+      365
+    ],
+    "shortfall": [
+      295,
+      314
+    ],
+    "link": [
+      376,
+      408
+    ],
+    "firstPayment": [
+      816,
+      880
+    ],
+    "horizontalOverflow": false,
+    "keyboardPaymentLink": true,
+    "largeTextReflow": true
+  },
+  {
+    "mode": "mobile",
+    "variant": "a",
+    "width": 390,
+    "height": 844,
+    "order": [
+      "Balance forecast",
+      "Cash position"
+    ],
+    "balance": [
+      570,
+      607
+    ],
+    "shortfall": [
+      662,
+      681
+    ],
+    "link": [
+      742,
+      774
+    ],
+    "firstPayment": [
+      866,
+      930
+    ],
+    "horizontalOverflow": false,
+    "keyboardPaymentLink": true,
+    "largeTextReflow": true
+  },
+  {
+    "mode": "mobile",
+    "variant": "b",
+    "width": 390,
+    "height": 844,
+    "order": [
+      "Cash position",
+      "Balance forecast"
+    ],
+    "balance": [
+      246,
+      283
+    ],
+    "shortfall": [
+      338,
+      357
+    ],
+    "link": [
+      419,
+      451
+    ],
+    "firstPayment": [
+      866,
+      930
+    ],
+    "horizontalOverflow": false,
+    "keyboardPaymentLink": true,
+    "largeTextReflow": true
+  }
+]

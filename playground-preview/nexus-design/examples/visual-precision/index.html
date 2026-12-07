@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-ready="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Precision Lab · Nexus Design</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../tokens/nexus.css">
+  <link rel="stylesheet" href="lab.css">
+  <script>
+    const theme = new URLSearchParams(location.search).get('theme');
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  </script>
+</head>
+<body>
+  <header class="intro">
+    <a class="back" href="../../../index.html">← Playground</a>
+    <h1>Visual Precision Lab</h1>
+    <p>Compare two treatments of the same content. See how each treatment changes what you notice first.</p>
+    <nav aria-label="Comparisons">
+      <a href="#type">Type</a><a href="#alignment">Alignment</a><a href="#proportion">Proportion</a>
+      <a href="#corners">Corners</a><a href="#rhythm">Rhythm</a><a href="#density">Density</a><a href="#continuity">Continuity</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="study type" id="type" aria-labelledby="type-label">
+      <h2 id="type-label">Typography</h2>
+      <p class="observation">Give the title and supporting copy distinct roles. Check the letter pairs, line breaks and leading at reading size.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Competing roles</h3>
+          <div class="type-specimen">
+            <p class="type-title">Across the valley</p>
+            <p class="type-body">A field recording of wind through tall grass, with distant rain moving in from the west.</p>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Distinct roles</h3>
+          <div class="type-specimen">
+            <p class="type-title">Across the valley</p>
+            <p class="type-body">A field recording of wind through tall grass, with distant rain moving in from the west.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="study alignment" id="alignment" aria-labelledby="alignment-label">
+      <h2 id="alignment-label">Optical alignment</h2>
+      <p class="observation">Center the visible weight of a directional glyph. Keep the title and its description on one reading edge.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Box centered</h3>
+          <div class="track">
+            <span class="icon-frame" aria-hidden="true"><i class="play-icon"></i></span>
+            <div class="track-copy"><p class="track-name">Play recording</p><p class="muted description">Across the valley</p></div>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Ink balanced</h3>
+          <div class="track">
+            <span class="icon-frame" aria-hidden="true"><i class="play-icon"></i></span>
+            <div class="track-copy"><p class="track-name">Play recording</p><p class="muted description">Across the valley</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="study proportion" id="proportion" aria-labelledby="proportion-label">
+      <h2 id="proportion-label">Proportion and weight</h2>
+      <p class="observation">A recording title leads discovery. Give the duration a smaller, predictable place alongside it.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Metadata dominates</h3>
+          <div class="recording">
+            <div class="recording-copy"><p class="recording-name">Morning tide</p><p class="muted">Field recording</p></div>
+            <p class="duration">2:48</p>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Content leads</h3>
+          <div class="recording">
+            <div class="recording-copy"><p class="recording-name">Morning tide</p><p class="muted">Field recording</p></div>
+            <p class="duration">2:48</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="study corners" id="corners" aria-labelledby="corner-label">
+      <h2 id="corner-label">Nested corners and capsules</h2>
+      <p class="observation">Match the inner curve to the inset. A capsule's end radius follows half its own height.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Radius repeated</h3>
+          <div class="shapes"><div class="shell"><div class="inset"></div></div><span class="capsule">Stereo</span></div>
+        </article>
+        <article class="example refined">
+          <h3>Radius follows the shape</h3>
+          <div class="shapes"><div class="shell"><div class="inset"></div></div><span class="capsule">Stereo</span></div>
+        </article>
+      </div>
+      <div class="profiles">
+        <span><i class="profile round"></i>Circular arc</span>
+        <span><i class="profile smooth"></i>CSS squircle <small>(circular fallback)</small></span>
+      </div>
+    </section>
+
+    <section class="study rhythm" id="rhythm" aria-labelledby="rhythm-label">
+      <h2 id="rhythm-label">Vertical rhythm</h2>
+      <p class="observation">Use a tighter interval within a group. Let the larger interval mark the next group.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Conflicting intervals</h3>
+          <div class="groups">
+            <div class="group"><p class="track-name">Coast</p><p class="muted">Shore breaks and tide pools</p></div>
+            <div class="group"><p class="track-name">Woodland</p><p class="muted">Canopy and understory</p></div>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Groups read together</h3>
+          <div class="groups">
+            <div class="group"><p class="track-name">Coast</p><p class="muted">Shore breaks and tide pools</p></div>
+            <div class="group"><p class="track-name">Woodland</p><p class="muted">Canopy and understory</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="study density" id="density" aria-labelledby="density-label">
+      <h2 id="density-label">Density and adaptation</h2>
+      <p class="observation">Align values for comparison. In a narrow column, move metadata under the title and keep the values in view.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Text shrinks</h3>
+          <div class="tracks">
+            <div class="data-row"><b>Morning tide</b><span>Coast</span><time datetime="PT2M48S">2:48</time></div>
+            <div class="data-row"><b>Harbour approach</b><span>Coast</span><time datetime="PT4M16S">4:16</time></div>
+            <div class="data-row"><b>Across the valley</b><span>Woodland</span><time datetime="PT12M4S">12:04</time></div>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Structure adapts</h3>
+          <div class="tracks">
+            <div class="data-row"><b>Morning tide</b><span>Coast</span><time datetime="PT2M48S">2:48</time></div>
+            <div class="data-row"><b>Harbour approach</b><span>Coast</span><time datetime="PT4M16S">4:16</time></div>
+            <div class="data-row"><b>Across the valley</b><span>Woodland</span><time datetime="PT12M4S">12:04</time></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="study continuity" id="continuity" aria-labelledby="continuity-label">
+      <h2 id="continuity-label">Continuity across screens</h2>
+      <p class="observation">Preserve the meaning of selection, surface and separator from the list to its detail view.</p>
+      <div class="pair">
+        <article class="example baseline">
+          <h3>Roles drift</h3>
+          <div class="screens">
+            <div class="screen list"><p class="screen-name">Library</p><p class="selected">Morning tide</p><p class="another">Harbour approach</p></div>
+            <div class="screen detail"><p class="screen-name">Recording</p><p class="selected">Morning tide</p><p class="another">Coast · 2:48</p></div>
+          </div>
+        </article>
+        <article class="example refined">
+          <h3>Roles carry through</h3>
+          <div class="screens">
+            <div class="screen list"><p class="screen-name">Library</p><p class="selected">Morning tide</p><p class="another">Harbour approach</p></div>
+            <div class="screen detail"><p class="screen-name">Recording</p><p class="selected">Morning tide</p><p class="another">Coast · 2:48</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer><a href="../../../docs/VISUAL_PRECISION.md">Sources and measurements</a></footer>
+</body>
+</html>

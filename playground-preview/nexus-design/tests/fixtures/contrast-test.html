@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Glass label contrast</title>
+<link rel="stylesheet" href="../../tokens/nexus.css"><link rel="stylesheet" href="../../components/nexus-components.css">
+<style>html,body{margin:0}#c{position:fixed;left:0;top:0;width:400px;height:240px}#g{position:fixed;left:60px;top:90px;width:280px;height:52px;border-radius:26px;display:grid;place-items:center;font:600 17px/22px system-ui}</style></head>
+<body class="nx"><canvas id="c"></canvas><div id="g">Label</div>
+<script type="module">
+  import { GlassScene } from '../../components/liquid-glass/nexus-glass.js';
+  const src = (paint) => { const c = document.createElement('canvas'); c.width = 400; c.height = 240; paint(c.getContext('2d')); return c; };
+  const solid = (col) => src((x) => { x.fillStyle = col; x.fillRect(0, 0, 400, 240); });
+  const scene = new GlassScene(document.getElementById('c'), { source: solid('#FFFFFF') });
+  const shape = scene.add(document.getElementById('g'), {});
+  const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  const probe = document.createElement('canvas'); probe.width = 400; probe.height = 240;
+  const pc = probe.getContext('2d', { willReadFrequently: true });
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  // measured independently of the engine: composited label colour against the rendered pixels behind it
+  const measure = () => {
+    pc.drawImage(document.getElementById('c'), 0, 0, 400, 240);
+    const d = pc.getImageData(110, 106, 180, 20).data;
+    const ls = []; for (let i = 0; i < d.length; i += 4) ls.push(L(d[i], d[i + 1], d[i + 2]));
+    ls.sort((a, b) => a - b);
+    const col = getComputedStyle(document.getElementById('g')).color.match(/[\d.]+/g).map(Number);
+    const fg = L(col[0], col[1], col[2]);
+    const ratio = (bg) => (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    return { contrast: Math.min(ratio(ls[Math.floor(ls.length * 0.05)]), ratio(ls[Math.floor(ls.length * 0.95)])), tone: document.getElementById('g').dataset.glassTone, low: document.getElementById('g').dataset.glassContrast === 'low' };
+  };
+  window.run = async () => {
+    const out = [];
+    const colors = ['#FFFFFF', '#000000', '#FF383C', '#FFCC00', '#0088FF', '#34C759', '#00C3D0', '#6155F5', '#808080', '#BBBBBB', '#000000', '#FFFFFF'];
+    for (const col of colors) {
+      scene.setSource(solid(col));
+      for (let i = 0; i < 40; i++) { await frame(); out.push({ bg: col, i, ...measure() }); }   // every frame, transition included
+    }
+    return out;
+  };
+  // the control slides across a white/black boundary while the source is redrawn every frame (like video or scroll)
+  window.runMotion = async () => {
+    const half = src((x) => { x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 400, 240); x.fillStyle = '#000000'; x.fillRect(200, 0, 200, 240); });
+    const el = document.getElementById('g'); el.style.width = '120px';
+    document.querySelector('style').append('#g{width:120px}');
+    scene.setSource(half);
+    const settled = [];
+    for (const left of [20, 60, 240, 260, 40]) {
+      for (let k = 0; k < 24; k++) { el.style.left = `${left}px`; scene.invalidate(); await frame(); }
+      await new Promise((r) => setTimeout(r, 150)); scene.invalidate(); await frame(); await frame();
+      pc.drawImage(document.getElementById('c'), 0, 0, 400, 240);
+      const d = pc.getImageData(left + 26, 106, 68, 20).data;
+      const ls = []; for (let i = 0; i < d.length; i += 4) ls.push(L(d[i], d[i + 1], d[i + 2]));
+      ls.sort((a, b) => a - b);
+      const col = getComputedStyle(el).color.match(/[\d.]+/g).map(Number); const fg = L(col[0], col[1], col[2]);
+      const ratio = (bg) => (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+      settled.push({ left, contrast: Math.min(ratio(ls[Math.floor(ls.length * 0.05)]), ratio(ls[Math.floor(ls.length * 0.95)])), tone: el.dataset.glassTone });
+    }
+    return settled;
+  };
+  // high-range backdrop under one label: no single colour may be enough; the glass must then say so
+  window.runBusy = async () => {
+    const stripes = src((x) => { x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 400, 240); x.fillStyle = '#000000'; x.fillRect(200, 0, 200, 240); });
+    document.getElementById('g').style.cssText = 'left:60px;width:280px';   // one label across a white/black boundary
+    document.querySelector('style').append('#g{width:280px}');
+    scene.setSource(stripes);
+    for (let k = 0; k < 30; k++) await frame();
+    await new Promise((r) => setTimeout(r, 150)); scene.invalidate(); await frame(); await frame();
+    const real = { reported: shape.labelContrast, measured: measure().contrast };
+    // the face handles a hard boundary; to exercise the warning path, demand a ratio nothing can reach
+    scene.opts.material = { ...scene.opts.material, adapt: { ...scene.opts.material.adapt, minContrast: 22 } };
+    scene.setSource(stripes); await frame(); await frame();
+    return { ...real, low: document.getElementById('g').dataset.glassContrast === 'low', halo: getComputedStyle(document.getElementById('g')).textShadow };
+  };
+  document.documentElement.dataset.ready = 'true';
+</script></body></html>

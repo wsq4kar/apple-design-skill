@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-ready="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Studio · Nexus Design</title>
+<meta name="description" content="Tune spring physics and compare interruptible motion with easing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Motion Studio · Nexus Design">
+<meta property="og:description" content="Tune spring physics and compare interruptible motion with easing.">
+<meta property="og:url" content="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/motion.html">
+<meta property="og:image" content="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/cover.png">
+<link rel="canonical" href="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/motion.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="mast" data-mast></header>
+<main id="content" class="page wrap">
+  <header class="page-head"><h1>Motion Studio</h1><p>Drag, release or change direction while a spring is still moving.</p></header>
+  <div class="studio-grid">
+    <section class="well" aria-label="Interactive motion preview">
+      <div class="toolbar mode-strip" role="group" aria-label="Motion example">
+        <button class="chip" data-demo="spring" aria-pressed="true">Travel</button>
+        <button class="chip" data-demo="morph" aria-pressed="false">Morph</button>
+        <button class="chip" data-demo="shared" aria-pressed="false">Shared element</button>
+        <button class="chip" data-demo="toggle" aria-pressed="false">Toggle</button>
+        <button class="chip" data-demo="nav" aria-pressed="false">Navigation</button>
+      </div>
+      <div class="motion-stage" id="motion-stage">
+        <span class="destination" aria-hidden="true"></span>
+        <div class="switch-track" aria-hidden="true"></div>
+        <div class="motion-copy motion-origin" aria-hidden="true"><strong>Library</strong><span>Morning tide</span><span>Across the valley</span></div>
+        <div class="motion-copy motion-detail" aria-hidden="true"><strong>Morning tide</strong><span>Field recording · Coast</span><span>2:48</span></div>
+        <button class="motion-object" id="motion-object" type="button" aria-label="Move object"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16"/></svg></button>
+      </div>
+      <svg class="plot" viewBox="0 0 360 112" aria-label="Position over time, solid spring and dashed easing" role="img">
+        <line x1="0" x2="360" y1="92" y2="92"/><line id="plot-target" x1="0" x2="360" y1="25" y2="25"/>
+        <polyline class="easing" id="ease-line"/><polyline id="spring-line"/>
+      </svg>
+      <p class="note curve-key">Solid: spring · Dashed: easing</p>
+      <div class="toolbar"><button class="action primary" id="play-motion">Play</button><button class="action" id="replay">Replay</button><button class="action" id="reset-motion">Reset</button></div>
+      <p class="note demo-status" id="motion-status" role="status"></p>
+    </section>
+    <aside class="panel" aria-label="Physics controls">
+      <h2>Spring</h2>
+      <div class="toolbar" role="group" aria-label="Animation curve"><button class="chip" data-curve="spring" aria-pressed="true">Spring</button><button class="chip" data-curve="easing" aria-pressed="false">Easing</button></div>
+      <label class="control"><span>Stiffness <output>180</output></span><input id="stiffness" type="range" min="35" max="380" value="180"></label>
+      <label class="control"><span>Damping <output>18</output></span><input id="damping" type="range" min="4" max="60" value="18"></label>
+      <label class="control"><span>Mass <output>1</output></span><input id="mass" type="range" min=".5" max="3" step=".1" value="1"></label>
+      <label class="control"><span>Playback speed <output>1</output></span><input id="speed" type="range" min=".2" max="2" step=".1" value="1"></label>
+      <label class="control"><span><input id="reduce" type="checkbox"> Reduce motion</span></label>
+      <a href="https://developer.apple.com/design/human-interface-guidelines/motion">Apple motion guidance</a>
+    </aside>
+  </div>
+</main>
+<script type="module" src="motion.js"></script>
+<footer class="foot" data-foot></footer>
+</body>
+</html>

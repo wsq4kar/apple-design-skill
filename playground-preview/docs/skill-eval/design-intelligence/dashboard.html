@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-ready="true">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork · Cash outlook</title>
+<style>
+  :root { color-scheme: light; --paper:#f7f5ef; --ink:#1d302d; --quiet:#4c625c; --rule:#c9d2c8; --positive:#3b7162; --warning:#913b25; --warning-bg:#f4e3d8; }
+  * { box-sizing:border-box; }
+  html { background:var(--paper); color:var(--ink); font-family:system-ui,sans-serif; }
+  body { margin:0; }
+  header, main { width:min(996px,calc(100% - 48px)); margin:auto; }
+  header { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--rule); }
+  header strong { font-family:Georgia,serif; font-size:22px; font-weight:normal; letter-spacing:-.03em; }
+  header span, .date, .label, .terms, figcaption, .schedule time { color:var(--quiet); font-size:.875rem; }
+  main { padding:34px 0 42px; }
+  h1, h2, p, figure { margin:0; }
+  h1 { font-family:Georgia,serif; font-weight:normal; font-size:clamp(2.5rem,5vw,4rem); line-height:1; letter-spacing:-.045em; }
+  .date { margin:10px 0 24px; }
+  .surface { border-block:1px solid var(--rule); padding:22px 0; }
+  .surface + .surface { border-top:0; }
+  h2 { font-size:1.125rem; line-height:1.3; }
+  .balance { font-size:clamp(2rem,4vw,2.9rem); font-weight:650; letter-spacing:-.045em; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .summary h2 { margin-bottom:12px; }
+  .summary .label { margin-top:4px; }
+  .risk { background:var(--warning-bg); color:var(--warning); padding:14px 16px; }
+  .risk p { margin:4px 0 8px; line-height:1.4; }
+  a { color:inherit; text-underline-offset:.2em; font-weight:650; }
+  a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  .risk a { display:inline-block; padding-block:5px; }
+  .risk .label { color:inherit; }
+  .summary-inner { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:20px; }
+  .forecast-title { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .chart { display:grid; grid-template-columns:auto 1fr; gap:8px; margin:14px 0 7px; }
+  .axis { height:186px; position:relative; width:3.1rem; color:var(--quiet); font-size:.72rem; white-space:nowrap; }
+  .axis span { position:absolute; inset:var(--tick) 0 auto auto; translate:0 -50%; }
+  .series { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+  .column { text-align:center; min-width:0; }
+  .plot { position:relative; height:186px; background:repeating-linear-gradient(to bottom,var(--rule) 0 1px,transparent 1px 20%); }
+  .plot::before { content:''; position:absolute; inset:calc(100% * 4 / 5) 0 auto; border-top:1px solid var(--quiet); }
+  .bar { position:absolute; width:clamp(14px,60%,56px); left:50%; translate:-50% 0; height:var(--bar); background:var(--positive); bottom:20%; }
+  .negative { bottom:auto; top:80%; background:var(--warning); }
+  .day { display:block; margin-top:6px; color:var(--quiet); font-size:.72rem; }
+  .schedule { padding-top:20px; }
+  .schedule ul { list-style:none; padding:0; margin:12px 0 0; }
+  .schedule li { display:grid; grid-template-columns:minmax(0,1fr) max-content; column-gap:12px; align-items:baseline; padding:10px 0; border-top:1px solid var(--rule); }
+  .schedule strong { font-variant-numeric:tabular-nums; }
+  .schedule time { display:block; margin-top:2px; }
+  #deposit:target { outline:2px solid var(--warning); outline-offset:4px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:560px) {
+    header, main { width:calc(100% - 32px); }
+    header { min-height:52px; }
+    main { padding-top:24px; }
+    .summary-inner { grid-template-columns:1fr; gap:14px; }
+    .axis, .plot { height:156px; }
+  }
+</style>
+<header><strong>Fieldwork</strong><span>Operating account · EUR</span></header>
+<main>
+  <h1>Cash outlook</h1>
+  <p class="date">7–16 December 2026 · Updated 7 December, 09:00 CET</p>
+  <div id="composition"></div>
+  <section class="schedule" aria-labelledby="schedule-heading">
+    <h2 id="schedule-heading">Scheduled movements</h2>
+    <ul id="movements"></ul>
+  </section>
+</main>
+<script>
+  const data = {
+    opening: 18420,
+    movements: [
+      { day: 11, label: 'Equipment deposit', amount: -21900, detail: 'Confirmed outgoing payment' },
+      { day: 14, label: 'Wholesale invoice', amount: 14600, detail: 'Expected incoming payment' },
+      { day: 16, label: 'Studio rent', amount: -3200, detail: 'Confirmed outgoing payment' },
+    ],
+    forecastDays: [7, 10, 11, 12, 14, 16],
+  };
+  const n = new Intl.NumberFormat('en-IE');
+  const eur = (amount) => `${amount < 0 ? '−' : ''}€${n.format(Math.abs(amount))}`;
+  const projected = (day) => data.opening + data.movements
+    .filter((entry) => entry.day <= day).reduce((sum, entry) => sum + entry.amount, 0);
+  const payment = data.movements[0];
+  const shortfall = -projected(payment.day);
+  const summary = `<section class="surface summary" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Cash position</h2>
+    <div class="summary-inner">
+      <div><p class="balance">${eur(data.opening)}</p><p class="label">Available today</p></div>
+      <div class="risk">
+        <p class="label"><strong>${eur(shortfall)} short on ${payment.day} December</strong></p>
+        <p>${eur(-payment.amount)} equipment deposit is due before the next expected receipt.</p>
+        <a href="#deposit">See equipment deposit</a>
+      </div>
+    </div>
+  </section>`;
+  const caption = `The balance turns negative on ${payment.day} December and recovers when the invoice is expected on ${data.movements[1].day} December.`;
+  const chart = `<section class="surface" id="forecast" aria-labelledby="forecast-heading">
+    <div class="forecast-title"><h2 id="forecast-heading">Balance forecast</h2><p class="terms">End-of-day balance</p></div>
+    <figure>
+      <div class="chart" aria-hidden="true">
+        <div class="axis"><span style="--tick:0%">€20k</span><span style="--tick:40%">€10k</span><span style="--tick:80%">€0</span><span style="--tick:100%">−€5k</span></div>
+        <div class="series">${data.forecastDays.map((day) => {
+          const balance = projected(day);
+          return `<div class="column"><div class="plot">
+            <div class="bar ${balance < 0 ? 'negative' : ''}" style="--bar:${Math.abs(balance) / 250}%"></div>
+          </div><span class="day">${day} Dec</span></div>`;
+        }).join('')}</div>
+      </div>
+      <figcaption>${caption}</figcaption>
+      <ul class="sr-only" aria-label="End-of-day balance by date">${data.forecastDays
+        .map((day) => `<li>${day} December: ${eur(projected(day))}</li>`).join('')}</ul>
+    </figure>
+  </section>`;
+  const treatment = new URLSearchParams(location.search).get('variant') === 'b';
+  document.querySelector('#composition').innerHTML = treatment ? summary + chart : chart + summary;
+  document.querySelector('#movements').innerHTML = data.movements.map((entry, i) => `
+    <li ${i === 0 ? 'id="deposit" tabindex="-1"' : ''}>
+      <div><span>${entry.label}</span><time datetime="2026-12-${entry.day}">${entry.day} Dec · ${entry.detail}</time></div>
+      <strong>${eur(entry.amount)}</strong>
+    </li>`).join('');
+</script>
+</html>

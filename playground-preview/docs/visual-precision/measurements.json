@@ -1,0 +1,185 @@
+{
+  "desktop": {
+    "theme": "light",
+    "fontLoaded": true,
+    "typography": {
+      "baselineKerning": "none",
+      "refinedKerning": "normal",
+      "baselineOpticalSizing": "none",
+      "refinedOpticalSizing": "auto",
+      "renderedPairAdvance": {
+        "kerned": 39,
+        "unkerned": 42
+      },
+      "baselineLeading": 17.92,
+      "refinedLeading": 24.8,
+      "baselineTracking": 0.72,
+      "refinedTracking": -0.768
+    },
+    "alignment": {
+      "baselineInkOffset": -2,
+      "refinedInkOffset": 0,
+      "leftEdgeDelta": 0
+    },
+    "proportion": {
+      "baseline": 0.5714285714285714,
+      "refined": 1.5714285714285714
+    },
+    "corners": {
+      "outer": 26,
+      "inset": 10,
+      "inner": 16,
+      "baselineInner": 26,
+      "capsuleHeight": 32,
+      "capsuleRadius": 9999,
+      "squircle": true
+    },
+    "rhythm": {
+      "baseline": [
+        12,
+        8
+      ],
+      "refined": [
+        4,
+        20
+      ]
+    },
+    "density": {
+      "type": 14,
+      "metadataBelow": false,
+      "valuesAligned": true,
+      "metadataAligned": true
+    },
+    "continuity": {
+      "matchingRoles": true,
+      "baselineDrift": true,
+      "dividerWidths": [
+        1,
+        1
+      ],
+      "backdrop": "none"
+    }
+  },
+  "mobile": {
+    "theme": "light",
+    "fontLoaded": true,
+    "typography": {
+      "baselineKerning": "none",
+      "refinedKerning": "normal",
+      "baselineOpticalSizing": "none",
+      "refinedOpticalSizing": "auto",
+      "renderedPairAdvance": {
+        "kerned": 39,
+        "unkerned": 42
+      },
+      "baselineLeading": 17.92,
+      "refinedLeading": 24.8,
+      "baselineTracking": 0.72,
+      "refinedTracking": -0.768
+    },
+    "alignment": {
+      "baselineInkOffset": -2,
+      "refinedInkOffset": 0,
+      "leftEdgeDelta": 0
+    },
+    "proportion": {
+      "baseline": 0.5714285714285714,
+      "refined": 1.5714285714285714
+    },
+    "corners": {
+      "outer": 26,
+      "inset": 10,
+      "inner": 16,
+      "baselineInner": 26,
+      "capsuleHeight": 32,
+      "capsuleRadius": 9999,
+      "squircle": true
+    },
+    "rhythm": {
+      "baseline": [
+        12,
+        8
+      ],
+      "refined": [
+        4,
+        20
+      ]
+    },
+    "density": {
+      "type": 14,
+      "metadataBelow": true,
+      "valuesAligned": true,
+      "metadataAligned": true
+    },
+    "continuity": {
+      "matchingRoles": true,
+      "baselineDrift": true,
+      "dividerWidths": [
+        1,
+        1
+      ],
+      "backdrop": "none"
+    }
+  },
+  "dark": {
+    "theme": "dark",
+    "fontLoaded": true,
+    "typography": {
+      "baselineKerning": "none",
+      "refinedKerning": "normal",
+      "baselineOpticalSizing": "none",
+      "refinedOpticalSizing": "auto",
+      "renderedPairAdvance": {
+        "kerned": 39,
+        "unkerned": 42
+      },
+      "baselineLeading": 17.92,
+      "refinedLeading": 24.8,
+      "baselineTracking": 0.72,
+      "refinedTracking": -0.768
+    },
+    "alignment": {
+      "baselineInkOffset": -2,
+      "refinedInkOffset": 0,
+      "leftEdgeDelta": 0
+    },
+    "proportion": {
+      "baseline": 0.5714285714285714,
+      "refined": 1.5714285714285714
+    },
+    "corners": {
+      "outer": 26,
+      "inset": 10,
+      "inner": 16,
+      "baselineInner": 26,
+      "capsuleHeight": 32,
+      "capsuleRadius": 9999,
+      "squircle": true
+    },
+    "rhythm": {
+      "baseline": [
+        12,
+        8
+      ],
+      "refined": [
+        4,
+        20
+      ]
+    },
+    "density": {
+      "type": 14,
+      "metadataBelow": false,
+      "valuesAligned": true,
+      "metadataAligned": true
+    },
+    "continuity": {
+      "matchingRoles": true,
+      "baselineDrift": true,
+      "dividerWidths": [
+        1,
+        1
+      ],
+      "backdrop": "none"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-ready="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · Nexus Design</title>
+<meta name="description" content="Interact with layouts and native-inspired web controls from Nexus Design.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Components · Nexus Design">
+<meta property="og:description" content="Interact with layouts and native-inspired web controls from Nexus Design.">
+<meta property="og:url" content="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/components.html">
+<meta property="og:image" content="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/cover.png">
+<link rel="canonical" href="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/components.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="mast" data-mast></header>
+<main id="content" class="page wrap">
+  <header class="page-head"><h1>Components</h1><p>Try the controls in context, then explore the complete component gallery.</p></header>
+  <section class="well component-demo" aria-labelledby="sample-label">
+    <nav class="toolbar" aria-label="Sample navigation"><button class="chip" id="component-back">← Back</button><h2 id="sample-label">Recordings</h2></nav>
+    <div class="component-content">
+      <div class="record-tabs" role="tablist" aria-label="Recording tabs"><button type="button" role="tab" id="library-tab" data-record-tab="all" aria-controls="recordings-panel" aria-selected="true">Library</button><button type="button" role="tab" id="saved-tab" data-record-tab="saved" aria-controls="recordings-panel" aria-selected="false" tabindex="-1">Saved</button></div>
+      <label class="control"><span>Search recordings</span><input id="component-search" type="search" placeholder="Search the library"></label>
+      <label class="control"><span>Preview level <output id="preview-level">40%</output></span><input id="component-slider" type="range" min="0" max="100" value="40"></label>
+      <div id="recordings-panel" role="tabpanel" aria-labelledby="library-tab"><ul class="sample-list" id="component-list"></ul></div>
+      <div class="toolbar"><button class="action primary" id="component-progress">Simulate download</button><progress id="download" max="100" value="0" aria-label="Download progress"></progress><output id="download-text">0%</output></div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="gallery-title">
+    <div class="toolbar frame-tools"><h2 id="gallery-title">Control gallery</h2><a href="../nexus-design/examples/components/index.html">Open standalone gallery</a></div>
+    <iframe class="frame" title="Nexus component gallery" src="../nexus-design/examples/components/index.html"></iframe>
+  </section>
+</main>
+<script type="module" src="components.js"></script>
+<footer class="foot" data-foot></footer>
+</body>
+</html>

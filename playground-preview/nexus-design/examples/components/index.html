@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Components</title>
+<link rel="stylesheet" href="../../tokens/nexus.css">
+<link rel="stylesheet" href="../../components/nexus-components.css">
+<link rel="stylesheet" href="../../components/nexus-ios27.css">
+<style>
+  /* Gallery of the iOS 27 components that need behaviour: one scrolling screen, every control live. */
+  html, body { margin: 0; background: var(--nx-system-grouped-background); color: var(--nx-label); }
+  /* the browser has no status bar: reserve the iPhone's 54 pt so bars and banners sit where they would on device */
+  :root { --nx-status-bar: 54px; }
+  body { padding-top: 54px; } .nx-navbar { top: 54px; }
+  main { max-width: 430px; margin: 0 auto; padding: 0 0 120px; }
+  .nx-large-title { margin: 6px 16px 8px; }
+  .nx-list { margin: 0 16px; }
+  .nx-section-header { margin: 24px 32px 6px; }
+  .nx-section-footer { margin: 6px 32px 0; }
+  .row-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .card { margin: 0 16px; padding: 16px; border-radius: 26px; background: var(--nx-system-background); }
+  .pager { display: grid; justify-items: center; gap: 10px; }
+  .pager__page { width: 100%; height: 120px; border-radius: 18px; display: grid; place-items: center; background: var(--nx-secondary-system-background); font: 600 17px/22px var(--nx-font-text); color: var(--nx-text-secondary); }
+  .progress-row { display: grid; gap: 10px; }
+  .spinner-row { display: flex; align-items: center; gap: 8px; color: var(--nx-text-secondary); font: var(--nx-type-footnote-size)/var(--nx-type-footnote-leading) var(--nx-font-text); }
+  .nx-sheet .nx-list { margin: 0; }
+  .menu-btn svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body class="nx">
+<nav class="nx-navbar" data-title-for="big-title" aria-label="Components">
+  <span></span><span class="nx-navbar__title" aria-hidden="true">Components</span>
+  <span class="nx-navbar__trailing">
+    <button class="nx-btn nx-btn--icon nx-glass menu-btn" id="more" aria-haspopup="menu" aria-controls="more-menu" aria-label="More">
+      <svg class="nx-icon" viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-ellipsis"/></svg>
+    </button>
+  </span>
+</nav>
+<div class="nx-menu nx-glass" id="more-menu" popover role="menu" aria-label="Sort by">
+  <div class="nx-menu__item" role="menuitemradio" aria-checked="true" data-value="name">Name</div>
+  <div class="nx-menu__item" role="menuitemradio" aria-checked="false" data-value="date">Date Modified</div>
+  <div class="nx-menu__item" role="menuitemradio" aria-checked="false" data-value="size">Size</div>
+  <div class="nx-menu__sep" role="separator"></div>
+  <div class="nx-menu__item nx-menu__item--destructive" role="menuitem" data-value="delete">Delete All</div>
+</div>
+
+<main>
+  <h1 class="nx-large-title" id="big-title">Components</h1>
+
+  <h2 class="nx-section-header" id="h-fields">Text Fields</h2>
+  <ul class="nx-list" aria-labelledby="h-fields">
+    <li><label class="nx-field"><span class="nx-row__title" style="width:76px">Name</span><input id="name" placeholder="Required" autocomplete="name" value="Maya"><button class="nx-field__clear" type="button"></button></label></li>
+    <li><label class="nx-field"><span class="nx-row__title" style="width:76px">Email</span><input id="email" type="email" placeholder="name@example.com" aria-describedby="email-err" aria-invalid="true" value="maya@"><button class="nx-field__clear" type="button"></button></label></li>
+  </ul>
+  <p class="nx-field-error" id="email-err">Enter a complete email address.</p>
+
+  <h2 class="nx-section-header" id="h-values">Values</h2>
+  <ul class="nx-list" aria-labelledby="h-values">
+    <li><div class="nx-row"><span class="nx-row__title" id="cups-l">Cups of water</span>
+      <span class="row-end"><span class="nx-row__value" id="cups" aria-live="polite">3</span>
+      <span class="nx-stepper" data-min="0" data-max="12" data-value="3" data-output="cups" aria-labelledby="cups-l"><button type="button" aria-label="Decrease">−</button><i aria-hidden="true"></i><button type="button" aria-label="Increase">+</button></span></span></div></li>
+    <li><label class="nx-row"><span class="nx-row__title">Reminder</span><span class="row-end"><input class="nx-picker" type="time" value="08:30" aria-label="Reminder time"></span></label></li>
+    <li><label class="nx-row"><span class="nx-row__title">Starts</span><span class="row-end"><input class="nx-picker" type="date" value="2026-12-05" aria-label="Start date"></span></label></li>
+  </ul>
+
+  <h2 class="nx-section-header">Presentations</h2>
+  <ul class="nx-list">
+    <li><button class="nx-row" type="button" id="open-sheet"><span class="nx-row__title">Sheet</span><span class="nx-row__value">Medium · Large</span></button></li>
+    <li><button class="nx-row" type="button" id="open-alert"><span class="nx-row__title">Alert</span><span class="nx-row__value" id="alert-result">Not shown</span></button></li>
+    <li><button class="nx-row" type="button" id="open-toast"><span class="nx-row__title">Banner</span><span class="nx-row__value">Saved</span></button></li>
+  </ul>
+  <p class="nx-section-footer">Sheets drag between detents by the grabber, or with the arrow keys. Escape closes.</p>
+
+  <h2 class="nx-section-header">Pages</h2>
+  <div class="card pager">
+    <div class="pager__page" id="page" aria-live="polite">Page 1</div>
+    <div class="nx-page-control" role="group" aria-label="Onboarding pages">
+      <button type="button" aria-current="true"></button><button type="button"></button><button type="button"></button><button type="button"></button>
+    </div>
+  </div>
+
+  <h2 class="nx-section-header">Progress</h2>
+  <div class="card progress-row">
+    <progress class="nx-progress" value="0.62" max="1" aria-label="Upload progress"></progress>
+    <div class="spinner-row"><span class="nx-activity" role="progressbar" aria-label="Loading"></span>Syncing library…</div>
+  </div>
+
+  <h2 class="nx-section-header">Empty State</h2>
+  <div>
+    <div class="nx-empty">
+      <svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-search"/></svg>
+      <p class="nx-empty__title">No Results</p>
+      <p class="nx-empty__msg">Check the spelling or try a new search.</p>
+    </div>
+  </div>
+</main>
+
+<dialog class="nx-sheet-dialog" id="sheet" aria-labelledby="sheet-title">
+  <div class="nx-sheet">
+    <div class="nx-sheet__grabber"></div>
+    <div class="nx-sheet__header">
+      <button class="nx-circle-btn" type="button" id="sheet-close" aria-label="Cancel"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M15 15l26 26M41 15L15 41"/></svg></button>
+      <h2 class="nx-sheet__title" id="sheet-title">New Event</h2>
+      <button class="nx-circle-btn nx-circle-btn--confirm" type="button" id="sheet-done" aria-label="Add"><svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-checkmark_alt"/></svg></button>
+    </div>
+    <div style="display:grid;margin:6px 2px 14px"><div class="nx-segmented" role="radiogroup" aria-label="Kind">
+      <input type="radio" name="kind" id="k1" checked><label for="k1">Event</label>
+      <input type="radio" name="kind" id="k2"><label for="k2">Reminder</label>
+    </div></div>
+    <div class="nx-sheet__body">
+      <ul class="nx-list">
+        <li><label class="nx-row"><span class="nx-row__title">All-day</span><input class="nx-switch" type="checkbox" role="switch"></label></li>
+        <li><div class="nx-row"><span class="nx-row__title">Starts</span><span class="row-end" style="gap:6px"><input class="nx-picker" type="date" value="2026-12-05" aria-label="Start date"><input class="nx-picker" type="time" value="18:00" aria-label="Start time"></span></div></li>
+        <li><div class="nx-row"><span class="nx-row__title">Ends</span><span class="row-end" style="gap:6px"><input class="nx-picker" type="date" value="2026-12-05" aria-label="End date"><input class="nx-picker" type="time" value="19:00" aria-label="End time"></span></div></li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nx-alert-dialog" id="alert" aria-labelledby="alert-t" aria-describedby="alert-m">
+  <div class="nx-alert">
+    <p class="nx-alert__title" id="alert-t">Delete “Morning Run”?</p>
+    <p class="nx-alert__msg" id="alert-m">This workout will be removed from all your devices.</p>
+    <div class="nx-alert__actions">
+      <button class="nx-btn" type="button" data-value="cancel" autofocus>Cancel</button>
+      <button class="nx-btn nx-btn--prominent" type="button" data-value="delete">Delete</button>
+    </div>
+  </div>
+</dialog>
+
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script type="module">
+  import { enhanceAll, enhanceIOS27, openSheet, openAlert, toast } from '../../components/nexus-components.js';
+  import { loadIcons } from '../shared/load-icons.js';
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  await loadIcons(document.getElementById('sprite'), ['search', 'checkmark_alt'], { set: 'f7', prefix: 'g-' });
+  // ellipsis: three dots on the same 56-unit grid as the F7 glyphs
+  document.getElementById('sprite').insertAdjacentHTML('beforeend', '<symbol id="g-ellipsis" viewBox="0 0 56 56"><circle cx="14" cy="28" r="4"/><circle cx="28" cy="28" r="4"/><circle cx="42" cy="28" r="4"/></symbol>');
+  enhanceAll(); enhanceIOS27();
+  const $ = (id) => document.getElementById(id);
+  $('open-sheet').onclick = () => openSheet($('sheet'));
+  $('sheet-done').onclick = () => $('sheet').close();
+  $('sheet-close').onclick = () => $('sheet').close();
+  $('open-alert').onclick = async () => { $('alert-result').textContent = (await openAlert($('alert'))) === 'delete' ? 'Deleted' : 'Cancelled'; };
+  const check = '<svg viewBox="0 0 56 56" fill="currentColor" aria-hidden="true"><use href="#g-checkmark_alt"/></svg>';
+  $('open-toast').onclick = () => toast('Workout saved', { icon: check });
+  document.addEventListener('nx-page', (e) => { $('page').textContent = `Page ${e.detail + 1}`; });
+  $('email').addEventListener('input', (e) => {
+    const ok = e.target.validity.valid && e.target.value.includes('.');
+    e.target.setAttribute('aria-invalid', String(!ok)); $('email-err').hidden = ok;
+  });
+  document.documentElement.dataset.ready = 'true';
+</script>
+</body>
+</html>

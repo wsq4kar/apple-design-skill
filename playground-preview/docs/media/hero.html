@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero</title>
+<link rel="stylesheet" href="../../nexus-design/tokens/nexus.css">
+<link rel="stylesheet" href="../../nexus-design/components/nexus-components.css">
+<style>
+  /* README hero: one frame of the real WebGL glass engine per call to window.frame(t).
+     Rendered by docs/media/render.mjs; nothing here is a static illustration. */
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; background: #ECEBE6; }
+  #glass { position: absolute; inset: 0; width: 1280px; height: 640px; display: block; }
+  .g { position: absolute; display: flex; align-items: center; gap: 10px; font: 500 19px/24px var(--nx-font-text); }
+  #search { width: 400px; height: 58px; border-radius: 29px; padding: 0 22px; top: 124px; }
+  #search svg { width: 22px; height: 22px; opacity: .8; }
+  #round { width: 58px; height: 58px; border-radius: 29px; justify-content: center; top: 124px; }
+  #round svg { width: 24px; height: 24px; }
+  #tabs { left: 700px; top: 520px; width: 500px; height: 68px; border-radius: 34px; justify-content: space-around; padding: 0 10px; }
+  #tabs svg { width: 26px; height: 26px; }
+  #lens { top: 523px; width: 112px; height: 62px; border-radius: 31px; }
+</style>
+</head>
+<body class="nx">
+<canvas id="glass"></canvas>
+<div class="g" id="search"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-search"/></svg><span>Search</span></div>
+<div class="g" id="round"><svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-mic_fill"/></svg></div>
+<div class="g" id="lens"></div>
+<div class="g" id="tabs">
+  <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-airplane"/></svg>
+  <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-bell_fill"/></svg>
+  <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-camera_fill"/></svg>
+  <svg viewBox="0 0 56 56" fill="currentColor"><use href="#g-gear_alt_fill"/></svg>
+</div>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script type="module">
+  import { GlassScene } from '../../nexus-design/components/liquid-glass/nexus-glass.js';
+  import { drawMap } from '../../nexus-design/examples/maps-glass/map.js';
+  import { loadIcons } from '../../nexus-design/examples/shared/load-icons.js';
+  await loadIcons(document.getElementById('sprite'), ['search', 'mic_fill', 'airplane', 'bell_fill', 'camera_fill', 'gear_alt_fill'], { set: 'f7', prefix: 'g-' });
+  await document.fonts.ready;
+  const W = 1280, H = 640, dpr = Math.min(devicePixelRatio || 1, 2);
+  const src = document.createElement('canvas'); src.width = W * dpr; src.height = H * dpr;
+  const map = document.createElement('canvas'); map.width = src.width; map.height = src.height;
+  const css = getComputedStyle(document.documentElement);
+  drawMap(map.getContext('2d'), map.width, map.height, { dpr, font: css.getPropertyValue('--nx-font-text') });
+
+  function paint() {
+    const c = src.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#ECEBE6'; c.fillRect(0, 0, W, H);
+    // left: type specimen (what the capsule refracts)
+    c.fillStyle = '#121214';
+    c.font = `700 112px ${css.getPropertyValue('--nx-font-display')}`;
+    c.fillText('Liquid', 56, 150); c.fillText('Glass', 56, 262);
+    c.font = `400 26px ${css.getPropertyValue('--nx-font-text')}`;
+    c.fillStyle = '#3A3A3E';
+    ['Refraction at the rim, frost in the middle,', 'light that follows the edge. One optical', 'model for WebGL, DOM, Unity and Android.'].forEach((l, i) => c.fillText(l, 60, 330 + i * 36));
+    // checker strip
+    for (let y = 440; y < 640; y += 20) for (let x = 0; x < 640; x += 20) { c.fillStyle = ((x + y) / 20) % 2 ? '#FFFFFF' : '#1B1B1F'; c.fillRect(x, y, 20, 20); }
+    // right: map with colour bars below
+    c.save(); c.beginPath(); c.rect(640, 0, 640, 470); c.clip();
+    c.drawImage(map, 300 * dpr, 60 * dpr, 640 * dpr, 470 * dpr, 640, 0, 640, 470); c.restore();
+    const bars = ['#FF383C', '#FF8D28', '#FFCC00', '#34C759', '#00C3D0', '#0088FF', '#6155F5', '#CB30E0'];
+    // diagonal bands, thin rules and dots: the edge of the tab bar has something to bend at every angle
+    c.save(); c.beginPath(); c.rect(640, 470, 640, 170); c.clip();
+    c.translate(960, 555); c.rotate(-0.42);
+    for (let i = 0; i < 16; i++) { c.fillStyle = bars[i % 8]; c.fillRect(-640 + i * 80, -300, 81, 600); }
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let x = -520; x < 520; x += 40) c.fillRect(x, -300, 3, 600);
+    c.restore();
+    c.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(700 + i * 68, 500 + (i % 3) * 52, 9 + (i % 4) * 3, 0, 7); c.fill(); }
+  }
+  paint();
+  const scene = new GlassScene(document.getElementById('glass'), { source: src, merge: 18 });
+  const $ = (id) => document.getElementById(id);
+  scene.add($('search'));
+  scene.add($('round'), { variant: 'clear' });
+  scene.add($('tabs'));
+  const lens = scene.add($('lens'), { lift: 1, lens: true });
+  const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+  // t in 0..1 loops: capsule glides over the heading and checker; the lifted lens hops between tabs
+  window.frame = (t) => {
+    const a = ease(t < 0.5 ? t * 2 : 2 - t * 2);
+    $('search').style.left = `${40 + a * 560}px`;
+    $('round').style.left = `${460 + a * 560}px`;
+    const tabs = [712, 830, 948, 1076];
+    const seg = Math.min(3, Math.floor(t * 4)), k = ease((t * 4) % 1);
+    const from = tabs[seg], to = tabs[(seg + 1) % 4];
+    const hop = seg === 3 ? from + (tabs[0] - from) * k : from + (to - from) * k;
+    $('lens').style.left = `${hop}px`;
+    lens.press = 0.55 + 0.45 * Math.sin(Math.PI * k); lens.target = lens.press;
+    scene.invalidate();
+  };
+  window.frame(0);
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
+</script>
+</body>
+</html>

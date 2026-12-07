@@ -1,0 +1,3944 @@
+{
+  "$schema_note": "Facts extracted from Apple HIG DocC JSON by scripts/extract_hig_tokens.py. Do not hand-edit; re-run the script.",
+  "extracted": "2026-12-04",
+  "typography": {
+    "source": "https://developer.apple.com/design/human-interface-guidelines/typography",
+    "dynamicType": {
+      "iOS, iPadOS Dynamic Type sizes": {
+        "xSmall": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 31,
+            "leading_pt": 38,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 25,
+            "leading_pt": 31,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 14,
+            "leading_pt": 19,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 19,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 18,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 16,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 16,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "Small": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 39,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 32,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 25,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 23,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 19,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 18,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 16,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "Medium": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 33,
+            "leading_pt": 40,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 27,
+            "leading_pt": 33,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 21,
+            "leading_pt": 26,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 16,
+            "leading_pt": 21,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 21,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 19,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 16,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "Large (default)": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 41,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 28,
+            "leading_pt": 34,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 28,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 25,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 21,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 18,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 16,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xLarge": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 36,
+            "leading_pt": 43,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 30,
+            "leading_pt": 37,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 24,
+            "leading_pt": 30,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 28,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 23,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 19,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 18,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xxLarge": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 38,
+            "leading_pt": 46,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 39,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 32,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 24,
+            "leading_pt": 30,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 21,
+            "leading_pt": 26,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 21,
+            "leading_pt": 26,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 25,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 21,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 20,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xxxLarge": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 40,
+            "leading_pt": 48,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 41,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 28,
+            "leading_pt": 34,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 32,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 23,
+            "leading_pt": 29,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 23,
+            "leading_pt": 29,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 28,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 21,
+            "leading_pt": 28,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 24,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 23,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 22,
+            "emphasized_weight": "Semibold"
+          }
+        }
+      },
+      "iOS, iPadOS larger accessibility type sizes": {
+        "AX1": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 52,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 38,
+            "leading_pt": 46,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 41,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 31,
+            "leading_pt": 38,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 28,
+            "leading_pt": 34,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 28,
+            "leading_pt": 34,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 32,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 25,
+            "leading_pt": 31,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 23,
+            "leading_pt": 29,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 28,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 25,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX2": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 48,
+            "leading_pt": 57,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 43,
+            "leading_pt": 51,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 39,
+            "leading_pt": 47,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 37,
+            "leading_pt": 44,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 33,
+            "leading_pt": 40,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 33,
+            "leading_pt": 40,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 39,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 30,
+            "leading_pt": 37,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 27,
+            "leading_pt": 33,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 32,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 24,
+            "leading_pt": 30,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX3": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 52,
+            "leading_pt": 61,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 48,
+            "leading_pt": 57,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 52,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 43,
+            "leading_pt": 51,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 40,
+            "leading_pt": 48,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 40,
+            "leading_pt": 48,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 38,
+            "leading_pt": 46,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 36,
+            "leading_pt": 43,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 33,
+            "leading_pt": 40,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 39,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 29,
+            "leading_pt": 35,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX4": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 56,
+            "leading_pt": 66,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 53,
+            "leading_pt": 62,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 50,
+            "leading_pt": 59,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 49,
+            "leading_pt": 58,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 47,
+            "leading_pt": 56,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 47,
+            "leading_pt": 56,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 52,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 42,
+            "leading_pt": 50,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 38,
+            "leading_pt": 46,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 37,
+            "leading_pt": 44,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 41,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX5": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 60,
+            "leading_pt": 70,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 58,
+            "leading_pt": 68,
+            "emphasized_weight": "Bold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 56,
+            "leading_pt": 66,
+            "emphasized_weight": "Bold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 55,
+            "leading_pt": 65,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 53,
+            "leading_pt": 62,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 53,
+            "leading_pt": 62,
+            "emphasized_weight": "Semibold"
+          },
+          "Callout": {
+            "weight": "Regular",
+            "size_pt": 51,
+            "leading_pt": 60,
+            "emphasized_weight": "Semibold"
+          },
+          "Subhead": {
+            "weight": "Regular",
+            "size_pt": 49,
+            "leading_pt": 58,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 52,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 43,
+            "leading_pt": 51,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 40,
+            "leading_pt": 48,
+            "emphasized_weight": "Semibold"
+          }
+        }
+      },
+      "watchOS Dynamic Type sizes": {
+        "xSmall": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 30,
+            "leading_pt": 32.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 28,
+            "leading_pt": 30.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 24,
+            "leading_pt": 26.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 15.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 14.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 10,
+            "leading_pt": 12.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "Small (default 38mm)": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 34.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 30,
+            "leading_pt": 32.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 28.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 15.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 14.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 11,
+            "leading_pt": 13.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "Large (default 40mm/41mm/42mm)": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 36,
+            "leading_pt": 38.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 36.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 28,
+            "leading_pt": 30.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 21.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 15.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 12,
+            "leading_pt": 14.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xLarge (default 44mm/45mm/49mm)": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 40,
+            "leading_pt": 42.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 38,
+            "leading_pt": 40.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 30,
+            "leading_pt": 32.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 22.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 13,
+            "leading_pt": 15.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xxLarge": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 41,
+            "leading_pt": 43.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 39,
+            "leading_pt": 41.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 31,
+            "leading_pt": 33.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 21,
+            "leading_pt": 23.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 14,
+            "leading_pt": 16.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "xxxLarge": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 42,
+            "leading_pt": 44.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 40,
+            "leading_pt": 42.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 32,
+            "leading_pt": 34.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 24.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 19,
+            "leading_pt": 21.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 21.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          }
+        }
+      },
+      "watchOS larger accessibility type sizes": {
+        "AX1": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 46.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 42,
+            "leading_pt": 44.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 34,
+            "leading_pt": 41,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 24,
+            "leading_pt": 26.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 21,
+            "leading_pt": 23.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 21,
+            "leading_pt": 23.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 18.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 15,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX2": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 45,
+            "leading_pt": 47.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 43,
+            "leading_pt": 46,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 35,
+            "leading_pt": 37.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 25,
+            "leading_pt": 27.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 22,
+            "leading_pt": 24.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 22,
+            "leading_pt": 24.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 21.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 16,
+            "leading_pt": 17.5,
+            "emphasized_weight": "Semibold"
+          }
+        },
+        "AX3": {
+          "Large Title": {
+            "weight": "Regular",
+            "size_pt": 46,
+            "leading_pt": 48.5,
+            "emphasized_weight": "Bold"
+          },
+          "Title 1": {
+            "weight": "Regular",
+            "size_pt": 44,
+            "leading_pt": 47,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 2": {
+            "weight": "Regular",
+            "size_pt": 36,
+            "leading_pt": 38.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Title 3": {
+            "weight": "Regular",
+            "size_pt": 26,
+            "leading_pt": 28.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Headline": {
+            "weight": "Semibold",
+            "size_pt": 23,
+            "leading_pt": 25.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Body": {
+            "weight": "Regular",
+            "size_pt": 23,
+            "leading_pt": 25.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 1": {
+            "weight": "Regular",
+            "size_pt": 20,
+            "leading_pt": 22.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Caption 2": {
+            "weight": "Regular",
+            "size_pt": 19,
+            "leading_pt": 21.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 1": {
+            "weight": "Regular",
+            "size_pt": 18,
+            "leading_pt": 20.5,
+            "emphasized_weight": "Semibold"
+          },
+          "Footnote 2": {
+            "weight": "Regular",
+            "size_pt": 17,
+            "leading_pt": 19.5,
+            "emphasized_weight": "Semibold"
+          }
+        }
+      }
+    },
+    "textStyles": {
+      "macOS built-in text styles": {
+        "Large Title": {
+          "weight": "Regular",
+          "size_pt": 26,
+          "leading_pt": 32,
+          "emphasized_weight": "Bold"
+        },
+        "Title 1": {
+          "weight": "Regular",
+          "size_pt": 22,
+          "leading_pt": 26,
+          "emphasized_weight": "Bold"
+        },
+        "Title 2": {
+          "weight": "Regular",
+          "size_pt": 17,
+          "leading_pt": 22,
+          "emphasized_weight": "Bold"
+        },
+        "Title 3": {
+          "weight": "Regular",
+          "size_pt": 15,
+          "leading_pt": 20,
+          "emphasized_weight": "Semibold"
+        },
+        "Headline": {
+          "weight": "Bold",
+          "size_pt": 13,
+          "leading_pt": 16,
+          "emphasized_weight": "Heavy"
+        },
+        "Body": {
+          "weight": "Regular",
+          "size_pt": 13,
+          "leading_pt": 16,
+          "emphasized_weight": "Semibold"
+        },
+        "Callout": {
+          "weight": "Regular",
+          "size_pt": 12,
+          "leading_pt": 15,
+          "emphasized_weight": "Semibold"
+        },
+        "Subheadline": {
+          "weight": "Regular",
+          "size_pt": 11,
+          "leading_pt": 14,
+          "emphasized_weight": "Semibold"
+        },
+        "Footnote": {
+          "weight": "Regular",
+          "size_pt": 10,
+          "leading_pt": 13,
+          "emphasized_weight": "Semibold"
+        },
+        "Caption 1": {
+          "weight": "Regular",
+          "size_pt": 10,
+          "leading_pt": 13,
+          "emphasized_weight": "Medium"
+        },
+        "Caption 2": {
+          "weight": "Medium",
+          "size_pt": 10,
+          "leading_pt": 13,
+          "emphasized_weight": "Semibold"
+        }
+      },
+      "tvOS built-in text styles": {
+        "Title 1": {
+          "weight": "Medium",
+          "size_pt": 76,
+          "leading_pt": 96,
+          "emphasized_weight": "Bold"
+        },
+        "Title 2": {
+          "weight": "Medium",
+          "size_pt": 57,
+          "leading_pt": 66,
+          "emphasized_weight": "Bold"
+        },
+        "Title 3": {
+          "weight": "Medium",
+          "size_pt": 48,
+          "leading_pt": 56,
+          "emphasized_weight": "Bold"
+        },
+        "Headline": {
+          "weight": "Medium",
+          "size_pt": 38,
+          "leading_pt": 46,
+          "emphasized_weight": "Bold"
+        },
+        "Subtitle 1": {
+          "weight": "Regular",
+          "size_pt": 38,
+          "leading_pt": 46,
+          "emphasized_weight": "Medium"
+        },
+        "Callout": {
+          "weight": "Medium",
+          "size_pt": 31,
+          "leading_pt": 38,
+          "emphasized_weight": "Bold"
+        },
+        "Body": {
+          "weight": "Medium",
+          "size_pt": 29,
+          "leading_pt": 36,
+          "emphasized_weight": "Bold"
+        },
+        "Caption 1": {
+          "weight": "Medium",
+          "size_pt": 25,
+          "leading_pt": 32,
+          "emphasized_weight": "Bold"
+        },
+        "Caption 2": {
+          "weight": "Medium",
+          "size_pt": 23,
+          "leading_pt": 30,
+          "emphasized_weight": "Bold"
+        }
+      }
+    },
+    "tracking": {
+      "iOS, iPadOS, visionOS tracking values": {
+        "SF Pro": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 41,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 34,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 26,
+            "tracking_pt": 0.21
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 19,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.12
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.06
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.08
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.15
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": -16,
+            "tracking_pt": -0.23
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.31
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": -26,
+            "tracking_pt": -0.43
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": -25,
+            "tracking_pt": -0.44
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": -24,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": -23,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.36
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.26
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.1
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.15
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.29
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.41
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.34
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.31
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.32
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.3
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": 5,
+            "tracking_pt": 0.28
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.26
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": 1,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          }
+        ],
+        "SF Pro Rounded": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 87,
+            "tracking_pt": 0.51
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 80,
+            "tracking_pt": 0.54
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 72,
+            "tracking_pt": 0.57
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 65,
+            "tracking_pt": 0.57
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 58,
+            "tracking_pt": 0.57
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 52,
+            "tracking_pt": 0.56
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 46,
+            "tracking_pt": 0.54
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": 40,
+            "tracking_pt": 0.51
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": 35,
+            "tracking_pt": 0.48
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": 30,
+            "tracking_pt": 0.44
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": 26,
+            "tracking_pt": 0.41
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": 22,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": 21,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": 20,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": 18,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": 17,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": 16,
+            "tracking_pt": 0.34
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": 16,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": 15,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.34
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.32
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.31
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.32
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.3
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.25
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.21
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.16
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.13
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.11
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": 1,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          }
+        ],
+        "New York": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 40,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 32,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 25,
+            "tracking_pt": 0.2
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 20,
+            "tracking_pt": 0.18
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 16,
+            "tracking_pt": 0.15
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.12
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.05
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.03
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": -2,
+            "tracking_pt": -0.03
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.07
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.11
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": -8,
+            "tracking_pt": -0.15
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": -10,
+            "tracking_pt": -0.2
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -10,
+            "tracking_pt": -0.21
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -10,
+            "tracking_pt": -0.23
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.25
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.26
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.27
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.29
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.32
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.33
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.34
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.37
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": -13,
+            "tracking_pt": -0.39
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": -13,
+            "tracking_pt": -0.41
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": -13,
+            "tracking_pt": -0.42
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.48
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.49
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.52
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.55
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.57
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.62
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.65
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.68
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.71
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.74
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.79
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.85
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.91
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.97
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.06
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.09
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.21
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.33
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.5
+          },
+          {
+            "size_pt": 100,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.56
+          },
+          {
+            "size_pt": 120,
+            "tracking_em_1000": -16,
+            "tracking_pt": -1.88
+          },
+          {
+            "size_pt": 140,
+            "tracking_em_1000": -16,
+            "tracking_pt": -2.26
+          },
+          {
+            "size_pt": 160,
+            "tracking_em_1000": -16,
+            "tracking_pt": -2.58
+          },
+          {
+            "size_pt": 180,
+            "tracking_em_1000": -17,
+            "tracking_pt": -2.99
+          },
+          {
+            "size_pt": 200,
+            "tracking_em_1000": -17,
+            "tracking_pt": -3.32
+          },
+          {
+            "size_pt": 220,
+            "tracking_em_1000": -18,
+            "tracking_pt": -3.76
+          },
+          {
+            "size_pt": 240,
+            "tracking_em_1000": -18,
+            "tracking_pt": -4.22
+          },
+          {
+            "size_pt": 260,
+            "tracking_em_1000": -18,
+            "tracking_pt": -4.57
+          }
+        ]
+      },
+      "macOS tracking values": {
+        "SF Pro": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 41,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 34,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 26,
+            "tracking_pt": 0.21
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 19,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.12
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.06
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.08
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.15
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": -16,
+            "tracking_pt": -0.23
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.31
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": -26,
+            "tracking_pt": -0.43
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": -25,
+            "tracking_pt": -0.44
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": -24,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": -23,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.36
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.26
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.1
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.15
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.29
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.41
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.34
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.31
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.32
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.3
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": 5,
+            "tracking_pt": 0.28
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.26
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": 1,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          }
+        ]
+      },
+      "tvOS tracking values": {
+        "SF Pro": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 41,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 34,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 26,
+            "tracking_pt": 0.21
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 19,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.12
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.06
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.08
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.15
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": -16,
+            "tracking_pt": -0.23
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.31
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": -26,
+            "tracking_pt": -0.43
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": -25,
+            "tracking_pt": -0.44
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": -24,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": -23,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.36
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.26
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.1
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.15
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.29
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.39
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": 13,
+            "tracking_pt": 0.41
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.4
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": 11,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": 9,
+            "tracking_pt": 0.38
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.36
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.37
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.34
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": 7,
+            "tracking_pt": 0.35
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.31
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.33
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.32
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.3
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": 5,
+            "tracking_pt": 0.28
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.26
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.24
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.22
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": 3,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.17
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.14
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": 1,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0
+          }
+        ]
+      },
+      "watchOS tracking values": {
+        "SF Compact": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 50,
+            "tracking_pt": 0.29
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 30,
+            "tracking_pt": 0.21
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 30,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 30,
+            "tracking_pt": 0.26
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 30,
+            "tracking_pt": 0.29
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 24,
+            "tracking_pt": 0.26
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 20,
+            "tracking_pt": 0.23
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": 16,
+            "tracking_pt": 0.2
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.06
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.07
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": -8,
+            "tracking_pt": -0.14
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.22
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -2,
+            "tracking_pt": -0.04
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.09
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.13
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": -8,
+            "tracking_pt": -0.19
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": -10,
+            "tracking_pt": -0.24
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.28
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.3
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.34
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.38
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.42
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": -16,
+            "tracking_pt": -0.5
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": -17,
+            "tracking_pt": -0.55
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.6
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.63
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.69
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.72
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.74
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.76
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.78
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.8
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.82
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.84
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.86
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.88
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.92
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.94
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.96
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.0
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.03
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.05
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.07
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.11
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.13
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.2
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.25
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.32
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.36
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": -23,
+            "tracking_pt": -1.44
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.51
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.56
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.64
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.69
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": -25,
+            "tracking_pt": -1.86
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": -26,
+            "tracking_pt": -1.99
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": -26,
+            "tracking_pt": -2.13
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": -26,
+            "tracking_pt": -2.28
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": -28,
+            "tracking_pt": -2.47
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": -28,
+            "tracking_pt": -2.62
+          }
+        ],
+        "SF Compact Rounded": [
+          {
+            "size_pt": 6,
+            "tracking_em_1000": 28,
+            "tracking_pt": 0.16
+          },
+          {
+            "size_pt": 7,
+            "tracking_em_1000": 26,
+            "tracking_pt": 0.18
+          },
+          {
+            "size_pt": 8,
+            "tracking_em_1000": 24,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 9,
+            "tracking_em_1000": 22,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 10,
+            "tracking_em_1000": 20,
+            "tracking_pt": 0.2
+          },
+          {
+            "size_pt": 11,
+            "tracking_em_1000": 18,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 12,
+            "tracking_em_1000": 16,
+            "tracking_pt": 0.19
+          },
+          {
+            "size_pt": 13,
+            "tracking_em_1000": 14,
+            "tracking_pt": 0.18
+          },
+          {
+            "size_pt": 14,
+            "tracking_em_1000": 12,
+            "tracking_pt": 0.16
+          },
+          {
+            "size_pt": 15,
+            "tracking_em_1000": 10,
+            "tracking_pt": 0.15
+          },
+          {
+            "size_pt": 16,
+            "tracking_em_1000": 8,
+            "tracking_pt": 0.12
+          },
+          {
+            "size_pt": 17,
+            "tracking_em_1000": 6,
+            "tracking_pt": 0.1
+          },
+          {
+            "size_pt": 18,
+            "tracking_em_1000": 4,
+            "tracking_pt": 0.07
+          },
+          {
+            "size_pt": 19,
+            "tracking_em_1000": 2,
+            "tracking_pt": 0.04
+          },
+          {
+            "size_pt": 20,
+            "tracking_em_1000": 0,
+            "tracking_pt": 0.0
+          },
+          {
+            "size_pt": 21,
+            "tracking_em_1000": -2,
+            "tracking_pt": -0.04
+          },
+          {
+            "size_pt": 22,
+            "tracking_em_1000": -4,
+            "tracking_pt": -0.09
+          },
+          {
+            "size_pt": 23,
+            "tracking_em_1000": -6,
+            "tracking_pt": -0.13
+          },
+          {
+            "size_pt": 24,
+            "tracking_em_1000": -8,
+            "tracking_pt": -0.19
+          },
+          {
+            "size_pt": 25,
+            "tracking_em_1000": -10,
+            "tracking_pt": -0.24
+          },
+          {
+            "size_pt": 26,
+            "tracking_em_1000": -11,
+            "tracking_pt": -0.28
+          },
+          {
+            "size_pt": 27,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.3
+          },
+          {
+            "size_pt": 28,
+            "tracking_em_1000": -12,
+            "tracking_pt": -0.34
+          },
+          {
+            "size_pt": 29,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.38
+          },
+          {
+            "size_pt": 30,
+            "tracking_em_1000": -14,
+            "tracking_pt": -0.42
+          },
+          {
+            "size_pt": 31,
+            "tracking_em_1000": -15,
+            "tracking_pt": -0.45
+          },
+          {
+            "size_pt": 32,
+            "tracking_em_1000": -16,
+            "tracking_pt": -0.5
+          },
+          {
+            "size_pt": 33,
+            "tracking_em_1000": -17,
+            "tracking_pt": -0.55
+          },
+          {
+            "size_pt": 34,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.6
+          },
+          {
+            "size_pt": 35,
+            "tracking_em_1000": -18,
+            "tracking_pt": -0.63
+          },
+          {
+            "size_pt": 36,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.69
+          },
+          {
+            "size_pt": 37,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.72
+          },
+          {
+            "size_pt": 38,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.74
+          },
+          {
+            "size_pt": 39,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.76
+          },
+          {
+            "size_pt": 40,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.78
+          },
+          {
+            "size_pt": 41,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.8
+          },
+          {
+            "size_pt": 42,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.82
+          },
+          {
+            "size_pt": 43,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.84
+          },
+          {
+            "size_pt": 44,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.86
+          },
+          {
+            "size_pt": 45,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.88
+          },
+          {
+            "size_pt": 46,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.92
+          },
+          {
+            "size_pt": 47,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.94
+          },
+          {
+            "size_pt": 48,
+            "tracking_em_1000": -20,
+            "tracking_pt": -0.96
+          },
+          {
+            "size_pt": 49,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.0
+          },
+          {
+            "size_pt": 50,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.03
+          },
+          {
+            "size_pt": 51,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.05
+          },
+          {
+            "size_pt": 52,
+            "tracking_em_1000": -21,
+            "tracking_pt": -1.07
+          },
+          {
+            "size_pt": 53,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.11
+          },
+          {
+            "size_pt": 54,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.13
+          },
+          {
+            "size_pt": 56,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.2
+          },
+          {
+            "size_pt": 58,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.25
+          },
+          {
+            "size_pt": 60,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.32
+          },
+          {
+            "size_pt": 62,
+            "tracking_em_1000": -22,
+            "tracking_pt": -1.36
+          },
+          {
+            "size_pt": 64,
+            "tracking_em_1000": -23,
+            "tracking_pt": -1.44
+          },
+          {
+            "size_pt": 66,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.51
+          },
+          {
+            "size_pt": 68,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.56
+          },
+          {
+            "size_pt": 70,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.64
+          },
+          {
+            "size_pt": 72,
+            "tracking_em_1000": -24,
+            "tracking_pt": -1.69
+          },
+          {
+            "size_pt": 76,
+            "tracking_em_1000": -25,
+            "tracking_pt": -1.86
+          },
+          {
+            "size_pt": 80,
+            "tracking_em_1000": -26,
+            "tracking_pt": -1.99
+          },
+          {
+            "size_pt": 84,
+            "tracking_em_1000": -26,
+            "tracking_pt": -2.13
+          },
+          {
+            "size_pt": 88,
+            "tracking_em_1000": -26,
+            "tracking_pt": -2.28
+          },
+          {
+            "size_pt": 92,
+            "tracking_em_1000": -28,
+            "tracking_pt": -2.47
+          },
+          {
+            "size_pt": 96,
+            "tracking_em_1000": -28,
+            "tracking_pt": -2.62
+          }
+        ]
+      }
+    },
+    "platformTextSize": {
+      "iOS, iPadOS": {
+        "default_pt": 17,
+        "minimum_pt": 11
+      },
+      "macOS": {
+        "default_pt": 13,
+        "minimum_pt": 10
+      },
+      "tvOS": {
+        "default_pt": 29,
+        "minimum_pt": 23
+      },
+      "visionOS": {
+        "default_pt": 17,
+        "minimum_pt": 12
+      },
+      "watchOS": {
+        "default_pt": 16,
+        "minimum_pt": 12
+      }
+    }
+  },
+  "color": {
+    "source": "https://developer.apple.com/design/human-interface-guidelines/color",
+    "note": "RGB values read from the alt text of Apple's swatch images (sRGB, 0-255).",
+    "system": {
+      "Red": {
+        "api": "red",
+        "light": "#FF383C",
+        "dark": "#FF4245",
+        "increasedContrastLight": "#E9152D",
+        "increasedContrastDark": "#FF6165"
+      },
+      "Orange": {
+        "api": "orange",
+        "light": "#FF8D28",
+        "dark": "#FF9230",
+        "increasedContrastLight": "#C55300",
+        "increasedContrastDark": "#FFA056"
+      },
+      "Yellow": {
+        "api": "yellow",
+        "light": "#FFCC00",
+        "dark": "#FFD600",
+        "increasedContrastLight": "#A16A00",
+        "increasedContrastDark": "#FEDF43"
+      },
+      "Green": {
+        "api": "green",
+        "light": "#34C759",
+        "dark": "#30D158",
+        "increasedContrastLight": "#008932",
+        "increasedContrastDark": "#4AD968"
+      },
+      "Mint": {
+        "api": "mint",
+        "light": "#00C8B3",
+        "dark": "#00DAC3",
+        "increasedContrastLight": "#008575",
+        "increasedContrastDark": "#54DFCB"
+      },
+      "Teal": {
+        "api": "teal",
+        "light": "#00C3D0",
+        "dark": "#00D2E0",
+        "increasedContrastLight": "#008198",
+        "increasedContrastDark": "#3BDDEC"
+      },
+      "Cyan": {
+        "api": "cyan",
+        "light": "#00C0E8",
+        "dark": "#3CD3FE",
+        "increasedContrastLight": "#007EAE",
+        "increasedContrastDark": "#6DD9FF"
+      },
+      "Blue": {
+        "api": "blue",
+        "light": "#0088FF",
+        "dark": "#0091FF",
+        "increasedContrastLight": "#1E6EF4",
+        "increasedContrastDark": "#5CB8FF"
+      },
+      "Indigo": {
+        "api": "indigo",
+        "light": "#6155F5",
+        "dark": "#6D7CFF",
+        "increasedContrastLight": "#564ADE",
+        "increasedContrastDark": "#A7AAFF"
+      },
+      "Purple": {
+        "api": "purple",
+        "light": "#CB30E0",
+        "dark": "#DB34F2",
+        "increasedContrastLight": "#B02FC2",
+        "increasedContrastDark": "#EA8DFF"
+      },
+      "Pink": {
+        "api": "pink",
+        "light": "#FF2D55",
+        "dark": "#FF375F",
+        "increasedContrastLight": "#E7124D",
+        "increasedContrastDark": "#FF8AC4"
+      },
+      "Brown": {
+        "api": "brown",
+        "light": "#AC7F5E",
+        "dark": "#B78A66",
+        "increasedContrastLight": "#956D51",
+        "increasedContrastDark": "#DBA679"
+      }
+    },
+    "systemGray_iOS": {
+      "Gray": {
+        "api": "systemGray",
+        "light": "#8E8E93",
+        "dark": "#8E8E93",
+        "increasedContrastLight": "#6C6C70",
+        "increasedContrastDark": "#AEAEB2"
+      },
+      "Gray (2)": {
+        "api": "systemGray2",
+        "light": "#AEAEB2",
+        "dark": "#636366",
+        "increasedContrastLight": "#8E8E93",
+        "increasedContrastDark": "#7C7C80"
+      },
+      "Gray (3)": {
+        "api": "systemGray3",
+        "light": "#C7C7CC",
+        "dark": "#48484A",
+        "increasedContrastLight": "#AEAEB2",
+        "increasedContrastDark": "#545456"
+      },
+      "Gray (4)": {
+        "api": "systemGray4",
+        "light": "#D1D1D6",
+        "dark": "#3A3A3C",
+        "increasedContrastLight": "#BCBCC0",
+        "increasedContrastDark": "#444446"
+      },
+      "Gray (5)": {
+        "api": "systemGray5",
+        "light": "#E5E5EA",
+        "dark": "#2C2C2E",
+        "increasedContrastLight": "#D8D8DC",
+        "increasedContrastDark": "#363638"
+      },
+      "Gray (6)": {
+        "api": "systemGray6",
+        "light": "#F2F2F7",
+        "dark": "#1C1C1E",
+        "increasedContrastLight": "#EBEBF0",
+        "increasedContrastDark": "#242426"
+      }
+    }
+  },
+  "accessibility": {
+    "source": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+    "contrastMinimums": [
+      {
+        "text_size": "Up to 17 pts",
+        "weight": "All",
+        "ratio": "4.5:1"
+      },
+      {
+        "text_size": "18 pts",
+        "weight": "All",
+        "ratio": "3:1"
+      },
+      {
+        "text_size": "All",
+        "weight": "Bold",
+        "ratio": "3:1"
+      }
+    ],
+    "controlSize": {
+      "iOS, iPadOS": {
+        "default": "44x44 pt",
+        "minimum": "28x28 pt"
+      },
+      "macOS": {
+        "default": "28x28 pt",
+        "minimum": "20x20 pt"
+      },
+      "tvOS": {
+        "default": "66x66 pt",
+        "minimum": "56x56 pt"
+      },
+      "visionOS": {
+        "default": "60x60 pt",
+        "minimum": "28x28 pt"
+      },
+      "watchOS": {
+        "default": "44x44 pt",
+        "minimum": "28x28 pt"
+      }
+    }
+  }
+}
