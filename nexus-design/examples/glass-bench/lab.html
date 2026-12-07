@@ -9,7 +9,8 @@
 <style>
   /* Glass lab: the same shapes over content that makes optics measurable, rendered by the frozen v2
      engine (baseline-v2/) or the current engine. Query: ?engine=v2|v3 &scene=mix|lines|text|map|native|photo
-     &bg=light|dark &t=<ms frozen> &photo=<url> &panel=0. Drop an image on the page for the photo scene. */
+     &bg=light|dark &t=<ms frozen> &photo=<url> &panel=0 &quality=auto|ultra|high|balanced|performance
+     &hud=1 (performance HUD, also from the Controls panel). Drop an image on the page for the photo scene. */
   html, body { margin: 0; height: 100%; overflow: hidden; background: #888; }
   #glass { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .ui { position: fixed; inset: 0; pointer-events: none; }
@@ -66,6 +67,7 @@
   <div class="row"><select id="eng" aria-label="Engine"><option value="v3">current</option><option value="v2">v2 baseline</option></select>
   <select id="scn" aria-label="Scene"><option>mix</option><option>lines</option><option>text</option><option>map</option><option>native</option><option>photo</option></select>
   <select id="bgs" aria-label="Background"><option>light</option><option>dark</option></select></div>
+  <div class="row"><button type="button" id="hudBtn" aria-pressed="false">Performance HUD</button></div>
   <div id="sliders"></div>
 </details></form>
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
@@ -128,26 +130,46 @@
       c.arc(x + w * (0.5 + 0.4 * Math.sin(a * (1 + i * 0.13))), y + h * (0.5 + 0.38 * Math.cos(a * 1.3 + i)), 16, 0, 7); c.fill();
     }
   }
+  // animated scenes: everything but the moving dots is drawn once into a cached layer (same pixels, copied 1:1)
+  const still = document.createElement('canvas');
+  let stillKey = '';
   function paint(time) {
     const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
     if (src.width !== Math.round(W * dpr) || src.height !== Math.round(H * dpr)) {
       src.width = map.width = Math.round(W * dpr); src.height = map.height = Math.round(H * dpr);
       drawMap(map.getContext('2d'), map.width, map.height, { dark, dpr, font: FT });
     }
-    const c = src.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const c = src.getContext('2d');
+    if (scene === 'mix' || (scene === 'photo' && !photo)) {
+      const key = `${scene}|${src.width}x${src.height}`;
+      if (stillKey !== key) {
+        still.width = src.width; still.height = src.height;
+        paintScene(still.getContext('2d'), dpr, W, H, null);
+        stillKey = key;
+      }
+      c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(still, 0, 0);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (scene === 'mix') dots(c, W / 2, H / 2, W / 2, H / 2, time); else dots(c, 0, 0, W, H, time);
+      return;
+    }
+    paintScene(c, dpr, W, H, time);
+  }
+  // time === null: the static part only (the cached layer of an animated scene)
+  function paintScene(c, dpr, W, H, time) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = paper; c.fillRect(0, 0, W, H);
     if (scene === 'mix') {
       const hw = W / 2, hh = H / 2;
       checker(c, 0, 0, hw * 0.5, hh, 14); lines(c, hw * 0.5, 0, hw * 0.5, hh);
       textBlock(c, hw, 0, hw, hh * 0.55, 30); textBlock(c, hw, hh * 0.55, hw, hh * 0.45, 13, 400);
       c.drawImage(map, 0, hh * dpr, hw * dpr, hh * dpr, 0, hh, hw, hh);
-      bars(c, hw, hh, hw, hh); dots(c, hw, hh, hw, hh, time);
+      bars(c, hw, hh, hw, hh); if (time !== null) dots(c, hw, hh, hw, hh, time);
     } else if (scene === 'lines') { lines(c, 0, 0, W, H); }
     else if (scene === 'text') { textBlock(c, 0, 0, W, H * 0.5, 34); textBlock(c, 0, H * 0.5, W, H * 0.5, 13, 400); }
     else if (scene === 'map') { c.drawImage(map, 0, 0, W, H); }
     else if (scene === 'photo') {
       if (photo) { const s = Math.max(W / photo.naturalWidth, H / photo.naturalHeight); c.drawImage(photo, (W - photo.naturalWidth * s) / 2, (H - photo.naturalHeight * s) / 2, photo.naturalWidth * s, photo.naturalHeight * s); }
-      else { bars(c, 0, 0, W, H); dots(c, 0, 0, W, H, time); }
+      else { bars(c, 0, 0, W, H); if (time !== null) dots(c, 0, 0, W, H, time); }
     } else if (scene === 'native') {
       // iOS 27 reference column (393 pt wide, like the capture): page, cards, live slider tracks, list text
       const W = Math.min(innerWidth, 393);
@@ -173,7 +195,8 @@
 
   const M = structuredClone(GLASS);
   const canvas = document.getElementById('glass');
-  const gs = new GlassScene(canvas, { source: src, merge: scene === 'native' ? 12 : 0, material: M });
+  const quality = ['auto', 'ultra', 'high', 'balanced', 'performance'].includes(q.get('quality')) ? q.get('quality') : 'auto';
+  const gs = new GlassScene(canvas, { source: src, merge: scene === 'native' ? 12 : 0, material: M, quality });
   const add = (id, o = {}) => gs.add(document.getElementById(id), { interactive: true, ...o });
   const nat = scene === 'native';
   if (nat) document.getElementById('search').innerHTML = '<span>Regular Glass</span>';   // same label as the native capture
@@ -303,8 +326,24 @@
   }
   // only scenes with moving content repaint every frame; the rest repaint when something changes
   const animated = () => scene === 'mix' || (scene === 'photo' && !photo);
+  // the loop stops while the tab is hidden (browsers pause rAF) and restarts on its own when it is visible
   if (!frozen && animated()) { const loop = (t) => { paint(t); gs.invalidate(); if (animated()) requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
   else gs.invalidate();
+
+  // performance HUD (?hud=1 or the Controls button); the v2 baseline engine has no metrics
+  let hud = null;
+  const setHud = async (on) => {
+    const b = document.getElementById('hudBtn');
+    if (on && !hud && gs.metrics) {
+      const { mountGlassHud } = await import('../../components/liquid-glass/glass-hud.js');
+      hud = mountGlassHud(gs, { title: `Glass Lab · ${scene}`, context: { scene, bg, engine },
+        onQuality: (v) => { q.set('quality', v); history.replaceState(null, '', `?${q}`); } });
+    } else if (!on && hud) { hud.destroy(); hud = null; }
+    q[hud ? 'set' : 'delete']('hud', '1'); if (q.get('hud') || on === false) history.replaceState(null, '', `?${q}`);
+    if (b) b.setAttribute('aria-pressed', String(!!hud));
+  };
+  document.getElementById('hudBtn').onclick = () => setHud(!hud);
+  if (q.get('hud') === '1') setHud(true);
   addEventListener('resize', repaint);
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
 </script>

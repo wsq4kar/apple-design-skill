@@ -11,15 +11,58 @@
 //
 // Usage:
 //   import { GlassScene } from './nexus-glass.js';
-//   const scene = new GlassScene(canvas, { source: mapCanvas });
+//   const scene = new GlassScene(canvas, { source: mapCanvas, quality: 'auto' });
 //   scene.add(document.querySelector('#search'), { variant: 'regular', interactive: true });
 //   scene.invalidate();          // after the source canvas changed
 //   scene.destroy();
+//   scene.quality = 'balanced'; // or setQuality(): 'auto' | 'ultra' | 'high' | 'balanced' | 'performance'
+//
+// Performance architecture (docs/PERFORMANCE.md): the optics pass runs only inside the bounding boxes of the
+// glass (plus their shadow, merge and anti-aliasing margin, scissored); the rest of the canvas is a one-tap
+// backdrop copy drawn by the same program with u_count = 0, so pixels are identical to a full-screen pass.
+// Frames whose source did not change redraw only the old and new glass boxes (preserveDrawingBuffer).
+// Ultra keeps the exact optical model and the synchronous same-frame label decision; lower profiles reduce
+// render scale, frost and dispersion taps and read label pixels asynchronously (PBO + fence).
 
 import { VERT, FRAG } from './shaders.generated.js';
 import { GLASS, sigmaToLod, sizeTuned, sizeTunedV3, bezelScale, faceLuma } from './glass-material.js';
 
 const MAX_SHAPES = 8;
+
+// Quality profiles. scale multiplies the (<= 2) device pixel ratio of the drawing buffer (never below 1 CSS px
+// per pixel); frostTaps / lensTaps pick the shader variant; readback 'sync' decides the label colour from the
+// pixels of the same frame, 'async' one or two frames later without stalling the GPU; statsEvery stretches
+// the content-statistics throttle (adapt.tau). Ultra is the reference optical model, unchanged.
+export const QUALITY_PROFILES = Object.freeze({
+  ultra:       Object.freeze({ scale: 1,    frostTaps: 6, lensTaps: 5, readback: 'sync',  statsEvery: 1 }),
+  high:        Object.freeze({ scale: 1,    frostTaps: 6, lensTaps: 5, readback: 'async', statsEvery: 2 }),
+  balanced:    Object.freeze({ scale: 0.8,  frostTaps: 4, lensTaps: 3, readback: 'async', statsEvery: 2 }),
+  performance: Object.freeze({ scale: 0.6,  frostTaps: 3, lensTaps: 3, readback: 'async', statsEvery: 4 }),
+});
+const LADDER = ['ultra', 'high', 'balanced', 'performance'];
+const QUALITIES = ['auto', ...LADDER];
+const LABEL_ROWS = [-0.36, -0.18, 0, 0.18, 0.36];
+
+// Auto profile: steps on the measured interval between consecutive frames of a continuous animation
+// (never on the user agent). Down after two bad 60-frame windows (p90 > 1.5 x refresh) or one very bad one;
+// up after four good windows and a hold-off that doubles every time an upgrade had to be taken back.
+const AUTO = { window: 60, bad: 1.5, severe: 3, good: 1.15, upHold: 4000, upHoldMax: 120000 };
+
+function mergeRects(list, gap) {
+  const r = list.map((x) => x.slice());
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 0; i < r.length && !merged; i++) for (let j = i + 1; j < r.length; j++) {
+      const a = r[i], b = r[j];
+      if (a[0] <= b[2] + gap && b[0] <= a[2] + gap && a[1] <= b[3] + gap && b[1] <= a[3] + gap) {
+        a[0] = Math.min(a[0], b[0]); a[1] = Math.min(a[1], b[1]); a[2] = Math.max(a[2], b[2]); a[3] = Math.max(a[3], b[3]);
+        r.splice(j, 1); merged = true; break;
+      }
+    }
+  }
+  return r;
+}
+const pct = (a, p) => { const s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor((s.length - 1) * p))]; };
 const LINEAR = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 const relativeLuminance = (r, g, b) => 0.2126 * LINEAR[r] + 0.7152 * LINEAR[g] + 0.0722 * LINEAR[b];
 
@@ -36,6 +79,7 @@ const DEFAULTS = {
   followPointer: true,   // specular light axis follows the pointer over interactive glass
   morph: true,           // interactive glass grows under a press and stretches towards a dragging finger
   overlay: false,        // transparent canvas: draw only the glass (and its shadow) over live page content
+  quality: 'auto',       // 'auto' | 'ultra' | 'high' | 'balanced' | 'performance' (QUALITY_PROFILES)
   // legacy knobs kept for callers of v1 (ignored by optics v2)
   tintLight: null, tintDark: null,
 };
@@ -48,6 +92,16 @@ export class GlassScene {
     this.source = options.source || null;
     this._raf = 0;
     this._dirtySource = true;
+    this._full = true;            // next frame redraws the whole canvas (else only the old + new glass boxes)
+    this._srcVersion = 0;
+    this._rects = null;           // padded glass boxes of the last drawn frame (device px, top-left origin)
+    this._arr = Array.from({ length: 5 }, () => new Float32Array(MAX_SHAPES * 4));
+    this._row = new Uint8Array(0);
+    this.metrics = { frames: 0, cpuMs: 0, uploads: 0, mips: 0, readbacks: 0, asyncReadbacks: 0, statReads: 0, draws: 0, fullFrames: 0, partialFrames: 0, gpuMs: null, profileChanges: 0 };
+    this._auto = { samples: [], bad: 0, good: 0, minIv: Infinity, lastDown: -1e9, lastUp: -1e9, upHold: AUTO.upHold, log: [] };
+    const q = QUALITIES.includes(options.quality) ? options.quality : 'auto';
+    this._quality = q;
+    this._level = q === 'auto' ? 0 : LADDER.indexOf(q);
     this._mq = {
       dark: matchMedia('(prefers-color-scheme: dark)'),
       rt: matchMedia('(prefers-reduced-transparency: reduce)'),
@@ -55,22 +109,34 @@ export class GlassScene {
       contrast: matchMedia('(prefers-contrast: more)'),
     };
     this._onChange = () => this.invalidate();
+    this._radiusStale = new Set();
     Object.values(this._mq).forEach((m) => m.addEventListener('change', this._onChange));
     // canvas AND every host are observed: a host resize must move its glass silhouette
     this._ro = new ResizeObserver((entries) => {
+      for (const e of entries) this._radiusStale.add(e.target);
       if (entries.some((e) => e.target === canvas)) this._resize(); else this.requestFrame();
     });
     this._ro.observe(canvas);
     this._onScroll = () => this.requestFrame();
     addEventListener('scroll', this._onScroll, { passive: true, capture: true });
     this._watchDpr();
-    this._onLost = (e) => { e.preventDefault(); this._lost = true; cancelAnimationFrame(this._raf); this._raf = 0; };
+    this._onLost = (e) => { e.preventDefault(); this._lost = true; cancelAnimationFrame(this._raf); this._raf = 0; this._pending = null; this._gpuQ = []; clearTimeout(this._pollT); };
     this._onRestored = () => {
       if (this._destroyed) return;
       this._lost = false;
       this.supported = this._init();
       if (this.supported) { this._lastVideoTime = -1; this.invalidate(); }
     };
+    // nothing to draw while the page is hidden or the canvas is scrolled away; catch up in one full frame
+    this._onVis = () => { if (!document.hidden && this._deferred) { this._deferred = false; this._full = true; this.requestFrame(); } };
+    document.addEventListener('visibilitychange', this._onVis);
+    if (typeof IntersectionObserver !== 'undefined') {
+      this._io = new IntersectionObserver((es) => {
+        this._offscreen = !es[es.length - 1].isIntersecting;
+        if (!this._offscreen && this._deferred) { this._deferred = false; this._full = true; this.requestFrame(); }
+      });
+      this._io.observe(canvas);
+    }
     canvas.addEventListener('webglcontextlost', this._onLost);
     canvas.addEventListener('webglcontextrestored', this._onRestored);
     this.supported = this._init();
@@ -82,6 +148,20 @@ export class GlassScene {
   setAppearance(mode) { this.appearance = mode; this.invalidate(); }
   setReducedTransparency(flag) { this.forceRT = flag; this.invalidate(); }
   setSource(source) { this.source = source; this._lastVideoTime = -1; this._relabel = true; this.invalidate(); }
+
+  /** Requested quality: 'auto' or a fixed profile name. */
+  get quality() { return this._quality; }
+  set quality(q) { this.setQuality(q); }
+  /** Profile in effect now (Auto resolves to one of the fixed profiles). */
+  get profile() { return LADDER[this._level]; }
+  setQuality(q) {
+    if (!QUALITIES.includes(q)) throw new Error(`quality must be one of ${QUALITIES.join(', ')}`);
+    this._quality = q;
+    const a = this._auto; a.samples.length = 0; a.bad = a.good = 0; a.upHold = AUTO.upHold; a.minIv = Infinity; a.refresh = 0;
+    this._setLevel(q === 'auto' ? 0 : LADDER.indexOf(q), 'set');
+  }
+  /** Measure GPU time per frame when EXT_disjoint_timer_query_webgl2 exists (diagnostics; off by default). */
+  enableGpuTimer(on = true) { this._gpuTimer = !!on && !!this._timerExt; return this._gpuTimer; }
 
   add(el, { variant = 'regular', interactive = false, radius = 'auto', lift = 0, elevation = 1, stretch = true, lens = false } = {}) {
     if (this.shapes.length >= MAX_SHAPES) throw new Error(`GlassScene supports ${MAX_SHAPES} shapes (performance budget)`);
@@ -141,10 +221,12 @@ export class GlassScene {
     this.requestFrame();
   }
 
-  invalidate() { this._dirtySource = true; this.requestFrame(); }
+  invalidate() { this._dirtySource = true; this._full = true; this.requestFrame(); }
 
   requestFrame() {
     if (this._raf || this._lost || this._destroyed) return;
+    if (this._offscreen || document.hidden) { this._deferred = true; return; }
+    this._reqAt = performance.now();
     this._raf = requestAnimationFrame((t) => { this._raf = 0; this._frame(t); });
   }
 
@@ -153,14 +235,23 @@ export class GlassScene {
     this._destroyed = true;
     cancelAnimationFrame(this._raf); this._raf = 0;
     clearTimeout(this._statsWake);
+    this._cancelPending();
     this._ro.disconnect();
+    this._io?.disconnect();
+    document.removeEventListener('visibilitychange', this._onVis);
     this._dprMq?.removeEventListener('change', this._onDpr);
     removeEventListener('scroll', this._onScroll, { capture: true });
     Object.values(this._mq).forEach((m) => m.removeEventListener('change', this._onChange));
     this.canvas.removeEventListener('webglcontextlost', this._onLost);
     this.canvas.removeEventListener('webglcontextrestored', this._onRestored);
     const gl = this.gl;
-    if (gl && !gl.isContextLost()) { gl.deleteTexture(this.tex); gl.deleteVertexArray(this.vao); gl.deleteProgram(this.prog); }
+    if (gl && !gl.isContextLost()) {
+      gl.deleteTexture(this.tex); gl.deleteVertexArray(this.vao);
+      for (const v of Object.values(this._progs || {})) gl.deleteProgram(v.prog);
+      if (this._pbo) gl.deleteBuffer(this._pbo);
+      for (const q of this._gpuQ || []) gl.deleteQuery(q);
+      this._gpuQ = [];
+    }
   }
 
   // ---------------------------------------------------------------- internals
@@ -209,29 +300,12 @@ export class GlassScene {
     const gl = this.canvas.getContext('webgl2', { alpha: !!this.opts.overlay, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl) return false;
     this.gl = gl;
-    const sh = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      return s;
-    };
-    const p = gl.createProgram();
-    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    gl.attachShader(p, vs);
-    gl.attachShader(p, fs);
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    gl.detachShader(p, vs); gl.detachShader(p, fs); gl.deleteShader(vs); gl.deleteShader(fs);
-    this.prog = p;
-    gl.useProgram(p);
-    this.u = {};
-    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) {
-      const info = gl.getActiveUniform(p, i);
-      const name = info.name.replace(/\[0\]$/, '');
-      this.u[name] = gl.getUniformLocation(p, name);
-    }
+    this._progs = {};
+    this._program(LADDER[this._level]);   // compile errors surface here, as before
+    this._timerExt = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    this._gpuQ = [];
+    this._pbo = null; this._noFence = false; this._pboSize = 0; this._pbuf = null; this._pending = null; this._pendingAgain = false;
+    this._texSize = null; this._rects = null; this._full = true;
     this.vao = gl.createVertexArray();
     this.tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -242,8 +316,94 @@ export class GlassScene {
     return true;
   }
 
+  // One linked program per shader variant; Ultra is the unmodified source (its defines default to the full model).
+  _program(profile) {
+    const P = QUALITY_PROFILES[profile];
+    const key = `${P.frostTaps}/${P.lensTaps}`;
+    if (this._progs[key]) return this._progs[key];
+    const gl = this.gl;
+    const frag = key === '6/5' ? FRAG : FRAG.replace('#version 300 es\n', `#version 300 es\n#define FROST_TAPS ${P.frostTaps}\n#define LENS_TAPS ${P.lensTaps}\n`);
+    const sh = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const p = gl.createProgram();
+    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, frag);
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.detachShader(p, vs); gl.detachShader(p, fs); gl.deleteShader(vs); gl.deleteShader(fs);
+    const u = {};
+    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const info = gl.getActiveUniform(p, i);
+      const name = info.name.replace(/\[0\]$/, '');
+      u[name] = gl.getUniformLocation(p, name);
+    }
+    this._progs[key] = { prog: p, u };
+    if (profile === LADDER[this._level]) { this.prog = p; this.u = u; }
+    return this._progs[key];
+  }
+
+  _setLevel(level, why) {
+    level = Math.max(0, Math.min(LADDER.length - 1, level));
+    if (level === this._level && why !== 'set') return;
+    const from = LADDER[this._level];
+    this._level = level;
+    this.metrics.profileChanges++;
+    this._auto.log.push({ t: Math.round(performance.now()), from, to: LADDER[level], why });
+    if (this._auto.log.length > 50) this._auto.log.shift();
+    if (this.supported && this.gl) {
+      if (QUALITY_PROFILES[LADDER[level]].readback === 'sync') this._cancelPending();
+      this._resize();
+    }
+    this.canvas.dispatchEvent(new CustomEvent('glassprofilechange', { detail: { profile: LADDER[level], from, quality: this._quality, reason: why } }));
+  }
+
+  // Auto: one sample per frame that directly continues an animation (requested during or right after the
+  // previous frame); idle gaps, timers and one-off frames are not samples.
+  _sampleAuto(now) {
+    const last = this._lastFrameAt, endPrev = this._lastFrameEnd;
+    this._lastFrameAt = now;
+    if (this._quality !== 'auto' || last == null || this._reqAt == null) return;
+    // continuous: requested while the previous frame ran (or right after it), or early enough to make the next
+    // display refresh after it; a frame requested later is idle time, not a slow frame
+    const refreshGuess = this._auto.refresh || 16.67;
+    if (this._reqAt - endPrev > 4 && this._reqAt - last > refreshGuess) return;
+    const iv = now - last;
+    if (!(iv > 0) || iv > 1000) return;
+    const A = this._auto;
+    A.minIv = Math.min(A.minIv, iv);
+    A.samples.push(iv);
+    if (A.samples.length < AUTO.window) return;
+    // refresh interval: the fastest frame seen since Auto (re)started, snapped to a common rate. A page that has
+    // never beaten 30 Hz (iOS Low Power Mode caps requestAnimationFrame there) is not stepped down for it. Once
+    // 60 Hz was seen, a steady 30 Hz counts as slow: on a phone that is what a missed 60 Hz deadline looks like
+    // (and switching Low Power Mode on mid-session then lowers the cost, which is what it asks for).
+    const refresh = [8.33, 11.11, 16.67, 33.33].filter((r) => r <= A.minIv * 1.05).pop() ?? 33.33;
+    const p90 = pct(A.samples, 0.9);
+    A.samples.length = 0;
+    A.lastP90 = p90; A.refresh = refresh;
+    if (p90 > refresh * AUTO.bad) { A.bad += p90 > refresh * AUTO.severe ? 2 : 1; A.good = 0; }
+    else if (p90 < refresh * AUTO.good) { A.good++; A.bad = 0; }
+    else { A.good = 0; A.bad = 0; }
+    if (A.bad >= 2 && this._level < LADDER.length - 1) {
+      if (now - A.lastUp < 10000) A.upHold = Math.min(A.upHold * 2, AUTO.upHoldMax);   // the last upgrade did not hold
+      A.lastDown = now; A.bad = 0; A.good = 0;
+      this._setLevel(this._level + 1, `p90 ${p90.toFixed(1)} ms > ${(refresh * AUTO.bad).toFixed(1)} ms`);
+    } else if (A.good >= 4 && this._level > 0 && now - A.lastDown > A.upHold) {
+      A.lastUp = now; A.good = 0;
+      this._setLevel(this._level - 1, `p90 ${p90.toFixed(1)} ms < ${(refresh * AUTO.good).toFixed(1)} ms`);
+    }
+  }
+
   _resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const base = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.max(Math.min(1, base), base * QUALITY_PROFILES[LADDER[this._level]].scale);
     const r = this.canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width * dpr));
     const h = Math.max(1, Math.round(r.height * dpr));
@@ -270,8 +430,12 @@ export class GlassScene {
     if (!w || !h) return;
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    // same size as the last upload: update the existing storage instead of reallocating it
+    if (this._texSize && this._texSize[0] === w && this._texSize[1] === h) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); this._texSize = [w, h]; }
     gl.generateMipmap(gl.TEXTURE_2D);
+    this.metrics.uploads++; this.metrics.mips++;
+    this._srcVersion++;
     this.srcSize = [w, h];
   }
 
@@ -287,6 +451,9 @@ export class GlassScene {
     }
     const { bx, by, bw, bh, dpr } = cover;
     const [sw, sh] = this.srcSize;
+    // same source pixels under the same box: the statistics cannot have changed
+    const key = `${this._srcVersion}|${rect.left}|${rect.top}|${rect.width}|${rect.height}|${crect.left}|${crect.top}|${bx}|${by}|${bw}|${bh}|${dpr}|${this.opts.material.frost?.regularSigmaMax}`;
+    if (shape._statKey === key) return shape._stat;
     const sx = ((rect.left - crect.left) * dpr - bx) * sw / bw, sy = ((rect.top - crect.top) * dpr - by) * sh / bh;
     const w = rect.width * dpr * sw / bw, h = rect.height * dpr * sh / bh;
     try {
@@ -307,7 +474,9 @@ export class GlassScene {
         const y = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
         sum += y; lo = Math.min(lo, y); hi = Math.max(hi, y);
       }
-      return { mean: sum / 144, lo, hi };
+      this.metrics.statReads++;
+      shape._statKey = key;
+      return (shape._stat = { mean: sum / 144, lo, hi });
     } catch { return null; }   // tainted (cross-origin) source: keep the theme face
   }
 
@@ -318,8 +487,13 @@ export class GlassScene {
   // Label colour from the FINAL pixels under the label area (after refraction, frost, face and any
   // half-finished tone transition): black or white, whichever keeps the better worst-case WCAG contrast.
   // Reads five one-pixel rows per shape, only on restat / transition frames.
+  // Ultra decides synchronously, on the pixels of this very frame (a GPU sync point, only on restat /
+  // transition frames). Lower profiles queue the same reads into a pixel-pack buffer behind a fence and apply
+  // the decision when the GPU is done, without stalling the frame.
   _labelShapes(list, cw, ch) {
     const gl = this.gl;
+    const sync = QUALITY_PROFILES[LADDER[this._level]].readback === 'sync';
+    const jobs = [];
     for (const { s, cx, cy, hw, hh, rad } of list) {
       if (s.variant === 'clear') {   // clear glass keeps the theme foreground (its legibility is the dimming layer)
         const t = s.toneTarget > 0.5 ? 'dark' : 'light';
@@ -329,26 +503,97 @@ export class GlassScene {
       const x0 = Math.max(0, Math.floor(cx - hw + Math.max(rad * 0.6, hw * 0.12)));
       const x1 = Math.min(cw, Math.ceil(cx + hw - Math.max(rad * 0.6, hw * 0.12)));
       if (x1 - x0 < 1) continue;
-      const row = new Uint8Array((x1 - x0) * 4);
-      const lum = [];
-      for (const f of [-0.36, -0.18, 0, 0.18, 0.36]) {
+      const rows = [];
+      for (const f of LABEL_ROWS) {
         const y = Math.round(ch - (cy + f * hh));
-        if (y < 0 || y >= ch) continue;
-        gl.readPixels(x0, y, x1 - x0, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+        if (y >= 0 && y < ch) rows.push(y);
+      }
+      if (rows.length) jobs.push({ s, x0, w: x1 - x0, rows, geo: s._geo, src: this._srcVersion });
+    }
+    if (!jobs.length) return;
+    if (sync || this._noFence) { this._readLabelsSync(jobs); return; }
+    if (this._pending) { this._pendingAgain = true; return; }   // one batch in flight; the newest frame wins next
+    let size = 0;
+    for (const j of jobs) { j.off = size; size += j.w * 4 * j.rows.length; }
+    if (!this._pbo) this._pbo = gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this._pbo);
+    if ((this._pboSize || 0) < size) { gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ); this._pboSize = size; }
+    for (const j of jobs) j.rows.forEach((y, k) => gl.readPixels(j.x0, y, j.w, 1, gl.RGBA, gl.UNSIGNED_BYTE, j.off + k * j.w * 4));
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) { this._readLabelsSync(jobs); return; }   // no fence: decide on this frame's pixels, synchronously
+    gl.flush();
+    this.metrics.asyncReadbacks++;
+    this._pending = { fence, jobs, size };
+    clearTimeout(this._pollT);
+    this._pollT = setTimeout(() => this._pollLabels(), 2);
+  }
+
+  _readLabelsSync(jobs) {
+    const gl = this.gl;
+    for (const j of jobs) {
+      if (this._row.length < j.w * 4) this._row = new Uint8Array(j.w * 4);
+      const row = this._row.subarray(0, j.w * 4);
+      const lum = [];
+      for (const y of j.rows) {
+        gl.readPixels(j.x0, y, j.w, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+        this.metrics.readbacks++;
         for (let i = 0; i < row.length; i += 8) lum.push(relativeLuminance(row[i], row[i + 1], row[i + 2]));
       }
-      if (!lum.length) continue;
-      lum.sort((a, b) => a - b);
-      const white = 1.05 / (lum[Math.floor((lum.length - 1) * 0.95)] + 0.05);   // worst case: brightest pixels
-      const black = (lum[Math.floor((lum.length - 1) * 0.05)] + 0.05) / 0.05;   // worst case: darkest pixels
-      const now = s.el.dataset.glassTone === 'dark' ? white : black;
-      const other = s.el.dataset.glassTone === 'dark' ? black : white;
-      const min = this.opts.material.adapt?.minContrast ?? 4.5;
-      if ((now < min && other > now) || other > now * 1.6) s.el.dataset.glassTone = s.el.dataset.glassTone === 'dark' ? 'light' : 'dark';
-      s.labelContrast = s.el.dataset.glassTone === 'dark' ? white : black;
-      const low = s.labelContrast < min;
-      if (low !== (s.el.dataset.glassContrast === 'low')) { if (low) s.el.dataset.glassContrast = 'low'; else delete s.el.dataset.glassContrast; }
+      this._decideLabel(j.s, lum);
     }
+  }
+
+  _pollLabels() {
+    const p = this._pending, gl = this.gl;
+    if (!p || this._lost || this._destroyed) return;
+    const st = gl.clientWaitSync(p.fence, 0, 0);
+    // a failing fence: stop using them on this context and take the next decision synchronously
+    if (st === gl.WAIT_FAILED) { this._cancelPending(); this._noFence = true; this._relabel = true; this.requestFrame(); return; }
+    if (st === gl.TIMEOUT_EXPIRED) { this._pollT = setTimeout(() => this._pollLabels(), 4); return; }
+    gl.deleteSync(p.fence);
+    this._pending = null;
+    // read the whole buffer: a partial read leaves WebGL's readback shadow copy unused (Chromium warns)
+    if (!this._pbuf || this._pbuf.length !== this._pboSize) this._pbuf = new Uint8Array(this._pboSize);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this._pbo);
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, this._pbuf, 0, this._pboSize);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    let stale = false;
+    for (const j of p.jobs) {
+      if (!this.shapes.includes(j.s)) continue;
+      // the shape moved or resized since these pixels were read: decide on fresh ones
+      if (j.s._geo !== j.geo) { stale = true; continue; }
+      // the backdrop changed since: use these pixels (the best there is), and re-read if nothing else will
+      if (j.src !== this._srcVersion && !this._raf) stale = true;
+      const lum = [];
+      for (let k = 0; k < j.rows.length; k++) {
+        const o = j.off + k * j.w * 4;
+        for (let i = 0; i < j.w * 4; i += 8) lum.push(relativeLuminance(this._pbuf[o + i], this._pbuf[o + i + 1], this._pbuf[o + i + 2]));
+      }
+      this._decideLabel(j.s, lum);
+    }
+    if (this._pendingAgain || stale) { this._pendingAgain = false; this._relabel = true; this.requestFrame(); }
+  }
+
+  _cancelPending() {
+    clearTimeout(this._pollT);
+    const p = this._pending;
+    this._pending = null; this._pendingAgain = false;
+    if (p && this.gl && !this.gl.isContextLost()) this.gl.deleteSync(p.fence);
+  }
+
+  _decideLabel(s, lum) {
+    if (!lum.length) return;
+    lum.sort((a, b) => a - b);
+    const white = 1.05 / (lum[Math.floor((lum.length - 1) * 0.95)] + 0.05);   // worst case: brightest pixels
+    const black = (lum[Math.floor((lum.length - 1) * 0.05)] + 0.05) / 0.05;   // worst case: darkest pixels
+    const now = s.el.dataset.glassTone === 'dark' ? white : black;
+    const other = s.el.dataset.glassTone === 'dark' ? black : white;
+    const min = this.opts.material.adapt?.minContrast ?? 4.5;
+    if ((now < min && other > now) || other > now * 1.6) s.el.dataset.glassTone = s.el.dataset.glassTone === 'dark' ? 'light' : 'dark';
+    s.labelContrast = s.el.dataset.glassTone === 'dark' ? white : black;
+    const low = s.labelContrast < min;
+    if (low !== (s.el.dataset.glassContrast === 'low')) { if (low) s.el.dataset.glassContrast = 'low'; else delete s.el.dataset.glassContrast; }
   }
 
   _chooseTone(shape, st, dark) {
@@ -369,9 +614,14 @@ export class GlassScene {
 
   _frame(now) {
     if (!this.supported) return;
+    if (this._offscreen || document.hidden) { this._deferred = true; return; }
+    const tStart = performance.now();
+    this._sampleAuto(now);
+    const P = QUALITY_PROFILES[LADDER[this._level]];
     const gl = this.gl;
+    this._gpuPoll();
     const video = typeof HTMLVideoElement !== 'undefined' && this.source instanceof HTMLVideoElement ? this.source : null;
-    if (video && video.readyState >= 2 && video.currentTime !== this._lastVideoTime) { this._lastVideoTime = video.currentTime; this._dirtySource = true; }
+    if (video && video.readyState >= 2 && video.currentTime !== this._lastVideoTime) { this._lastVideoTime = video.currentTime; this._dirtySource = true; this._full = true; }
     if (this._dirtySource) { this._upload(); this._dirtySource = false; }
     const o = this.opts;
     const dpr = this.dpr;
@@ -433,20 +683,22 @@ export class GlassScene {
     const dark = this._isDark();
     const M = o.material;
     const tau = M.adapt?.tau ?? 0.1;
-    const restat = now - (this._statsAt || 0) >= tau * 1000;
+    const statTau = tau * P.statsEvery;
+    const restat = now - (this._statsAt || 0) >= statTau * 1000;
     if (restat) this._statsAt = now;
     else if (M.adapt && !this._statsWake) {
       // a single frame inside the throttle window must not leave a stale tone: come back when it opens
-      this._statsWake = setTimeout(() => { this._statsWake = 0; this.requestFrame(); }, Math.max(0, tau * 1000 - (now - this._statsAt)) + 1);
+      this._statsWake = setTimeout(() => { this._statsWake = 0; this.requestFrame(); }, Math.max(0, statTau * 1000 - (now - this._statsAt)) + 1);
     }
 
-    const shapeA = new Float32Array(MAX_SHAPES * 4);
-    const shapeB = new Float32Array(MAX_SHAPES * 4);
-    const shapeC = new Float32Array(MAX_SHAPES * 4);
-    const shapeD = new Float32Array(MAX_SHAPES * 4);
-    const shapeE = new Float32Array(MAX_SHAPES * 4);
+    const [shapeA, shapeB, shapeC, shapeD, shapeE] = this._arr;
+    for (const a of this._arr) a.fill(0);
     let count = 0;
     const labels = [];
+    const boxes = [];
+    const reachS = this._reachS || (this._reachS = new Float32Array(MAX_SHAPES));
+    reachS.fill(0);
+    let marginMax = 0, mergeSum = 0, restSigmaMax = 0, elevMax = 0, liftMax = 0, halfMax = 0;
     for (const s of this.shapes) {
       const r = s.el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
@@ -454,7 +706,9 @@ export class GlassScene {
       const cy = (r.top - crect.top + r.height / 2) * dpr;
       let rad = s.radius;
       if (rad === 'auto') {
-        const cs = getComputedStyle(s.el).borderTopLeftRadius;
+        // computed radius cached per host; refreshed when the host resizes and on every statistics pass
+        if (s._radCss === undefined || restat || this._radiusStale.has(s.el)) { s._radCss = getComputedStyle(s.el).borderTopLeftRadius; this._radiusStale.delete(s.el); }
+        const cs = s._radCss;
         rad = cs.endsWith('%') ? Math.min(r.width, r.height) * parseFloat(cs) / 100 : parseFloat(cs) || 0;
       }
       rad = Math.min(rad, r.width / 2, r.height / 2);
@@ -462,7 +716,9 @@ export class GlassScene {
       shapeB.set([rad * dpr, s.variant === 'clear' ? 1 : 0, Math.max(0, Math.min(1, s.press)), o.merge * dpr], count * 4);
       // content adaptation (tone) + size response
       if (restat || s.toneTarget === null) {
-        const c = this._chooseTone(s, this._stats(s, r, crect, { bx, by, bw, bh, dpr }), dark);
+        // clear glass ignores the statistics (_chooseTone): skip the CPU readback for it
+        const st = s.variant === 'clear' || !M.adapt ? null : this._stats(s, r, crect, { bx, by, bw, bh, dpr });
+        const c = this._chooseTone(s, st, dark);
         s.toneTarget = c.tone; s.rangeTarget = c.range;
       }
       if (s.tone === null || reduceMotion) { s.tone = s.toneTarget; s.range = s.rangeTarget; }
@@ -480,17 +736,56 @@ export class GlassScene {
         labels.push({ s, cx, cy, hw: (r.width / 2) * dpr, hh: (r.height / 2) * dpr, rad: rad * dpr });
       }
       s.wasMoving = moving;
+      s._geo = `${cx}|${cy}|${r.width}|${r.height}|${dpr}`;   // geometry an async label batch was read for
       const tuned = sizeTuned(M, Math.min(r.width, r.height));
       const t3 = sizeTunedV3(M, Math.min(r.width, r.height));
       shapeC.set([s.tone, t3.bezel * dpr, t3.sigma, tuned.shadowSigma * dpr], count * 4);
       const la = s.light || M.lightAxis;
       shapeD.set([s.range ?? 1, s.elevation ?? 1, la[0], la[1]], count * 4);
       shapeE.set([s.touch[0], s.touch[1], Math.max(0, Math.min(1, s.glow)), s.lens ? 1 : 0], count * 4);
+      // reach of this shape's pixels outside its box: the shader's shadow at the current lift (offset + 5.5
+      // sigma: the shader's erf approximation leaves alpha * 0.5 / t^4 < 1e-6 there, far below half an 8-bit
+      // level) and the 1 px hairline / anti-aliasing
+      {
+        const elev = s.elevation ?? 1, lift = Math.max(0, Math.min(1, s.press));
+        const S = 2 * Math.max(Math.min(r.width, r.height) / 2 * dpr, 1);
+        const fit = Math.max(0.25, Math.min(1.5, S / (84 * dpr)));
+        const mixL = (a, b) => a + (b - a) * lift;
+        const sigma = mixL(tuned.shadowSigma * dpr * elev * elev, 9 * fit * dpr * 1.6);
+        const yoff = Math.abs(mixL(M.shadowRest.y * dpr * elev, 6 * fit * dpr));
+        const own = yoff + 5.5 * Math.max(sigma, 1) + 4 * dpr;
+        marginMax = Math.max(marginMax, own);
+        reachS[count] = Math.ceil(1.25 * own);
+        mergeSum += o.merge * dpr / 4;
+        restSigmaMax = Math.max(restSigmaMax, tuned.shadowSigma * dpr); elevMax = Math.max(elevMax, elev);
+        liftMax = Math.max(liftMax, lift); halfMax = Math.max(halfMax, Math.max(r.width, r.height) / 2 * dpr);
+        boxes.push([cx - r.width / 2 * dpr, cy - r.height / 2 * dpr, cx + r.width / 2 * dpr, cy + r.height / 2 * dpr]);
+      }
       count++;
     }
+    // merged shapes (merge > 0): the shader blends size, elevation and lift of neighbouring shapes, so the
+    // shadow there can be wider than any single shape's (two thin bars blend into a square). Bound it with the
+    // largest half size, elevation and lift: mix(a, b, l) <= aMax + lMax * bMax for every blend weight.
+    if (o.merge > 0 && count > 1) {
+      const fitB = Math.max(0.25, Math.min(1.5, 2 * halfMax / (84 * dpr)));
+      const sigmaB = restSigmaMax * elevMax * elevMax + liftMax * 9 * fitB * dpr * 1.6;
+      const yoffB = Math.abs(M.shadowRest.y) * dpr * elevMax + liftMax * 6 * fitB * dpr;
+      marginMax = Math.max(marginMax, yoffB + 5.5 * Math.max(sigmaB, 1) + 4 * dpr);
+    }
+    // the smooth union can pull the field outwards by up to merge / 4 per joined shape; 25 % extra for the
+    // continuous-corner distance, which is not an exact Euclidean distance outside the corners
+    // Without merging (merge = 0) every pixel takes the shadow parameters of its nearest shape, and the cast
+    // distance is at least that shape's distance minus its own offset, so each box needs only its own reach.
+    // With merging, every box gets the blended worst case.
+    const pad = Math.ceil(1.25 * (marginMax + mergeSum) + o.merge * dpr);
+    if (o.merge > 0) reachS.fill(pad, 0, count);
+    const rects = boxes.map((b, i) => [Math.max(0, Math.floor(b[0] - reachS[i])), Math.max(0, Math.floor(b[1] - reachS[i])), Math.min(cw, Math.ceil(b[2] + reachS[i])), Math.min(ch, Math.ceil(b[3] + reachS[i]))])
+      .filter((b) => b[2] > b[0] && b[3] > b[1]);
 
     const rt = this.forceRT ?? this._mq.rt.matches;
     gl.viewport(0, 0, cw, ch);
+    const pr = this._program(LADDER[this._level]);
+    this.prog = pr.prog; this.u = pr.u;
     gl.useProgram(this.prog);
     gl.bindVertexArray(this.vao);
     gl.activeTexture(gl.TEXTURE0);
@@ -546,10 +841,60 @@ export class GlassScene {
     gl.uniform3fv(U.u_solid, dark ? M.solid.dark : M.solid.light);
     gl.uniform1f(U.u_dark, dark ? 1 : 0);
     gl.uniform1f(U.u_contrast, this._mq.contrast.matches ? 1 : 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(U.u_reach, this._unbounded ? 0 : 1);   // _unbounded: reference path for tests (one full pass)
+    gl.uniform1fv(U.u_reachS, reachS);
+
+    // Draw. Full frame: the backdrop everywhere (same program, u_count = 0: one texture tap per pixel), then
+    // the optics only inside the padded glass boxes. Otherwise only the old and new boxes are redrawn: outside
+    // them the previous frame is still valid (preserveDrawingBuffer) because the source did not change.
+    const q = this._gpuBegin();
+    const full = this._full || !this._rects;
+    const area = cw * ch;
+    let dirty = mergeRects(full ? rects : rects.concat(this._rects), 8 * dpr);
+    const covered = dirty.reduce((a, b) => a + (b[2] - b[0]) * (b[3] - b[1]), 0);
+    if (this._unbounded || covered > 0.6 * area || (full && count === 0)) {
+      gl.drawArrays(gl.TRIANGLES, 0, 3); this.metrics.draws++;   // most of the canvas is glass: one pass
+      dirty = [];
+    } else if (full) {
+      gl.uniform1i(U.u_count, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); this.metrics.draws++;
+      gl.uniform1i(U.u_count, count);
+    }
+    if (dirty.length) {
+      gl.enable(gl.SCISSOR_TEST);
+      for (const d of dirty) { gl.scissor(d[0], ch - d[3], d[2] - d[0], d[3] - d[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); this.metrics.draws++; }
+      gl.disable(gl.SCISSOR_TEST);
+    }
+    this._gpuEnd(q);
+    if (full) this.metrics.fullFrames++; else this.metrics.partialFrames++;
+    this._rects = rects;
+    this._full = false;
     this._relabel = false;
     this._labelShapes(labels, cw, ch);
 
     if (animating || (video && !video.paused && !video.ended)) this.requestFrame();
+    this.metrics.frames++;
+    this._lastFrameEnd = performance.now();
+    this.metrics.cpuMs = this._lastFrameEnd - tStart;
+  }
+
+  // GPU time (EXT_disjoint_timer_query_webgl2, when present and enabled): results arrive frames later
+  _gpuBegin() {
+    if (!this._gpuTimer || this._gpuQ.length > 4) return null;
+    const gl = this.gl, q = gl.createQuery();
+    gl.beginQuery(this._timerExt.TIME_ELAPSED_EXT, q);
+    return q;
+  }
+  _gpuEnd(q) { if (q) { this.gl.endQuery(this._timerExt.TIME_ELAPSED_EXT); this._gpuQ.push(q); } }
+  _gpuPoll() {
+    const gl = this.gl;
+    while (this._gpuQ?.length) {
+      const q = this._gpuQ[0];
+      if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+      const disjoint = gl.getParameter(this._timerExt.GPU_DISJOINT_EXT);
+      const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      if (!disjoint) this.metrics.gpuMs = ns / 1e6;
+      gl.deleteQuery(q); this._gpuQ.shift();
+    }
   }
 }

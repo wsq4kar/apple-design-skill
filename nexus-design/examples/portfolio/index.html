@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid Glass embed · portfolio demo</title>
+<meta name="description" content="A drop-in WebGL2 Liquid Glass hero for a static portfolio site: real refraction over a painted grid, pointer and touch lens, reduced-motion aware, with a plain fallback when WebGL2 is missing.">
+<meta property="og:title" content="Liquid Glass embed · portfolio demo">
+<meta property="og:description" content="Real refraction in WebGL2 for a static site, in one ES module.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F4F9FF">
+<style>
+  :root { --paper: #F4F9FF; --card: #FFFFFF; --ink: #0B1F33; --muted: #4A6580; --line: #D6E6F5; --accent: #1F6FD6; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 0 16px 72px; }
+  header { padding: 40px 0 20px; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.015em; }
+  .lead { margin: 12px 0 0; max-width: 60ch; color: var(--muted); }
+  #hero { height: clamp(340px, 62vh, 520px); border-radius: 28px; border: 1px solid var(--line); background: var(--paper); }
+  h2 { margin: 48px 0 8px; font-size: 22px; line-height: 1.25; }
+  p { margin: 0 0 12px; max-width: 66ch; }
+  pre { margin: 12px 0 0; padding: 16px; overflow-x: auto; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul { padding-left: 20px; max-width: 66ch; }
+  li { margin: 4px 0; }
+  a { color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .row button { font: 600 15px/1 inherit; font-family: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; min-height: 44px; }
+  .row button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  [hidden] { display: none !important; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Liquid Glass on a static site</h1>
+    <p class="lead">The hero below is one ES module. It paints a grid and type into a canvas, then refracts it through a glass card and a lens that follows your pointer or finger.</p>
+  </header>
+
+  <section id="hero" aria-label="Interactive glass demo"></section>
+  <div class="row" role="group" aria-label="Quality profile">
+    <button type="button" data-q="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-q="ultra" aria-pressed="false">Ultra</button>
+    <button type="button" data-q="balanced" aria-pressed="false">Balanced</button>
+    <button type="button" data-q="performance" aria-pressed="false">Performance</button>
+  </div>
+
+  <h2>Add it to your page</h2>
+  <p>Copy <code>components/liquid-glass/</code> next to your page (the engine, the material and the generated shaders: no dependencies, no build step) and mount it on any sized element:</p>
+<pre><code>&lt;section id="hero" style="height: 480px"&gt;&lt;/section&gt;
+&lt;script type="module"&gt;
+  import { mountGlass } from './liquid-glass/glass-embed.js';
+  mountGlass(document.getElementById('hero'), {
+    kicker: 'Portfolio',
+    title: 'Your Name',
+    text: 'What you build, in one line.',
+    quality: 'auto',
+  });
+&lt;/script&gt;</code></pre>
+
+  <h2>What it does for visitors</h2>
+  <ul>
+    <li>Real refraction, frost and rim light from the WebGL2 engine; the card text stays DOM text, so search engines and screen readers see it.</li>
+    <li>Auto quality starts at the full model and steps down only when measured frame times are too long.</li>
+    <li>Reduce Motion stops the drifting lens; Reduce Transparency switches to a solid card.</li>
+    <li>Without WebGL2 the painted content is shown flat and the card gets a solid translucent fill.</li>
+    <li>Nothing renders while the hero is scrolled out of view or the tab is hidden.</li>
+  </ul>
+
+  <footer>Part of the <a href="../../../index.html">Apple Design Skill playground</a>. Not affiliated with Apple.</footer>
+</main>
+<script type="module">
+  import { mountGlass } from '../../components/liquid-glass/glass-embed.js';
+  const glass = mountGlass(document.getElementById('hero'), {
+    kicker: 'Portfolio', title: 'Glass that bends the page', text: 'Move your pointer or finger across the grid.',
+  });
+  window.__glass = glass;
+  const buttons = document.querySelectorAll('[data-q]');
+  for (const b of buttons) b.addEventListener('click', () => {
+    glass.setQuality(b.dataset.q);
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  if (!glass.supported) document.querySelector('.row').hidden = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }));
+</script>
+</body>
+</html>

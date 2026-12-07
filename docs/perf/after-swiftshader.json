@@ -1,0 +1,416 @@
+{
+ "label": "after",
+ "date": "2026-12-07T09:54:39.452Z",
+ "frames": 60,
+ "viewport_css": {
+  "width": 393,
+  "height": 852
+ },
+ "quality": "default",
+ "environment": {
+  "note": "Headless Chromium + SwiftShader (CPU rasteriser). NOT a phone measurement: compare BEFORE/AFTER ratios only.",
+  "browser": "chromium 159.0.8154.6",
+  "node": "v26.13.1",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "cores": 16,
+  "platform": "linux 7.3.6-3-cachyos"
+ },
+ "runs": [
+  {
+   "scene": "mix",
+   "dpr": 1,
+   "workload": "static",
+   "canvas": [
+    393,
+    852
+   ],
+   "effectiveDpr": 1,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 6.562,
+    "p50": 0.1,
+    "p95": 41,
+    "p99": 43.3
+   },
+   "total_ms": {
+    "mean": 36.708,
+    "p50": 35.6,
+    "p95": 42,
+    "p99": 43.3
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 3
+   },
+   "errors": []
+  },
+  {
+   "scene": "mix",
+   "dpr": 1,
+   "workload": "animated",
+   "canvas": [
+    393,
+    852
+   ],
+   "effectiveDpr": 1,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.108,
+    "p50": 0.1,
+    "p95": 0.2,
+    "p99": 0.2
+   },
+   "total_ms": {
+    "mean": 62.087,
+    "p50": 62.4,
+    "p95": 66.3,
+    "p99": 66.8
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 4
+   },
+   "errors": []
+  },
+  {
+   "scene": "mix",
+   "dpr": 2,
+   "workload": "static",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 24.833,
+    "p50": 0.1,
+    "p95": 155.4,
+    "p99": 159.6
+   },
+   "total_ms": {
+    "mean": 148.96,
+    "p50": 151.3,
+    "p95": 164.8,
+    "p99": 169.3
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 3
+   },
+   "errors": []
+  },
+  {
+   "scene": "mix",
+   "dpr": 2,
+   "workload": "animated",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.158,
+    "p50": 0.2,
+    "p95": 0.3,
+    "p99": 0.3
+   },
+   "total_ms": {
+    "mean": 245.9,
+    "p50": 247,
+    "p95": 262.7,
+    "p99": 271.7
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 4
+   },
+   "errors": []
+  },
+  {
+   "scene": "mix",
+   "dpr": 3,
+   "workload": "static",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 25.225,
+    "p50": 0.1,
+    "p95": 153.1,
+    "p99": 162.3
+   },
+   "total_ms": {
+    "mean": 145.377,
+    "p50": 147.9,
+    "p95": 167.7,
+    "p99": 170.4
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 3
+   },
+   "errors": []
+  },
+  {
+   "scene": "mix",
+   "dpr": 3,
+   "workload": "animated",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.177,
+    "p50": 0.2,
+    "p95": 0.3,
+    "p99": 0.3
+   },
+   "total_ms": {
+    "mean": 245.785,
+    "p50": 248.4,
+    "p95": 258.7,
+    "p99": 264.2
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 4
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 1,
+   "workload": "static",
+   "canvas": [
+    393,
+    852
+   ],
+   "effectiveDpr": 1,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 8.828,
+    "p50": 0.1,
+    "p95": 62.9,
+    "p99": 64.2
+   },
+   "total_ms": {
+    "mean": 51.705,
+    "p50": 52.1,
+    "p95": 67.7,
+    "p99": 68.4
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 1
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 1,
+   "workload": "animated",
+   "canvas": [
+    393,
+    852
+   ],
+   "effectiveDpr": 1,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.098,
+    "p50": 0.1,
+    "p95": 0.2,
+    "p99": 0.2
+   },
+   "total_ms": {
+    "mean": 61.062,
+    "p50": 61.6,
+    "p95": 68.7,
+    "p99": 69.2
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 1.417
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 2,
+   "workload": "static",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 35.755,
+    "p50": 0.1,
+    "p95": 245.7,
+    "p99": 255.2
+   },
+   "total_ms": {
+    "mean": 207.965,
+    "p50": 223.5,
+    "p95": 269.7,
+    "p99": 270.3
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 1
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 2,
+   "workload": "animated",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.127,
+    "p50": 0.1,
+    "p95": 0.2,
+    "p99": 0.2
+   },
+   "total_ms": {
+    "mean": 246.588,
+    "p50": 247.3,
+    "p95": 274.4,
+    "p99": 282.3
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 1.417
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 3,
+   "workload": "static",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 32.885,
+    "p50": 0.1,
+    "p95": 198.6,
+    "p99": 233.5
+   },
+   "total_ms": {
+    "mean": 201.913,
+    "p50": 194.3,
+    "p95": 253.2,
+    "p99": 260.3
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 0,
+    "mip": 0,
+    "readPixels": 3.333,
+    "getImageData": 0,
+    "draw": 1
+   },
+   "errors": []
+  },
+  {
+   "scene": "native",
+   "dpr": 3,
+   "workload": "animated",
+   "canvas": [
+    786,
+    1704
+   ],
+   "effectiveDpr": 2,
+   "profile": "auto",
+   "timerQuery": true,
+   "cpu_ms": {
+    "mean": 0.15,
+    "p50": 0.1,
+    "p95": 0.3,
+    "p99": 0.3
+   },
+   "total_ms": {
+    "mean": 250.363,
+    "p50": 252.3,
+    "p95": 274.2,
+    "p99": 280.4
+   },
+   "gpu_ms": null,
+   "per_frame": {
+    "upload": 1,
+    "mip": 1,
+    "readPixels": 0,
+    "getImageData": 0,
+    "draw": 1.417
+   },
+   "errors": []
+  }
+ ]
+}

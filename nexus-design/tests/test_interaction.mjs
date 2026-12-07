@@ -131,10 +131,11 @@ try {
       const still = await browser.newPage({ viewport: { width: 600, height: 400 } });
       await still.goto(`${base}/examples/glass-bench/lab.html?scene=lines&panel=0`);
       await still.waitForSelector('html[data-ready="true"]', { state: 'attached' });
-      await still.evaluate(() => { window.__draws = 0; const gl = window.__scene.gl; const o = gl.drawArrays.bind(gl); gl.drawArrays = (...a) => { window.__draws++; return o(...a); }; });
+      // counts rendered frames (a frame may issue several scissored draw calls since the bounded optics pass)
+      await still.evaluate(() => { window.__f0 = window.__scene.metrics.frames; });
       await still.waitForTimeout(1000);
-      const draws = await still.evaluate(() => window.__draws);
-      check('lab: a static scene does not redraw every frame', draws <= 3, `${draws} draws in 1 s`);
+      const draws = await still.evaluate(() => window.__scene.metrics.frames - window.__f0);
+      check('lab: a static scene does not redraw every frame', draws <= 3, `${draws} frames in 1 s`);
       await still.close();
     }
     await page.click('#reset');

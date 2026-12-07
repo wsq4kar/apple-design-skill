@@ -38,6 +38,15 @@ class ShaderCompileTests(unittest.TestCase):
         r = self.compile_file(os.path.join(ROOT, "shaders", "liquid-glass.frag.glsl"), "frag")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_webgl2_fragment_reduced_profiles(self):
+        # quality profiles (nexus-glass.js QUALITY_PROFILES) prepend these defines after #version
+        src = open(os.path.join(ROOT, "shaders", "liquid-glass.frag.glsl"), encoding="utf-8").read()
+        for frost, lens in ((4, 3), (3, 3)):
+            variant = src.replace("#version 300 es\n", f"#version 300 es\n#define FROST_TAPS {frost}\n#define LENS_TAPS {lens}\n", 1)
+            self.assertNotEqual(variant, src)
+            r = self.compile_file(variant, "frag")
+            self.assertEqual(r.returncode, 0, f"FROST_TAPS {frost} LENS_TAPS {lens}: " + r.stdout + r.stderr)
+
     def test_hlsl_core_to_spirv(self):
         core = open(os.path.join(ROOT, "shaders", "unity", "LiquidGlassCore.hlsl")).read()
         src = core + """

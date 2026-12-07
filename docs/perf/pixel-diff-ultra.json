@@ -1,0 +1,1212 @@
+{
+ "a": "before",
+ "b": "after",
+ "qa": "default",
+ "qb": "ultra",
+ "environment": "headless Chromium + SwiftShader",
+ "cases": [
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "phone",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    786,
+    1704
+   ],
+   "sizeB": [
+    786,
+    1704
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 1339344,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "mix",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "lines",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "text",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "map",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "light",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "light",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "light",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 0,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 0.25,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  },
+  {
+   "view": "desktop",
+   "scene": "native",
+   "bg": "dark",
+   "lift": 1,
+   "size": [
+    1000,
+    620
+   ],
+   "sizeB": [
+    1000,
+    620
+   ],
+   "tonesEqual": true,
+   "comparable": true,
+   "pixels": 620000,
+   "differing": 0,
+   "maxDiff": 0,
+   "histogram": {}
+  }
+ ],
+ "identical": 60,
+ "total": 60,
+ "maxDiff": 0
+}

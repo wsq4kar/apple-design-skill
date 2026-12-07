@@ -64,6 +64,16 @@ Apple publishes the behaviour of Liquid Glass, not its renderer, and this repo d
 | Android AGSL | `shaders/android/liquid_glass.agsl` | syntax-checked; not run on a device |
 | SwiftUI / UIKit | — | use the system `glassEffect` / `UIGlassEffect`; never a shader |
 
+### Performance, quality profiles, embedding
+
+The WebGL2 engine shades the optics only inside the glass and its shadow, redraws only what moved, and
+offers quality profiles (`new GlassScene(canvas, { quality: 'auto' | 'ultra' | 'high' | 'balanced' |
+'performance' })`). Ultra is the reference model, proven pixel-identical to the previous engine in the fixed
+lab scenes; Auto steps down only on measured frame times. Open the lab with `?hud=1` to see frame times on
+your own device and export them as JSON. Architecture and numbers (headless Chromium; no phone measurements
+yet): [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md), method: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
+To put a glass hero on your own site: [`docs/EMBED.md`](docs/EMBED.md).
+
 ## Does it help? A blind A/B
 
 Same agent, same prompt, three screens built with and without the skill; a separate reviewer saw only

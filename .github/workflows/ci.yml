@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: nexus-design
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: nexus-design/package-lock.json
+
+      - name: Install glslang (shader compile tests; skipped without it)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends glslang-tools
+
+      - name: Install Node dev dependencies (Playwright only)
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Generated shaders are up to date
+        run: python3 scripts/embed_shaders.py --check
+
+      - name: Slop scan (components and examples)
+        run: python3 scripts/slop_scan.py components examples ../index.html --fail-on minor
+
+      - name: Python unit tests
+        run: npm run test:py
+
+      # headless Chromium renders WebGL2 through SwiftShader (--use-angle=swiftshader in every test)
+      - name: Browser tests (shader pixels, interaction, components, contrast, performance)
+        run: |
+          node tests/test_browser.mjs
+          node tests/test_interaction.mjs
+          node tests/test_components.mjs
+          node tests/test_contrast.mjs
+          node tests/test_performance.mjs

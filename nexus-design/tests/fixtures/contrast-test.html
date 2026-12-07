@@ -9,6 +9,7 @@
   const solid = (col) => src((x) => { x.fillStyle = col; x.fillRect(0, 0, 400, 240); });
   const scene = new GlassScene(document.getElementById('c'), { source: solid('#FFFFFF') });
   const shape = scene.add(document.getElementById('g'), {});
+  window.__contrastScene = scene;
   const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
   const probe = document.createElement('canvas'); probe.width = 400; probe.height = 240;
   const pc = probe.getContext('2d', { willReadFrequently: true });

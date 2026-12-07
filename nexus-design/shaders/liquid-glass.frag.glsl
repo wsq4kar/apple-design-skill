@@ -19,6 +19,14 @@
 precision highp float;
 
 #define MAX_SHAPES 8
+// Quality profiles (nexus-glass.js) compile variants by prepending defines. The defaults ARE the full model
+// (Ultra): 6 ring taps + a doubled centre tap for frost, 5-position lens dispersion.
+#ifndef FROST_TAPS
+#define FROST_TAPS 6
+#endif
+#ifndef LENS_TAPS
+#define LENS_TAPS 5
+#endif
 
 uniform sampler2D u_backdrop;       // content layer, mipmapped
 uniform vec2  u_resolution;         // canvas size (device px)
@@ -59,6 +67,8 @@ uniform float u_overlay;             // 1: transparent canvas over live DOM (onl
 uniform vec3  u_solid;
 uniform float u_dark;
 uniform float u_contrast;
+uniform float u_reach;               // > 0: early-out enabled (0: off, the unbounded reference path)
+uniform float u_reachS[MAX_SHAPES];  // per shape: device px beyond its box where its shadow / hairline can still reach
 
 out vec4 outColor;
 
@@ -162,11 +172,20 @@ vec3 frostAt(vec2 px, float lod) {
   if (lod <= 0.05) return sharpAt(px);
   float r = exp2(lod) * 0.6 / max(u_texelsPerCss / u_dpr, 1e-3);   // texels -> device px
   vec3 acc = textureLod(u_backdrop, uvOf(px), lod).rgb * 2.0;
+#if FROST_TAPS == 6
   for (int k = 0; k < 6; k++) {
     float a = float(k) * 1.0471976 + 0.5236;
     acc += textureLod(u_backdrop, uvOf(px + vec2(cos(a), sin(a)) * r), lod).rgb;
   }
   return acc / 8.0;
+#else
+  // reduced profiles: fewer ring taps, still centred on the refracted position and still mip-filtered
+  for (int k = 0; k < FROST_TAPS; k++) {
+    float a = float(k) * (6.2831853 / float(FROST_TAPS)) + 0.5236;
+    acc += textureLod(u_backdrop, uvOf(px + vec2(cos(a), sin(a)) * r), lod).rgb;
+  }
+  return acc / float(FROST_TAPS + 2);
+#endif
 }
 
 float gaussianEdge(float x) {
@@ -227,6 +246,18 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y);
   vec3 under = sharpAt(p);
   if (u_count == 0) { outColor = u_overlay > 0.5 ? vec4(0.0) : vec4(under, 1.0); return; }
+  // beyond every shape's reach (box distance > u_reachS[i] for all i): nothing of the glass, its shadow or its
+  // hairline lands here (nexus-glass.js sizes the reach so the shadow's Gaussian tail is below 1e-6), so skip
+  // both field passes
+  if (u_reach > 0.0) {
+    bool far = true;
+    for (int i = 0; i < MAX_SHAPES; i++) {
+      if (i >= u_count) break;
+      vec2 q = abs(p - u_shape[i].xy) - u_shape[i].zw;
+      if (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) <= u_reachS[i]) { far = false; break; }
+    }
+    if (far) { outColor = u_overlay > 0.5 ? vec4(0.0) : vec4(under, 1.0); return; }
+  }
 
   Field f = field(p);
   g_light = f.light;
@@ -301,8 +332,13 @@ void main() {
     // split is then diagonal and colours vertical strokes too, not only horizontal ones
     vec2 rad = (p - f.c) / max(f.h, vec2(1.0));
     vec2 sp = normalize(f.n + 0.8 * rad * inversesqrt(max(dot(rad, rad), 1e-4))) * lensSplit;   // five taps: a smooth fringe
+#if LENS_TAPS == 5
     vec3 c0 = frostAt(at - sp, lod), c1 = frostAt(at - 0.5 * sp, lod), c3 = frostAt(at + 0.5 * sp, lod), c4 = frostAt(at + sp, lod);
     seen = vec3(0.5 * (c0.r + c1.r), seen.g * 0.5 + 0.25 * (c1.g + c3.g), 0.5 * (c3.b + c4.b));
+#else
+    // reduced profiles: three positions (red, centre, blue) at the mid split; same direction and cap
+    seen = vec3(frostAt(at - 0.75 * sp, lod).r, seen.g, frostAt(at + 0.75 * sp, lod).b);
+#endif
   } else if (split > 0.05 * u_dpr) {
     vec2 sp = f.n * split;
     seen = vec3(frostAt(at - sp, lod).r, seen.g, frostAt(at + sp, lod).b);

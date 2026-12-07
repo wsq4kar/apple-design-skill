@@ -43,6 +43,10 @@
 Options: `merge` (px, smooth union = container spacing), `bezel`, `thickness`, `ior`, `frostRegular`,
 `frostClear`, `dispersion`, `saturation`, `specular`, `rim`, `shadow`. Handles DPR, context loss,
 `prefers-reduced-transparency` (solid), dark mode, reduced motion (no press spring).
+`quality: 'auto' | 'ultra' | 'high' | 'balanced' | 'performance'` (default `auto`: the full model, stepping
+down only on measured long frames; `scene.setQuality()` at runtime). Measure on the target device with the
+Glass Lab HUD (`?hud=1`); see `docs/PERFORMANCE.md` in the repository. For a self-contained hero on a static
+site use `components/liquid-glass/glass-embed.js` (`mountGlass(container, options)`).
 
 WebGPU: available in Chromium and Safari 26 (verify target browsers); port the GLSL to WGSL only if you
 already render with WebGPU — WebGL2 has wider reach today.
