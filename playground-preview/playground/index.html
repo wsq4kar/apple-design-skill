@@ -13,42 +13,34 @@
 <link rel="canonical" href="https://wsq4kar.github.io/apple-design-skill/playground-preview/playground/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
 <script type="module" src="site.js"></script>
 </head>
-<body>
+<body class="playground-grid">
 <header class="mast" data-mast></header>
 <main id="content" class="wrap hero-home">
+  <div class="home-layout">
   <div class="home-intro">
     <h1>Apple Design <span>Playground</span></h1>
-    <div><p class="lead">Live experiments in precision, motion and Liquid Glass.</p><a class="action primary" href="precision.html">Explore precision</a></div>
+    <div><p class="lead">Explore the geometry, motion and materials of interface design.</p><a class="action primary" href="precision.html">Explore precision</a></div>
   </div>
-  <div class="hero-art" id="hero">
-    <svg id="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#a8c7f7" stroke-width="1"/></pattern></defs>
-      <rect width="1100" height="480" fill="#eaf3ff"/>
-      <rect width="1100" height="480" fill="url(#grid)"/>
-      <g id="diagram">
-        <path d="M-65 347C94 326 172 109 343 109C479 109 530 342 712 342C838 342 931 198 1160 173" fill="none" stroke="#1b4be0" stroke-width="104"/>
-        <path d="M-65 347C94 326 172 109 343 109C479 109 530 342 712 342C838 342 931 198 1160 173" fill="none" stroke="#a5c9ff" stroke-width="42"/>
-        <path d="M-65 347C94 326 172 109 343 109C479 109 530 342 712 342C838 342 931 198 1160 173" fill="none" stroke="#fff" stroke-width="2"/>
-        <circle cx="343" cy="109" r="70" fill="none" stroke="#fff" stroke-width="1"/>
-        <circle cx="712" cy="342" r="71" fill="none" stroke="#1542c6" stroke-width="1"/>
-        <path d="M343 20v182M252 109h182M712 251v182M621 342h182" stroke="#1542c6" stroke-width="1" opacity=".55"/>
-        <circle cx="343" cy="109" r="6" fill="#1235a5"/><circle cx="712" cy="342" r="6" fill="#1235a5"/>
-      </g>
-    </svg>
+  <figure class="optics-figure">
+  <div class="hero-optics" id="hero">
+    <img id="optics-target" src="optics-target.svg" alt="" width="600" height="360">
     <canvas id="hero-glass" hidden aria-hidden="true"></canvas>
-    <button class="lens" id="hero-lens" type="button" aria-label="Move the lens between two positions"><span>Lens</span></button>
+    <button class="lens" id="hero-lens" type="button" aria-label="Move the lens between two positions"><span>↔</span></button>
   </div>
-  <div class="hero-caption"><p class="note">Drag the lens across the diagram, or press it to move between positions.</p><button class="chip" id="grid-toggle" type="button" aria-pressed="true">Grid</button></div>
+  <figcaption class="hero-caption"><p class="note">Drag or press the lens to explore refraction.</p><button class="chip" id="grid-toggle" type="button" aria-pressed="true">Grid</button></figcaption>
+  </figure>
+  </div>
   <section class="section" aria-labelledby="explore">
-    <h2 id="explore">Explore the labs</h2>
+    <h2 id="explore">The labs</h2>
     <div class="route-list">
-      <a class="route-link" href="precision.html"><strong>Visual Precision</strong><span class="note">Compare proportions, typography and alignment.</span><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="route-link" href="motion.html"><strong>Motion Studio</strong><span class="note">Tweak a spring, interrupt it and see the curve.</span><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="route-link" href="glass.html"><strong>Liquid Glass</strong><span class="note">Inspect refraction with the existing WebGL2 engine.</span><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="route-link" href="components.html"><strong>Components</strong><span class="note">Try control states and interactions.</span><span class="arrow" aria-hidden="true">→</span></a>
-      <a class="route-link" href="showcase.html"><strong>Showcase</strong><span class="note">Tour four products with distinct visual languages.</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="route-link" href="precision.html"><svg class="lab-mark" aria-hidden="true" viewBox="0 0 68 40"><path d="M4 23H63 M12 7V35 M28 7V35 M44 7V35 M60 7V35 M12 14H44V28H12Z"/></svg><b>Visual Precision</b><span class="note">Compare proportions, typography and alignment.</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="route-link" href="motion.html"><svg class="lab-mark" aria-hidden="true" viewBox="0 0 68 40"><path d="M3 32C15 32 14 2 24 6S30 31 39 22S47 15 52 18S58 20 64 19"/></svg><b>Motion Studio</b><span class="note">Tweak a spring, interrupt it and see the curve.</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="route-link" href="glass.html"><svg class="lab-mark" aria-hidden="true" viewBox="0 0 68 40"><path d="M8 20C8 3 55 3 55 20S8 37 8 20Z M15 20C15 9 61 6 61 17S15 31 15 20Z"/></svg><b>Liquid Glass</b><span class="note">Study how light bends through glass.</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="route-link" href="components.html"><svg class="lab-mark" aria-hidden="true" viewBox="0 0 68 40"><path d="M6 13H60 M6 27H60 M16 8V18 M47 22V32"/></svg><b>Components</b><span class="note">Try control states and interactions.</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="route-link" href="showcase.html"><svg class="lab-mark" aria-hidden="true" viewBox="0 0 68 40"><path d="M7 6H58V32H7Z M7 13H58 M23 13V32"/></svg><b>Showcase</b><span class="note">Tour four products with distinct visual languages.</span><span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>

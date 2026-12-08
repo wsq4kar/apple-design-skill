@@ -1,0 +1,76 @@
+.playground-grid {background-image:url("blueprint-grid.svg")}
+.playground-grid[data-grid="off"] {background-image:none}
+.hero-optics {
+  position: relative;
+  isolation: isolate;
+  block-size: clamp(148px, 17vw, 224px);
+}
+
+.hero-optics canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-optics .lens {
+  position: absolute;
+  left: 54%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(92px, 19%, 194px);
+  aspect-ratio: 1.8;
+  border: 1px solid #c8d9f0;
+  border-radius: 999px;
+  color: #0b2a84;
+  background: #f3f8ff;
+  cursor: pointer;
+  font-weight: 650;
+  touch-action: none;
+}
+
+.hero-optics[data-glass=true] .lens {
+  background: transparent;
+  border-color: transparent;
+}
+
+.playground-grid {background-color:#fbfdff;--blue:#174bea;--ink:#111f39}
+.playground-grid .wrap {width:min(1616px,90%)}
+.home-layout {display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:3vw}
+.hero-home {padding-top:clamp(28px,4vw,70px)}
+.home-intro {display:block;margin:0}
+.home-intro h1 {font-size:clamp(56px,6.8vw,118px);line-height:.98;letter-spacing:-.07em;font-weight:625;max-width:none}
+.home-intro h1 span {margin:0}
+.home-intro .lead {max-width:29ch;font-size:clamp(17px,1.5vw,25px);line-height:1.35;letter-spacing:-.025em;margin:24px 0}
+.home-intro .primary {border-radius:100px;padding-inline:22px}
+.optics-figure {min-width:0}
+.hero-optics {height:auto;aspect-ratio:600/420}
+#optics-target {width:100%;height:100%;object-fit:contain;display:block}
+.hero-optics .lens {width:24%;aspect-ratio:1.75;top:56%}
+.hero-optics .lens span {background:transparent;font-size:24px}
+.hero-caption {border-top:1px solid #aebfd8;padding-top:8px;margin:0;flex-wrap:nowrap}
+.hero-caption .note {font-size:.8rem}
+.hero-home .section {margin:clamp(40px,5vw,80px) 0}
+.hero-home h2 {font-size:clamp(26px,2.4vw,40px);letter-spacing:-.05em}
+.route-list {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-block:1px solid #b2c2d7;margin-top:18px}
+.route-link {position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;padding:20px clamp(12px,1.6vw,32px) 25px}
+.route-link + .route-link {border-left:1px solid #d5dfeb}
+.route-link b {font-weight:620;font-size:clamp(16px,1.4vw,24px);letter-spacing:-.035em}
+.route-link .note {font-size:.86rem;line-height:1.45}
+.route-link .arrow {position:absolute;right:16px;top:22px}
+.lab-mark {width:60px;height:40px;margin-bottom:18px;stroke:var(--blue);stroke-width:1.5;fill:none}
+.route-link:hover {background:#f3f7ff}
+@media(max-width:800px){
+ .home-layout {grid-template-columns:1fr}
+ .hero-home {padding-top:35px}
+ .home-intro h1 {font-size:clamp(52px,10vw,76px)}
+ .home-intro .lead {margin:14px 0}
+ .hero-optics {max-height:340px}
+ .route-list {grid-template-columns:1fr}
+ .route-link {display:grid;grid-template-columns:58px 1fr 20px;gap:2px 12px;padding:13px 10px}
+ .route-link + .route-link {border-left:0;border-top:1px solid #d5dfeb}
+ .lab-mark {width:47px;margin:0;grid-row:span 2}
+ .route-link .note {grid-column:2}
+ .route-link .arrow {position:static;grid-column:3;grid-row:1/3}
+}

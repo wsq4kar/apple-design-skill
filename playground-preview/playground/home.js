@@ -1,49 +1,72 @@
 import { GlassScene } from '../nexus-design/components/liquid-glass/nexus-glass.js';
+import { GLASS } from '../nexus-design/components/liquid-glass/glass-material.js';
 
 const hero = document.querySelector('#hero');
-const svg = document.querySelector('#blueprint');
-const grid = svg.querySelector('rect[fill="url(#grid)"]');
 const canvas = document.querySelector('#hero-glass');
 const lens = document.querySelector('#hero-lens');
 const source = document.createElement('canvas');
+const grid = new Image();
+grid.src = new URL('blueprint-grid.svg', import.meta.url).href;
+const gridToggle = document.querySelector('#grid-toggle');
+const targetImage = document.querySelector('#optics-target');
+const compact = matchMedia('(max-width: 720px), (pointer: coarse)');
+const maxDpr = () => compact.matches ? 1 : 1.5;
+
 canvas.hidden = false;
-const scene = new GlassScene(canvas, { source, maxDpr: 1.5 });
+const scene = new GlassScene(canvas, { source, material: GLASS, overlay: true, maxDpr: maxDpr() });
 if (scene.supported) {
-  hero.dataset.glass = 'true';
   scene.setAppearance('light');
-  scene.add(lens, { variant: 'clear', radius: 'auto', lift: .35 });
+  scene.add(lens, { lens: true, lift: 1, interactive: true, stretch: false });
 } else {
   canvas.hidden = true;
   scene.destroy();
 }
-let renderId = 0;
-async function draw() {
+
+function draw() {
   if (!scene.supported) return;
-  const id = ++renderId;
-  const rect = hero.getBoundingClientRect();
-  const copy = svg.cloneNode(true);
-  copy.setAttribute('width', rect.width);
-  copy.setAttribute('height', rect.height);
-  const objectUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
-  try {
-    const image = new Image();
-    image.src = objectUrl;
-    await image.decode();
-    if (id !== renderId) return;
-    source.width = Math.max(1, Math.round(rect.width * scene.dpr));
-    source.height = Math.max(1, Math.round(rect.height * scene.dpr));
-    source.getContext('2d').drawImage(image, 0, 0, source.width, source.height);
-    scene.invalidate();
-  } finally { URL.revokeObjectURL(objectUrl); }
+  const rect = canvas.getBoundingClientRect();
+  const dpr = scene.dpr;
+  source.width = Math.max(1, Math.round(rect.width * dpr));
+  source.height = Math.max(1, Math.round(rect.height * dpr));
+  const ctx = source.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = getComputedStyle(document.body).backgroundColor;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+  if (grid.naturalWidth && gridToggle.getAttribute('aria-pressed') === 'true') {
+    // Match the tile origin to the body, even when the lens scrolls or its container changes width.
+    const body = document.body.getBoundingClientRect();
+    const pattern = ctx.createPattern(grid, 'repeat');
+    pattern.setTransform(new DOMMatrix().translate(body.left - rect.left, body.top - rect.top));
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+  }
+  if (targetImage.complete && targetImage.naturalWidth) {
+    const scale = Math.min(rect.width / targetImage.naturalWidth, rect.height / targetImage.naturalHeight);
+    const width = targetImage.naturalWidth * scale;
+    const height = targetImage.naturalHeight * scale;
+    ctx.drawImage(targetImage, (rect.width - width) / 2, (rect.height - height) / 2, width, height);
+  }
+  hero.dataset.glass = 'true';
+  scene.invalidate();
 }
-if (scene.supported) new ResizeObserver(draw).observe(hero);
-document.querySelector('#grid-toggle').addEventListener('click', (event) => {
-  const button = event.currentTarget;
-  const visible = button.getAttribute('aria-pressed') !== 'true';
-  grid.setAttribute('visibility', visible ? 'visible' : 'hidden');
-  button.setAttribute('aria-pressed', visible);
+
+if (scene.supported) {
+  const size = new ResizeObserver(draw);
+  size.observe(hero);
+  size.observe(document.querySelector('.home-intro'));
+  grid.addEventListener('load', draw);
+  targetImage.addEventListener('load', draw);
+  draw();
+  compact.addEventListener('change', () => { scene.setMaxDpr(maxDpr()); draw(); });
+}
+
+gridToggle.addEventListener('click', () => {
+  const visible = gridToggle.getAttribute('aria-pressed') !== 'true';
+  document.body.dataset.grid = visible ? 'on' : 'off';
+  gridToggle.setAttribute('aria-pressed', visible);
   draw();
 });
+
 let at = .54, drag = null, moved = false, frame = 0, speed = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function place(value) {
